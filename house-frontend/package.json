@@ -1,0 +1,26 @@
+{
+  "name": "rentnest-frontend",
+  "description": "A full-stack rental platform built with Vue 3 and Laravel.",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@vueform/slider": "^2.1.10",
+    "axios": "^1.11.0",
+    "leaflet": "^1.9.4",
+    "pinia": "^3.0.3",
+    "swiper": "^14.1.0",
+    "vue": "^3.5.17",
+    "vue-router": "^4.5.1",
+    "vue-toastification": "^2.0.0-rc.5"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.0",
+    "vite": "^7.0.0"
+  }
+}

@@ -1,0 +1,33 @@
+FROM php:8.2-fpm
+
+# Align PHP request limits with Laravel and Nginx.
+COPY ./docker/php/uploads.ini /usr/local/etc/php/conf.d/uploads.ini
+
+# Install the existing PHP extensions, Composer and frontend build tools.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    libicu-dev \
+    libbz2-dev \
+    libonig-dev \
+    libxml2-dev \
+    unzip \
+    zip \
+    zlib1g-dev \
+    libpng-dev \
+    libjpeg-dev \
+    libfreetype6-dev \
+    pkg-config \
+    libssl-dev \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install intl bcmath mbstring pdo pdo_mysql xml gd \
+    && apt-get clean && rm -rf /var/lib/apt/lists/* \
+    && curl -sS https://getcomposer.org/installer | php \
+    && mv composer.phar /usr/local/bin/composer \
+    && curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
+    && apt-get update \
+    && apt-get install -y nodejs \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app/house-backend
+COPY ./ /app
+RUN chown -R www-data:www-data /app

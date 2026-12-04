@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 48" role="img" aria-labelledby="title">
+  <title id="title">RentNest</title>
+  <rect width="200" height="48" rx="10" fill="#0f766e"/>
+  <text x="100" y="33" text-anchor="middle" font-family="system-ui, sans-serif" font-size="29" font-weight="700" fill="#fff">RentNest</text>
+</svg>

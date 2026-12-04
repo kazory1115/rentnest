@@ -1,0 +1,22 @@
+# TODO.txt
+docker-compose.yml
+Dockerfile
+
+# Local settings and credentials; only sanitized examples belong in Git.
+.env
+.env.*
+!.env.example
+!house-backend/.env.testing
+auth.json
+*.pem
+*.key
+
+# Runtime data, database exports and uploaded files are not portfolio assets.
+*.sqlite*
+*.sql
+*.sql.gz
+*.dump
+/house-backend/storage/app/**
+!/house-backend/storage/app/**/
+!/house-backend/storage/app/**/.gitignore
+.verification/

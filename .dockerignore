@@ -1,0 +1,16 @@
+.git
+**/node_modules
+**/vendor
+**/dist
+**/.env
+**/.env.*
+!**/.env.example
+!house-backend/.env.testing
+**/auth.json
+**/*.sqlite*
+**/*.sql
+**/*.dump
+house-backend/storage/app
+house-backend/storage/logs
+house-backend/storage/framework
+.verification

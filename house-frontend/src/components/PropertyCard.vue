@@ -1,0 +1,180 @@
+<template>
+  <div
+    class="relative flex h-48 bg-white rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden group hover:-translate-y-1"
+  >
+    <!-- 最新上架標籤 (Newly Listed Badge) -->
+    <div
+      v-if="property.is_newly_listed"
+      class="absolute top-0 left-0 bg-green-500 text-white text-xs font-bold px-3 py-1 rounded-br-2xl z-10 shadow-sm"
+    >
+      最新上架
+    </div>
+
+    <!-- Left: Image -->
+    <div class="w-2/5 flex-shrink-0 relative">
+      <router-link :to="`/property/${property.id}`" class="block h-full">
+        <div class="h-full overflow-hidden">
+          <img
+            :src="
+              property.images[0]?.image_path
+                ? storageBaseUrl + property.images[0].image_path
+                : '/placeholder.svg'
+            "
+            alt="Property Image"
+            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+          />
+        </div>
+      </router-link>
+
+      <!-- 分類標籤 (顯示在圖片上) -->
+      <div
+        v-if="showCategoryTag && property.category"
+        class="absolute bottom-2 left-2 z-10"
+      >
+        <span
+          :class="getCategoryColor(property.category.slug)"
+          class="inline-block text-white text-xs font-semibold px-2.5 py-0.5 rounded-full backdrop-blur-sm"
+        >
+          {{ property.category.name }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Right: Content -->
+    <div class="w-3/5 p-4 flex flex-col justify-between">
+      <div>
+        <router-link :to="`/property/${property.id}`" class="block">
+          <p class="text-gray-500 text-xs truncate">
+            {{ property.city }} {{ property.district }}
+          </p>
+          <h3
+            class="text-md font-bold text-gray-800 truncate mt-1 hover:text-teal-500 transition-colors"
+          >
+            {{ property.title }}
+          </h3>
+        </router-link>
+
+        <!-- Specs Tags -->
+        <div class="flex items-center flex-wrap gap-2 text-xs mt-3">
+          <span
+            class="flex items-center bg-gray-100 text-gray-700 px-2 py-1 rounded-md"
+          >
+            <i class="fas fa-bed mr-1.5 text-gray-500"></i>
+            {{ property.bedrooms }} 房
+          </span>
+          <span
+            class="flex items-center bg-gray-100 text-gray-700 px-2 py-1 rounded-md"
+          >
+            <i class="fas fa-bath mr-1.5 text-gray-500"></i>
+            {{ property.bathrooms }} 衛
+          </span>
+          <span
+            class="flex items-center bg-gray-100 text-gray-700 px-2 py-1 rounded-md"
+          >
+            <i class="fas fa-ruler-combined mr-1.5 text-gray-500"></i>
+            {{ property.size }} 坪
+          </span>
+          <span
+            class="flex items-center bg-gray-100 text-gray-700 px-2 py-1 rounded-md"
+          >
+            <i class="fas fa-eye mr-1.5 text-gray-500"></i>
+            {{ property.view_count || 0 }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Price -->
+      <div class="mt-3 pt-3 border-t border-gray-100">
+        <router-link :to="`/property/${property.id}`" class="block">
+          <span v-if="property.category.id === 1">
+            <span class="text-xl font-bold text-teal-500"
+              >${{ formatPrice(property.price) }}</span
+            >
+            <span class="text-gray-500 text-xs"> / 月</span>
+          </span>
+
+          <span v-else>
+            <span class="text-xl font-bold text-teal-500"
+              >${{ thousandFormatPrice(property.price) }}</span
+            >
+            <span class="text-gray-500 text-xs"> 萬</span>
+          </span>
+        </router-link>
+      </div>
+    </div>
+
+    <!-- Favorite Button -->
+    <button
+      v-if="authStore.isLoggedIn"
+      @click.stop.prevent="toggleFavorite"
+      class="absolute top-3 right-3 w-8 h-8 flex items-center justify-center rounded-full bg-white/80 hover:bg-white transition-colors shadow"
+    >
+      <i
+        class="fas fa-heart text-lg"
+        :class="{
+          'text-red-500': isFavorite,
+          'text-gray-400': !isFavorite,
+        }"
+      ></i>
+    </button>
+  </div>
+</template>
+
+<script setup>
+import { defineProps, computed, defineEmits } from 'vue';
+import { useAuthStore } from '../stores/auth';
+import { useFavoriteStore } from '../stores/favorite';
+import { formatPrice } from '../utils/formatters';
+import { thousandFormatPrice } from '../utils/formatters';
+const storageBaseUrl = import.meta.env.VITE_STORAGE_BASE_URL;
+
+const props = defineProps({
+  property: {
+    type: Object,
+    required: true,
+  },
+  showCategoryTag: {
+    type: Boolean,
+    default: false,
+  },
+});
+// 定義分類顏色對應表
+const categoryColors = {
+  rent: 'bg-blue-500/80', // 租屋
+  buy: 'bg-orange-500/80', // 買賣
+  transfer: 'bg-yellow-500/80', // 頂讓
+};
+// 根據分類 slug 獲取對應的顏色類別
+const getCategoryColor = (categorySlug) => {
+  return categoryColors[categorySlug] || 'bg-gray-500/80'; // 預設顏色
+};
+
+const emit = defineEmits(['favorite-toggled']);
+
+const authStore = useAuthStore();
+const favoriteStore = useFavoriteStore();
+
+// 計算屬性，用於判斷當前物件是否已被使用者收藏
+const isFavorite = computed(() => {
+  // 呼叫 favoriteStore 中的 isFavorite 方法，傳入物件 ID
+  return favoriteStore.isFavorite(props.property.id);
+});
+
+// 切換收藏狀態的非同步函式
+const toggleFavorite = async () => {
+  // 如果使用者未登入，則不執行任何操作
+  if (!authStore.isLoggedIn) return;
+  // 呼叫 favoriteStore 中的 toggleFavorite 方法，傳入整個物件
+  await favoriteStore.toggleFavorite(props.property);
+  // 發出事件，通知父組件收藏狀態已變更
+  emit('favorite-toggled', props.property.id);
+  console.log(
+    'PropertyCard: Emitting favorite-toggled for ID:',
+    props.property.id
+  );
+};
+</script>
+
+<style scoped>
+/* PropertyCard styles */
+</style>
