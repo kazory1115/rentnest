@@ -11,13 +11,14 @@
     >
       <swiper-slide v-for="(slide, index) in slides" :key="index">
         <div
-          class="w-full h-64 md:h-96 bg-cover bg-center"
-          :style="{ backgroundImage: `url(${slide.image})` }"
+          class="relative w-full h-64 md:h-96 overflow-hidden"
         >
-          <div class="w-full h-full flex flex-col justify-center items-center bg-black bg-opacity-50 text-white p-4">
+          <img :src="slide.image" :srcset="slide.srcset" sizes="100vw" :alt="slide.alt" width="1920" height="640" :loading="index === 0 ? 'eager' : 'lazy'" :fetchpriority="index === 0 ? 'high' : 'auto'" decoding="async" class="absolute inset-0 h-full w-full object-cover" :class="slide.imagePosition || 'object-center'" />
+          <div class="relative w-full h-full flex flex-col justify-center items-center bg-gradient-to-r from-slate-950/65 via-slate-950/40 to-slate-950/55 text-white p-4">
             <h2 class="text-2xl md:text-4xl font-bold mb-2 text-center">{{ slide.title }}</h2>
             <p class="text-md md:text-lg text-center">{{ slide.subtitle }}</p>
           </div>
+          <span class="absolute bottom-3 right-4 rounded-full bg-black/30 px-3 py-1 text-xs text-white/80">情境示意</span>
         </div>
       </swiper-slide>
     </swiper>
@@ -40,17 +41,25 @@ import 'swiper/css/autoplay';
 
 const slides = ref([
   {
-    image: 'https://images.unsplash.com/photo-1568605114967-8130f3a36994?q=80&w=2070&auto=format&fit=crop',
+    image: '/brand/hero-explore-1920.webp',
+    srcset: '/brand/hero-explore-960.webp 960w, /brand/hero-explore-1920.webp 1920w',
+    alt: '城市公寓客廳與窗外綠意，AI 生成的租屋生活情境示意',
     title: '探索適合你的租屋選擇',
     subtitle: '依地點、預算與生活需求篩選物件，找到理想空間',
   },
   {
-    image: 'https://images.unsplash.com/photo-1580587771525-78b9dba3b914?q=80&w=1974&auto=format&fit=crop',
+    image: '/brand/hero-favorites-1920.webp',
+    srcset: '/brand/hero-favorites-960.webp 960w, /brand/hero-favorites-1920.webp 1920w',
+    alt: '窗邊閱讀角落與植栽陽台，AI 生成的居家生活情境示意',
+    imagePosition: 'object-[25%_center] md:object-center',
     title: '收藏喜歡的房源',
     subtitle: '登入後建立收藏清單，隨時回來查看物件詳情',
   },
   {
-    image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=2070&auto=format&fit=crop',
+    image: '/brand/hero-listing-1920.webp',
+    srcset: '/brand/hero-listing-960.webp 960w, /brand/hero-listing-1920.webp 1920w',
+    alt: '備妥鑰匙的公寓玄關，AI 生成的物件刊登情境示意',
+    imagePosition: 'object-left md:object-center',
     title: '刊登與管理你的物件',
     subtitle: '屋主可編輯物件資訊、上傳照片，集中管理刊登內容',
   },
