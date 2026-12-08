@@ -15,19 +15,11 @@
 - [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss/blob/master/LICENSE)：MIT，前端目前透過 `cdn.tailwindcss.com` 載入。
 - Font Awesome Free 6.5.0，Fonticons, Inc.：CDN 使用 cdnjs；官方 [Free License](https://fontawesome.com/license/free) 區分圖示 CC BY 4.0、字型 SIL OFL 1.1 與程式碼 MIT。未修改其圖示或字型，保留原 CDN 授權註記。
 - 地圖資料：© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。`PropertyMap.vue` 已保留圖磚 attribution。圖磚來自 `tile.openstreetmap.org`，部署時應另確認其使用政策。
-- RentNest 的文字識別與 favicon 以 SVG 文字及基本圖形製作；字型使用使用者裝置的 system-ui。
-- 未使用的 Vue／Vite 範本 SVG 保留其原始來源，不作為 RentNest 品牌使用。
 
-## 首頁情境照片：保留來源，待個別確認
+## 品牌與首頁情境圖
 
-`HeroCarousel.vue` 使用以下 Unsplash CDN 圖片。原始照片頁、攝影者及個別授權對應尚未確認。照片僅作情境示意，並非展示物件的實拍。
+RentNest 的品牌符號、橫式 Logo、反白版本與三張首頁情境圖使用內建 `image_gen` 工具生成。最終圖片保存在 `house-frontend/public/brand/`，生成提示與素材對照見 [imagegen-prompts.json](house-frontend/design/imagegen-prompts.json)。
 
-| 使用位置 | 現有來源 |
-| --- | --- |
-| 首頁探索輪播 | [photo-1568605114967-8130f3a36994](https://images.unsplash.com/photo-1568605114967-8130f3a36994) |
-| 首頁收藏輪播 | [photo-1580587771525-78b9dba3b914](https://images.unsplash.com/photo-1580587771525-78b9dba3b914) |
-| 首頁刊登輪播 | [photo-1600585154340-be6161a56a0c](https://images.unsplash.com/photo-1600585154340-be6161a56a0c) |
-
-一般授權條款參見 [Unsplash License](https://unsplash.com/license)。公開展示前仍需核對各照片的原始頁面與適用授權，或替換為已確認可使用的素材。
+首頁輪播為虛構居家生活的情境示意，並非實際房源照片。瀏覽器 favicon、書籤與裝置圖標由同一個生成的品牌符號製作不同尺寸，保留透明背景。
 
 `PropertyImageFactory` 保留 Faker 的合成圖片 URL 產生器，但預設 Seeder 並未啟用圖片建立；若日後啟用，需另外確認提供者的服務與授權條款。

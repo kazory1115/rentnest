@@ -1,0 +1,38 @@
+{
+  "mode": "built-in image_gen",
+  "purpose": "RentNest website brand assets",
+  "assets": [
+    {
+      "file": "public/brand/logo-symbol.png",
+      "prompt": "Use case: logo-brand. Asset type: production brand symbol for the RentNest rental-property website and app icon. Create ONE original, sophisticated architectural emblem: a distinctive abstract N formed from two interlocking, softly rounded architectural planes, with a subtle doorway / sheltered-home impression in the negative space. A confident, memorable silhouette that remains readable at favicon size. Premium contemporary property-tech identity, optically balanced, restrained, welcoming. Flat, exceptionally clean vector-like rendering with solid colors and beautiful negative space. Use an independent refined palette selected by the designer; do not repeat teal or the previously rejected navy-and-apricot combination. Center the single symbol, let it fill most of a square canvas with sensible clear space. GENUINELY TRANSPARENT BACKGROUND. Symbol only: absolutely no text, letters written beside it, tagline, labels, presentation board, surrounding rounded-square tile, mockup, 3D, shadow, texture, gradient or watermark. Avoid literal birds, people, paperclips, and generic roof-over-a-person clipart. This will be the master symbol reused consistently across the entire website."
+    },
+    {
+      "file": "public/brand/logo-wordmark.png",
+      "reference": "public/brand/logo-symbol.png",
+      "prompt": "Use case: logo-brand. Input image 1 is the chosen RentNest master SYMBOL and is the identity reference. Create a polished production HORIZONTAL LOGO LOCKUP on a genuinely transparent background. Place that exact interlocking architectural N / doorway emblem on the left, and the exact word 'RentNest' to its right on one line, correctly spelled R-e-n-t-N-e-s-t with capital R and N. Preserve the emblem's distinctive silhouette and rich purple / golden yellow identity; refine any stray noisy pixels into pristine clean edges and solid flat fills. Beautiful custom modern sans-serif wordmark in deep near-black charcoal, medium-bold with refined spacing, visually balanced against the symbol. This is for a real website navigation header, not a branding presentation. Generous but economical clear space, composition wide and horizontal; lettering optically aligned to the symbol's center. Single lockup only. No slogans, extra labels, background panel, frame, rounded-square container, shadows, gradients, bevels, mockups or watermark. Keep the entire symbol and every letter fully visible. Transparent alpha background."
+    },
+    {
+      "file": "public/brand/logo-wordmark-inverse.png",
+      "reference": "public/brand/logo-wordmark.png",
+      "prompt": "Use case: precise-object-edit / logo-brand. Image 1 is the FINAL horizontal RentNest logo lockup. Produce its dark-background variant with exactly ONE change: change the RentNest wordmark lettering from near-black to clean ivory white. Preserve the same exact N/doorway symbol, its purple and golden yellow colors, the symbol's geometry, the letter shapes, spelling, spacing, proportions, placement, and the transparent background. Do not add a background or a panel. Keep the alpha genuinely transparent. No tagline, no extra text, no mockup, no shadows, no watermark. The output must be the same complete horizontal lockup suitable for a dark website footer."
+    },
+    {
+      "file": "public/brand/hero-explore-1920.webp",
+      "prompt": "Use case: photorealistic-natural / ads-marketing. Asset type: wide homepage hero background for the RentNest rental-property website. Create a premium editorial interior photograph of a beautifully designed, believable contemporary Taiwan city apartment living room. Large windows look onto a quiet walkable neighborhood of mid-rise urban buildings and leafy balconies, rather than a detached American suburban mansion. Thoughtful warm wood, tactile neutral upholstery, elegant daylight, a restrained rich-purple accent in a chair or textile and naturally golden sun highlights that harmonize with RentNest's new purple-and-gold symbol. Calm, desirable and lived-in yet uncluttered, sophisticated rental-living imagery, realistic architectural scale and materials. Wide panoramic approximately 3:1 composition, camera at seated eye height, enough quiet visual space through the middle for the website's existing centered title overlay. Main visual details stay within the center area so the image also crops well on mobile. No people, written text, logos, watermarks, UI, charts or border. This is an AI-created brand mood image, not a photograph of an actual advertised property."
+    },
+    {
+      "file": "public/brand/hero-favorites-1920.webp",
+      "prompt": "Use case: photorealistic-natural / ads-marketing. Asset type: wide homepage carousel brand photograph for RentNest, a Taiwan rental-discovery platform. Create a premium, realistic editorial photograph of an inviting apartment reading nook beside a generous window and small planted city balcony. A beautifully proportioned purple upholstered lounge chair, natural oak shelves with a few books, soft neutral curtains and a small warm brass reading lamp; leafy Taiwan mid-rise neighborhood outside. Calm late-afternoon daylight, natural textures, believable lived-in details, refined home-magazine quality. A place someone would want to save to their favorites. Harmonious restrained purple accents and naturally golden highlights, warm neutrals otherwise. Wide panoramic approximately 3:1 composition; central area quiet enough for an existing centered white title overlay, important features remain within the central crop for mobile. No people, readable text, logo, watermark, border or user interface. AI-created brand mood imagery, not an actual advertised listing."
+    },
+    {
+      "file": "public/brand/hero-listing-1920.webp",
+      "prompt": "Use case: photorealistic-natural / ads-marketing. Asset type: wide homepage carousel brand photograph for RentNest's property-listing and ownership theme. Create a sophisticated editorial interior photograph of a welcoming contemporary Taiwan city-apartment entry and living space prepared with care: a beautifully crafted oak console with a simple ceramic key dish and a neat set of house keys, a tasteful small plant, a view into a bright neutral living room, subtle rich-purple upholstered detail and warm brass hardware. Realistic architecture and materials, soft golden daylight, calm hospitable atmosphere, no staged luxury mansion or oversize rooms. Premium coherent rental-living brand photography, restrained palette of wood, stone, soft neutral textiles, small purple accents and natural gold highlights. Wide panoramic approximately 3:1 landscape; enough quiet space through the center for the site's existing title overlay and a sensible central crop on mobile. No people, hands, written text, signage, logos, watermark, borders, UI, or real estate documents. An AI-created brand scene, not a real listing photo."
+    }
+  ],
+  "delivery": {
+    "logos": "Transparent PNG and compressed WebP; alpha preserved. Cropping removes excess transparent margins and images are resized for delivery.",
+    "icons": "32, 180 and 192 pixel PNG plus 512 pixel symbol and multi-size favicon.ico, derived from the generated master symbol.",
+    "heroImages": "960 and 1920 pixel wide WebP exports for responsive delivery.",
+    "consumers": "src/components/common/BrandLogo.vue, HeroCarousel.vue, index.html and public/site.webmanifest"
+  }
+}

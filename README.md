@@ -1,6 +1,6 @@
 # RentNest｜租屋探索與刊登平台
 
-以 Vue 3 與 Laravel 12 建置的全端房產平台，提供租屋、買賣與頂讓物件搜尋、收藏、屋主刊登及管理員後台。展示帳號與物件資料由程式產生，均為虛構情境；首頁照片為第三方情境素材。
+以 Vue 3 與 Laravel 12 建置的全端房產平台，提供租屋、買賣與頂讓物件搜尋、收藏、屋主刊登及管理員後台。展示帳號與物件資料由程式產生，均為虛構情境；首頁為 AI 生成的居家情境圖。
 
 ## 功能概覽
 
@@ -13,7 +13,9 @@
 
 ## 專案架構
 
-前端使用 Vue Router 管理路由、Pinia 管理狀態、Axios 呼叫 API；後端使用 Laravel Sanctum 權杖認證、角色中介層、Form Request 驗證與服務層處理業務邏輯。資料以 Eloquent 存取，照片存放於 Laravel public storage。
+前端使用 Vue Router 管理路由、Pinia 管理狀態、Axios 呼叫 API；後端使用 Laravel Sanctum 權杖認證、角色中介層與 Form Request 驗證。Controller 呼叫 Service 處理業務邏輯，再由 Repository 存取 Eloquent 模型；照片存放於 Laravel public storage。
+
+Repository 介面位於 `app/Repositories/Contracts`，Eloquent 實作位於 `app/Repositories/Eloquent`，由 `AppServiceProvider` 綁定。Service 保留權限規則、交易邊界與檔案補償流程，Repository 負責查詢、寫入、資料列鎖定及關聯同步。
 
 ```mermaid
 flowchart LR
@@ -38,6 +40,7 @@ house-frontend/
 house-backend/
   app/Http/           Controller、驗證與中介層
   app/Services/       認證、物件、圖片、收藏與屬性邏輯
+  app/Repositories/   資料存取介面與 Eloquent 實作
   app/Models/         Eloquent 模型與關聯
   routes/api.php      API 路由
   database/           Migration、Factory 與 Seeder
@@ -153,13 +156,20 @@ composer test
 composer validate --no-check-publish
 
 # 前端（house-frontend 目錄）
+npm test
 npm run build
 ```
 
-後端測試使用 SQLite `:memory:`。前端目前以 Vite 建置驗證，尚未配置獨立測試或 lint 指令。
+後端測試使用 SQLite `:memory:`，涵蓋認證與角色權限、物件篩選與分頁、收藏隔離、圖片替換與回滾、Repository 交易及展示資料初始化。
+
+前端使用 Vitest、Vue Test Utils 與 happy-dom，涵蓋登入／收藏／物件狀態、API 權杖、分頁、圖片、建置網址預設值，以及頁面骨架的載入、錯誤與重試切換。測試使用模擬 API，不需啟動 Docker 或連線資料庫；`npm run test:watch` 可在開發時持續執行。瀏覽器端的完整操作流程仍需另外驗收。
+
+資料載入統一使用 `components/common/LoadingSkeleton.vue`，提供卡片、列表、表格、詳情、個人資料、表單、選單與地圖版型；動畫會遵循減少動態效果的系統偏好。
+
+品牌圖片統一保存在 `house-frontend/public/brand/`，由 `BrandLogo.vue` 共用橫式、反白與獨立圖標；首頁輪播使用本機 WebP 形象圖。生圖提示與輸出對照見 [imagegen-prompts.json](house-frontend/design/imagegen-prompts.json)。
 
 ## 授權與素材
 
-專案程式碼採 [MIT License](LICENSE)；第三方套件、CDN、地圖及照片來源見 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。CDN 樣式、圖示、首頁照片與地圖圖磚需要網路，首頁照片的原始頁面與作者對應仍待確認。
+專案程式碼採 [MIT License](LICENSE)；第三方套件、CDN、地圖與素材說明見 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。CDN 樣式、圖示與地圖圖磚需要外部網路；首頁圖片為 AI 生成的情境示意，並非物件實拍。
 
 目前提供本機開發與展示設定；正式部署需另外設定 HTTPS、關閉 `APP_DEBUG` 並管理環境金鑰。
