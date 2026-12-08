@@ -3,20 +3,26 @@
 namespace App\Services\Admin;
 
 use App\Models\User;
+use App\Repositories\Contracts\PropertyImageRepository;
+use App\Repositories\Contracts\UserRepository;
 use App\Services\Property\PropertyImageService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 class UserService
 {
-    public function __construct(private readonly PropertyImageService $propertyImageService) {}
+    public function __construct(
+        private readonly UserRepository $users,
+        private readonly PropertyImageRepository $images,
+        private readonly PropertyImageService $propertyImageService,
+    ) {}
 
     /**
      * @return Collection<int, User>
      */
     public function all(): Collection
     {
-        return User::query()->get();
+        return $this->users->all();
     }
 
     /**
@@ -24,7 +30,7 @@ class UserService
      */
     public function create(array $attributes): User
     {
-        return User::query()->create($attributes);
+        return $this->users->create($attributes);
     }
 
     /**
@@ -36,31 +42,18 @@ class UserService
             unset($attributes['password']);
         }
 
-        $user->update($attributes);
-
-        return $user->fresh();
+        return $this->users->update($user, $attributes);
     }
 
     public function delete(User $user): void
     {
         $imagePaths = DB::transaction(function () use ($user): array {
-            $lockedUser = User::query()
-                ->whereKey($user->getKey())
-                ->lockForUpdate()
-                ->firstOrFail();
-
-            $properties = $lockedUser->properties()
-                ->with('images:id,property_id,image_path')
-                ->get(['id']);
-
-            $paths = $properties
-                ->flatMap(fn ($property) => $property->images->pluck('image_path'))
-                ->values()
-                ->all();
+            $lockedUser = $this->users->lock($user);
+            $paths = $this->images->storedPathsForUser($lockedUser);
             $queuedPaths = $this->propertyImageService->queueStoredValuesForDeletion($paths);
 
-            $lockedUser->tokens()->delete();
-            $lockedUser->delete();
+            $this->users->revokeTokens($lockedUser);
+            $this->users->delete($lockedUser);
 
             return $queuedPaths;
         });

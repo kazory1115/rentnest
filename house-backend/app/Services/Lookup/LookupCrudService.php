@@ -2,17 +2,20 @@
 
 namespace App\Services\Lookup;
 
+use App\Repositories\Contracts\LookupRepository;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 
 class LookupCrudService
 {
+    public function __construct(private readonly LookupRepository $lookups) {}
+
     /**
      * @param  class-string<Model>  $modelClass
      */
     public function all(string $modelClass): Collection
     {
-        return $modelClass::query()->get();
+        return $this->lookups->all($modelClass);
     }
 
     /**
@@ -21,7 +24,7 @@ class LookupCrudService
      */
     public function create(string $modelClass, array $attributes): Model
     {
-        return $modelClass::query()->create($this->onlyAllowedAttributes($attributes));
+        return $this->lookups->create($modelClass, $this->onlyAllowedAttributes($attributes));
     }
 
     /**
@@ -29,14 +32,12 @@ class LookupCrudService
      */
     public function update(Model $lookup, array $attributes): Model
     {
-        $lookup->update($this->onlyAllowedAttributes($attributes));
-
-        return $lookup;
+        return $this->lookups->update($lookup, $this->onlyAllowedAttributes($attributes));
     }
 
     public function delete(Model $lookup): void
     {
-        $lookup->delete();
+        $this->lookups->delete($lookup);
     }
 
     /**

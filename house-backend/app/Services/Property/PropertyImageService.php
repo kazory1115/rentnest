@@ -2,9 +2,10 @@
 
 namespace App\Services\Property;
 
-use App\Models\PendingFileDeletion;
 use App\Models\Property;
 use App\Models\PropertyImage;
+use App\Repositories\Contracts\PendingFileDeletionRepository;
+use App\Repositories\Contracts\PropertyImageRepository;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
@@ -17,9 +18,14 @@ class PropertyImageService
 {
     public const MAX_IMAGES = 5;
 
+    public function __construct(
+        private readonly PropertyImageRepository $images,
+        private readonly PendingFileDeletionRepository $pendingDeletions,
+    ) {}
+
     public function ensureCapacity(Property $property, int $incoming, int $deleting = 0): void
     {
-        $current = $property->images()->lockForUpdate()->get(['id'])->count();
+        $current = $this->images->countForPropertyWithLock($property);
         $total = max(0, $current - $deleting) + $incoming;
 
         if ($total > self::MAX_IMAGES) {
@@ -49,7 +55,7 @@ class PropertyImageService
             }
 
             $storedPaths[] = $path;
-            $created->push($property->images()->create([
+            $created->push($this->images->create($property, [
                 'image_path' => Storage::disk('public')->url($path),
             ]));
         }
@@ -89,7 +95,7 @@ class PropertyImageService
             }
 
             $paths[] = $path;
-            $this->ensurePendingDeletion($path);
+            $this->pendingDeletions->ensureQueued('public', $path);
         }
 
         return array_values(array_unique($paths));
@@ -108,10 +114,7 @@ class PropertyImageService
      */
     public function retryPendingDeletions(int $limit = 100): array
     {
-        $pending = PendingFileDeletion::query()
-            ->oldest()
-            ->limit(max(1, min($limit, 1000)))
-            ->get();
+        $pending = $this->pendingDeletions->pending(max(1, min($limit, 1000)));
         $deleted = 0;
 
         foreach ($pending as $deletion) {
@@ -137,10 +140,7 @@ class PropertyImageService
                 throw new RuntimeException('Storage driver did not delete the file.');
             }
 
-            PendingFileDeletion::query()
-                ->where('disk', 'public')
-                ->where('path_hash', $this->pathHash($path))
-                ->delete();
+            $this->pendingDeletions->forget('public', $path);
 
             return true;
         } catch (Throwable $exception) {
@@ -155,37 +155,20 @@ class PropertyImageService
         }
     }
 
-    private function ensurePendingDeletion(string $path): void
-    {
-        PendingFileDeletion::query()->firstOrCreate(
-            ['disk' => 'public', 'path_hash' => $this->pathHash($path)],
-            ['path' => $path],
-        );
-    }
-
     private function recordFailedDeletion(string $path, Throwable $exception): void
     {
         try {
-            $deletion = PendingFileDeletion::query()->firstOrNew([
-                'disk' => 'public',
-                'path_hash' => $this->pathHash($path),
-            ]);
-            $deletion->path = $path;
-            $deletion->attempts = ((int) $deletion->attempts) + 1;
-            $deletion->last_error = mb_substr($exception->getMessage(), 0, 2000);
-            $deletion->last_attempt_at = now();
-            $deletion->save();
+            $this->pendingDeletions->recordFailure(
+                'public',
+                $path,
+                mb_substr($exception->getMessage(), 0, 2000),
+            );
         } catch (Throwable $queueException) {
             Log::error('Could not persist a failed property image cleanup.', [
                 'path' => $path,
                 'exception' => $queueException->getMessage(),
             ]);
         }
-    }
-
-    private function pathHash(string $path): string
-    {
-        return hash('sha256', $path);
     }
 
     private function relativePath(string $storedValue): string

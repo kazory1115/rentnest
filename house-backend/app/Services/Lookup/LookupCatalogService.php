@@ -10,31 +10,34 @@ use App\Models\LivingConvenience;
 use App\Models\PropertyCategory;
 use App\Models\PropertyType;
 use App\Models\TransportationOption;
+use App\Repositories\Contracts\LookupRepository;
 use Illuminate\Database\Eloquent\Collection;
 
 class LookupCatalogService
 {
+    public function __construct(private readonly LookupRepository $lookups) {}
+
     /**
      * @return array<string, Collection|array<int, string>>
      */
     public function attributes(): array
     {
         return [
-            'amenities' => Amenity::query()->get(['id', 'name']),
-            'features' => Feature::query()->get(['id', 'name']),
-            'furniture' => Furniture::query()->get(['id', 'name']),
-            'living_conveniences' => LivingConvenience::query()->get(['id', 'name']),
-            'transportation_options' => TransportationOption::query()->get(['id', 'name']),
-            'property_types' => PropertyType::query()->get(['id', 'name']),
-            'property_categories' => PropertyCategory::query()->get(['id', 'name', 'slug']),
+            'amenities' => $this->lookups->all(Amenity::class, ['id', 'name']),
+            'features' => $this->lookups->all(Feature::class, ['id', 'name']),
+            'furniture' => $this->lookups->all(Furniture::class, ['id', 'name']),
+            'living_conveniences' => $this->lookups->all(LivingConvenience::class, ['id', 'name']),
+            'transportation_options' => $this->lookups->all(TransportationOption::class, ['id', 'name']),
+            'property_types' => $this->lookups->all(PropertyType::class, ['id', 'name']),
+            'property_categories' => $this->lookups->all(PropertyCategory::class, ['id', 'name', 'slug']),
             'lease_types' => ['short', 'long'],
             'gender_requirements' => ['any', 'male', 'female'],
-            'identity_requirements' => IdentityRequirement::query()->get(['id', 'name']),
+            'identity_requirements' => $this->lookups->all(IdentityRequirement::class, ['id', 'name']),
         ];
     }
 
     public function propertyCategories(): Collection
     {
-        return PropertyCategory::query()->get();
+        return $this->lookups->all(PropertyCategory::class);
     }
 }

@@ -6,6 +6,8 @@ use App\Enums\UserRole;
 use App\Models\Property;
 use App\Models\PropertyImage;
 use App\Models\User;
+use App\Repositories\Contracts\PropertyImageRepository;
+use App\Repositories\Contracts\PropertyRepository;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
@@ -60,6 +62,8 @@ class PropertyService
     ];
 
     public function __construct(
+        private readonly PropertyRepository $properties,
+        private readonly PropertyImageRepository $imageRecords,
         private readonly PropertyQueryService $queries,
         private readonly PropertyRelationshipService $relationships,
         private readonly PropertyImageService $images,
@@ -75,7 +79,7 @@ class PropertyService
         try {
             DB::beginTransaction();
 
-            $property = $owner->properties()->create($this->writableAttributes($data));
+            $property = $this->properties->create($owner, $this->writableAttributes($data));
             $this->relationships->sync($property, $data);
 
             $files = $data['images'] ?? [];
@@ -107,22 +111,20 @@ class PropertyService
         try {
             DB::beginTransaction();
 
-            $lockedProperty = Property::query()->lockForUpdate()->findOrFail($property->getKey());
+            $lockedProperty = $this->properties->lock($property);
             $this->ensureCanManage($actor, $lockedProperty);
 
             $deleteIds = $data['delete_images'] ?? [];
-            $imagesToDelete = $deleteIds === []
-                ? collect()
-                : $lockedProperty->images()->whereKey($deleteIds)->lockForUpdate()->get();
+            $imagesToDelete = $this->imageRecords->lockForProperty($lockedProperty, $deleteIds);
             $newFiles = $data['images'] ?? [];
 
             $this->images->ensureCapacity($lockedProperty, count($newFiles), $imagesToDelete->count());
 
-            $lockedProperty->update($this->writableAttributes($data, clearMissingNullable: true));
+            $this->properties->update($lockedProperty, $this->writableAttributes($data, clearMissingNullable: true));
             $this->relationships->sync($lockedProperty, $data, clearMissing: true);
 
             $oldStoredValues = $imagesToDelete->pluck('image_path')->all();
-            $imagesToDelete->each->delete();
+            $this->imageRecords->deleteMany($imagesToDelete);
             $queuedOldPaths = $this->images->queueStoredValuesForDeletion($oldStoredValues);
 
             $this->images->storeMany($lockedProperty, $newFiles, $newPaths);
@@ -152,7 +154,7 @@ class PropertyService
         try {
             DB::beginTransaction();
 
-            $lockedProperty = Property::query()->lockForUpdate()->findOrFail($property->getKey());
+            $lockedProperty = $this->properties->lock($property);
             $this->ensureCanManage($actor, $lockedProperty);
             $this->images->ensureCapacity($lockedProperty, count($files));
 
@@ -179,11 +181,11 @@ class PropertyService
         try {
             DB::beginTransaction();
 
-            $lockedProperty = Property::query()->lockForUpdate()->findOrFail($property->getKey());
+            $lockedProperty = $this->properties->lock($property);
             $this->ensureCanManage($actor, $lockedProperty);
-            $storedValues = $lockedProperty->images()->pluck('image_path')->all();
+            $storedValues = $this->imageRecords->storedPathsForProperty($lockedProperty);
             $queuedPaths = $this->images->queueStoredValuesForDeletion($storedValues);
-            $lockedProperty->delete();
+            $this->properties->delete($lockedProperty);
 
             DB::commit();
         } catch (Throwable $exception) {
@@ -197,9 +199,7 @@ class PropertyService
 
     public function recordView(Property $property): int
     {
-        $property->increment('view_count');
-
-        return (int) $property->refresh()->view_count;
+        return $this->properties->incrementViews($property);
     }
 
     private function ensureCanManage(User $actor, Property $property): void

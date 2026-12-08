@@ -3,18 +3,21 @@
 namespace App\Services\Auth;
 
 use App\Models\User;
+use App\Repositories\Contracts\UserRepository;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
 class AuthService
 {
+    public function __construct(private readonly UserRepository $users) {}
+
     /**
      * @param  array{name: string, email: string, password: string, role: string}  $attributes
      * @return array{access_token: string, token_type: string, user: User}
      */
     public function register(array $attributes): array
     {
-        $user = User::query()->create($attributes);
+        $user = $this->users->create($attributes);
 
         return $this->tokenPayload($user);
     }
@@ -27,7 +30,7 @@ class AuthService
      */
     public function login(array $credentials): array
     {
-        $user = User::query()->where('email', $credentials['email'])->first();
+        $user = $this->users->findByEmail($credentials['email']);
 
         if ($user === null || ! Hash::check($credentials['password'], $user->password)) {
             throw ValidationException::withMessages([
@@ -40,7 +43,7 @@ class AuthService
 
     public function logout(User $user): void
     {
-        $user->tokens()->delete();
+        $this->users->revokeTokens($user);
     }
 
     /**
@@ -52,9 +55,7 @@ class AuthService
             unset($attributes['password']);
         }
 
-        $user->update($attributes);
-
-        return $user->fresh();
+        return $this->users->update($user, $attributes);
     }
 
     /**
@@ -63,9 +64,9 @@ class AuthService
     private function tokenPayload(User $user): array
     {
         return [
-            'access_token' => $user->createToken('auth_token')->plainTextToken,
+            'access_token' => $this->users->issueToken($user, 'auth_token'),
             'token_type' => 'Bearer',
-            'user' => $user->fresh(),
+            'user' => $this->users->fresh($user),
         ];
     }
 }

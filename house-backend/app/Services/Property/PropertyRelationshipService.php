@@ -3,9 +3,12 @@
 namespace App\Services\Property;
 
 use App\Models\Property;
+use App\Repositories\Contracts\PropertyRepository;
 
 class PropertyRelationshipService
 {
+    public function __construct(private readonly PropertyRepository $properties) {}
+
     /** @var array<string, string> */
     private const RELATION_KEYS = [
         'feature_ids' => 'features',
@@ -25,9 +28,9 @@ class PropertyRelationshipService
     {
         foreach (self::RELATION_KEYS as $requestKey => $relation) {
             if (array_key_exists($requestKey, $data)) {
-                $property->{$relation}()->sync($data[$requestKey] ?? []);
+                $this->properties->syncRelation($property, $relation, $data[$requestKey] ?? []);
             } elseif ($clearMissing) {
-                $property->{$relation}()->detach();
+                $this->properties->detachRelation($property, $relation);
             }
         }
     }
