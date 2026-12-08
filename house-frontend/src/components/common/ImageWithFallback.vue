@@ -1,5 +1,5 @@
 <template>
-  <img :src="currentSrc" @error="onImageError" :alt="altText">
+  <img :src="currentSrc" @error="onImageError" :alt="alt">
 </template>
 
 <script>
