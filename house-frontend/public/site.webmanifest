@@ -1,0 +1,12 @@
+{
+  "name": "RentNest｜租屋探索與刊登平台",
+  "short_name": "RentNest",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#5b1685",
+  "icons": [
+    { "src": "/brand/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/brand/logo-symbol.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

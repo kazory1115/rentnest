@@ -1,6 +1,7 @@
 <template>
   <div class="flex items-center justify-center min-h-screen bg-gray-100">
     <div class="p-8 px-10 bg-white rounded-lg shadow-md w-full max-w-md">
+      <router-link to="/" class="mb-7 flex justify-center" aria-label="RentNest 首頁"><BrandLogo :size="36" /></router-link>
       <h1 class="text-2xl font-bold mb-6 text-center">
         <i class="fas fa-user-plus mr-2"></i>會員註冊
       </h1>
@@ -110,6 +111,7 @@ import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '../../stores/auth';
 import { useNotificationStore } from '../../stores/notification';
+import BrandLogo from '../../components/common/BrandLogo.vue';
 
 const name = ref('');
 const email = ref('');

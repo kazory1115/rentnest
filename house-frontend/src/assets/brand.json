@@ -1,0 +1,20 @@
+{
+  "symbol": {
+    "png": "/brand/logo-symbol.png",
+    "webp": "/brand/logo-symbol.webp",
+    "width": 512,
+    "height": 512
+  },
+  "wordmark": {
+    "png": "/brand/logo-wordmark.png",
+    "webp": "/brand/logo-wordmark.webp",
+    "width": 800,
+    "height": 190
+  },
+  "wordmark-inverse": {
+    "png": "/brand/logo-wordmark-inverse.png",
+    "webp": "/brand/logo-wordmark-inverse.webp",
+    "width": 800,
+    "height": 190
+  }
+}

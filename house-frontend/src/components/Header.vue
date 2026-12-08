@@ -1,8 +1,8 @@
 <template>
-  <header class="bg-teal-500 text-white p-4 shadow-md">
+  <header class="border-b border-slate-200 bg-white text-slate-800 p-4 shadow-sm">
     <div class="container mx-auto flex justify-between items-center">
       <router-link to="/" class="text-2xl font-bold flex items-center" aria-label="RentNest｜租屋探索與刊登平台 首頁">
-        <img src="/rentnest-wordmark.svg" alt="RentNest" class="h-9 w-auto" />
+        <BrandLogo :size="42" />
       </router-link>
       <!-- Desktop Navigation -->
       <nav class="hidden md:block" v-if="authStore.isAuthReady">
@@ -11,7 +11,7 @@
             <router-link
               v-if="!item.action"
               :to="item.to"
-              class="hover:text-teal-100"
+              class="hover:text-purple-700"
             >
               <i :class="[item.icon, 'mr-1']" aria-hidden="true"></i
               >{{ item.label }}
@@ -19,7 +19,7 @@
             <button
               v-else
               @click="handleClick(item)"
-              class="hover:text-teal-100"
+              class="hover:text-purple-700"
             >
               <i :class="[item.icon, 'mr-1']" aria-hidden="true"></i>
               {{ item.action === 'chooseMean' ? switchMenuLabel : item.label }}
@@ -31,7 +31,7 @@
       <!-- Mobile Hamburger Button -->
       <button
         @click="toggleSidebar"
-        class="text-white text-3xl focus:outline-none md:hidden"
+        class="text-slate-800 text-3xl focus:outline-none md:hidden"
         aria-label="Toggle menu"
       >
         ☰
@@ -42,23 +42,21 @@
   <!-- Mobile Sidebar -->
   <aside
     :class="[
-      'bg-teal-700 text-white w-64 space-y-6 py-7 px-2 transform transition-transform duration-200 ease-in-out z-30 fixed h-screen md:hidden',
+      'bg-[#241735] text-white w-64 space-y-6 py-7 px-2 transform transition-transform duration-200 ease-in-out z-30 fixed h-screen md:hidden',
       isSidebarOpen
         ? 'translate-x-0 opacity-100 pointer-events-auto'
         : '-translate-x-full opacity-0 pointer-events-none',
     ]"
   >
     <h1 class="text-center my-4">
-      <div class="mx-auto" style="width: 120px; height: auto">
-        <img src="/rentnest-wordmark.svg" alt="RentNest" />
-      </div>
+      <router-link to="/" aria-label="RentNest 首頁" @click="closeSidebar"><BrandLogo inverse :size="36" /></router-link>
     </h1>
     <nav v-if="authStore.isAuthReady">
       <template v-for="item in visibleItems" :key="item.label">
         <router-link
           v-if="!item.action"
           :to="item.to"
-          class="block py-2.5 px-4 hover:bg-teal-600 rounded"
+          class="block py-2.5 px-4 hover:bg-purple-900 rounded"
           @click="closeSidebar"
         >
           <i :class="[item.icon, 'mr-1']" aria-hidden="true"></i
@@ -67,7 +65,7 @@
         <button
           v-else
           @click="handleClick(item)"
-          class="block w-full text-left py-2.5 px-4 hover:bg-teal-600 rounded"
+          class="block w-full text-left py-2.5 px-4 hover:bg-purple-900 rounded"
         >
           <i :class="[item.icon, 'mr-1']" aria-hidden="true"></i>
           {{ item.action === 'chooseMean' ? switchMenuLabel : item.label }}
@@ -90,6 +88,7 @@ import { ref, onMounted, onBeforeUnmount, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '../stores/auth';
 import LoadingSkeleton from './common/LoadingSkeleton.vue';
+import BrandLogo from './common/BrandLogo.vue';
 
 const authStore = useAuthStore(); // 引入 Pinia 的用戶狀態管理器
 const router = useRouter(); // 引入 Vue Router
