@@ -20,7 +20,7 @@ php artisan serve --host=localhost --port=8000
 
 PowerShell 可用 `Copy-Item` 複製檔案。SQLite 使用方式及檔案建立指令請見根目錄文件。
 
-Seeder 建立 `demo-admin@example.test` 及 100 筆合成物件，沒有真實聯絡方式，也沒有硬編碼的管理員密碼。重跑不覆寫既有同 email 帳號，但會追加物件。請勿對既有資料使用清空或重建資料庫的指令。
+Seeder 建立 `admin@example.com` 及 100 筆合成物件，沒有真實聯絡方式，也沒有硬編碼的管理員密碼。重跑不覆寫既有同 email 帳號，但會追加物件。請勿對既有資料使用清空或重建資料庫的指令。
 
 ```sh
 php artisan test

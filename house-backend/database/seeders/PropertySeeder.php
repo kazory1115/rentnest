@@ -36,7 +36,7 @@ class PropertySeeder extends Seeder
 
         // Fictional demo account. Do not overwrite an existing account or assume ID 1.
         $user = User::firstOrCreate(
-            ['email' => 'demo-admin@example.test'],
+            ['email' => 'admin@example.com'],
             [
                 'name' => 'RentNest 展示管理員',
                 'email_verified_at' => now(),
@@ -129,8 +129,7 @@ class PropertySeeder extends Seeder
                 $allIdentityRequirements->random(rand(1, min(2, $allIdentityRequirements->count())))->pluck('id')->toArray()
             );
 
-            // 隨機創建 1 到 3 張圖片
-            // \App\Models\PropertyImage::factory(rand(1, 3))->create(['property_id' => $property->id]);
+            // 展示物件不預建圖片，前端顯示缺圖提示，照片由屋主自行上傳。
         });
     }
 }
