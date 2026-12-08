@@ -13,4 +13,6 @@
 house-backend/storage/app
 house-backend/storage/logs
 house-backend/storage/framework
+house-backend/bootstrap/cache
 .verification
+.backups
