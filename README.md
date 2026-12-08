@@ -1,44 +1,116 @@
 # RentNest｜租屋探索與刊登平台
 
-A full-stack rental platform built with Vue 3 and Laravel.
+以 Vue 3 與 Laravel 12 建置的全端房產平台，提供租屋、買賣與頂讓物件搜尋、收藏、屋主刊登及管理員後台。展示帳號與物件資料由程式產生，均為虛構情境；首頁照片為第三方情境素材。
 
-RentNest 延續既有個人開發的租屋平台，整理為獨立公開展示的全端作品，採 Vue 3 SPA 與 Laravel API 分離架構，涵蓋找房、收藏、屋主刊登及管理員操作流程。專案中的展示帳號、物件文案、地址與座標由程式產生，均為虛構情境，不代表實際可承租、購買或頂讓的物件，也不提供仲介或諮詢服務。首頁情境照片為第三方素材，並非展示物件的實拍。
+## 功能概覽
 
-## 現有功能
-
-| 使用者 | 已實作內容 |
+| 角色 | 功能 |
 | --- | --- |
-| 訪客 | 首頁熱門與分類物件、租屋／買賣／頂讓列表、關鍵字與地區／價格／房型／屬性篩選、分頁、物件詳情、多圖瀏覽、地圖、複製網址分享 |
-| 會員 | 註冊、登入、登出、個人資料更新、加入／移除收藏與收藏清單 |
-| 屋主 | 管理自己的物件、刊登／編輯／刪除物件、上傳照片、設定各類屬性與經緯度 |
-| 管理員 | 使用者與物件管理；特色、傢俱、設備、生活機能、交通選項的 CRUD API |
+| 訪客 | 分類瀏覽、關鍵字與地區／價格／房型篩選、分頁、物件詳情、圖片與地圖、複製網址 |
+| 會員 | 註冊、登入、個人資料、收藏與收藏清單 |
+| 屋主 | 刊登、編輯及刪除自己的物件、照片上傳、物件屬性與座標設定 |
+| 管理員 | 使用者與物件管理、物件屬性 CRUD API |
 
-買賣與頂讓是既有分類，這次整理保留其流程。屬性管理已有 API，尚無獨立的管理介面。忘記密碼、站內訊息、線上付款、預約看房與 CI/CD 尚未實作；詳細待辦見 [TODO.md](TODO.md)。
+## 專案架構
 
-## 架構與技術
+前端使用 Vue Router 管理路由、Pinia 管理狀態、Axios 呼叫 API；後端使用 Laravel Sanctum 權杖認證、角色中介層、Form Request 驗證與服務層處理業務邏輯。資料以 Eloquent 存取，照片存放於 Laravel public storage。
 
-- 前端：Vue 3 Composition API、Vue Router、Pinia、Axios、Vite、Swiper、Leaflet；Tailwind CSS 與 Font Awesome 目前由 CDN 載入。
-- 後端：Laravel 12、PHP 8.4.1+（以鎖定套件需求為準）、Eloquent、Laravel Sanctum 個人存取權杖、Form Request 驗證與角色權限中介層。
-- 資料與檔案：MySQL 或 SQLite、資料庫 migration／factory／seeder、Laravel public storage。
-- 測試：既有 PHPUnit 功能與單元測試涵蓋認證、權限、物件、圖片、收藏、使用者及屬性管理。
-
-```text
-house-frontend/       Vue SPA、畫面與狀態管理
-house-backend/        Laravel API、資料庫與測試
-nginx.conf           本機容器的 /api、/storage 與 SPA 路由範例
-docker-compose.yml.example
-Dockerfile Example   選用的本機容器環境
+```mermaid
+flowchart LR
+    Browser[瀏覽器] --> Nginx[Nginx :8000]
+    Nginx -->|靜態頁面與 SPA 路由| Vue[Vue 3 / Vite dist]
+    Nginx -->|/api| Laravel[Laravel API / PHP-FPM]
+    Laravel --> MySQL[(MySQL)]
+    Laravel --> Storage[public storage]
+    Nginx -->|/storage| Storage
 ```
 
-保留既有資料夾名稱，套件與品牌識別使用 RentNest。後端服務層集中處理查詢、物件關聯、圖片與檔案清理；前端路由按頁面延遲載入，避免管理畫面與地圖依賴都進入首次載入。
+以上為 Docker 執行架構；本機開發時由 Vite `:5173` 與 Laravel `:8000` 分別提供服務，也可使用 SQLite。
 
-## 本機啟動
+```text
+house-frontend/
+  src/views/          訪客、會員、屋主與管理員頁面
+  src/components/     共用元件、物件卡片、列表與表單
+  src/stores/         Pinia 狀態管理
+  src/router/         路由與登入／角色守衛
+  src/composables/    共用組合函式
+  public/             靜態素材與第三方授權副本
+house-backend/
+  app/Http/           Controller、驗證與中介層
+  app/Services/       認證、物件、圖片、收藏與屬性邏輯
+  app/Models/         Eloquent 模型與關聯
+  routes/api.php      API 路由
+  database/           Migration、Factory 與 Seeder
+  tests/              PHPUnit 功能與單元測試
+Dockerfile            PHP-FPM 與 Composer 映像
+nginx.conf            API、圖片與 SPA 路由設定
+docker-compose.yml    Nginx、PHP、MySQL 與 Node 工具服務
+docker/php/           PHP 上傳設定
+```
 
-需要符合鎖定套件需求的 PHP 8.4.1+、Composer 2、Node.js 20.19+ 或 22.12+ 與 npm。PHP 請啟用 PDO、mbstring、fileinfo、intl、XML 等 Laravel／套件所需擴充；下列 SQLite 流程另需 `pdo_sqlite`。若使用 MySQL 則需要 `pdo_mysql`。PHP 版本仍須通過 `composer check-platform-reqs`；框架的最低版本宣告與目前鎖定依賴的實際需求可能不同。
+## 快速啟動：Docker Compose
 
-以下指令從 Repo 根目錄 `rentnest` 開始，不需要原開發機或遠端伺服器。
+需要 Docker Engine 與 Docker Compose plugin（`docker compose`）。Windows 使用者可在 WSL 2 的 Linux 終端機執行，並先確認 Docker 已啟動。以下指令皆從專案根目錄執行。
 
-### 1. 後端與展示資料
+### 1. 環境設定
+
+```bash
+docker compose version
+test -f .env || cp .env.example .env
+test -f house-backend/.env || cp house-backend/.env.example house-backend/.env
+export LOCAL_UID="$(id -u)"
+export LOCAL_GID="$(id -g)"
+```
+
+編輯兩份環境檔：
+
+| 檔案 | 必填設定 |
+| --- | --- |
+| 根目錄 `.env` | `RENTNEST_DB_PASSWORD`、`RENTNEST_DB_ROOT_PASSWORD`，各自設定私有密碼 |
+| `house-backend/.env` | `DEMO_ADMIN_PASSWORD`，設定至少 12 字元的私有展示管理員密碼 |
+
+Compose 會提供後端的 MySQL 連線設定；根目錄 `.env` 在建置前就必須備妥。所有私有 `.env` 都已由 Git 忽略。
+
+下列初始化指令適用於全新展示資料庫。若已有 MySQL 8.0 資料，先備份並將資料匯入全新的 8.4 volume，在根目錄 `.env` 以 `RENTNEST_DB_VOLUME` 指定新名稱；不要直接將舊資料目錄掛載給新版 MySQL。已有資料的環境保留原 `APP_KEY`，以一般 `migrate` 更新結構，跳過 `key:generate` 與 Seeder。
+
+### 2. 安裝後端
+
+```bash
+docker compose config --quiet
+docker compose --profile tools pull nginx mysql node
+docker compose build --pull php
+docker compose up -d --wait mysql php
+docker compose exec php composer install --no-interaction
+docker compose exec php php artisan key:generate
+docker compose exec php php artisan migrate --seed
+docker compose exec php php artisan storage:link
+docker compose exec php chown -R www-data:www-data storage bootstrap/cache
+```
+
+### 3. 建置前端並開啟網站
+
+```bash
+docker compose --profile tools run --rm --no-deps node npm ci
+docker compose --profile tools run --rm --no-deps \
+  -e VITE_API_BASE_URL=/api -e VITE_STORAGE_BASE_URL=/storage/ \
+  node npm run build
+docker compose up -d --wait nginx
+```
+
+開啟 <http://localhost:8000>。前端由 Node 工具容器建置，再由 Nginx 提供；修改前端程式後需重新建置。未設定 `VITE_*` 時，建置預設使用同站的 `/api` 與 `/storage/`；開發伺服器預設連至 `http://localhost:8000`。自訂環境變數可覆寫這些值。Windows 與 WSL 請各自執行 `npm ci`，避免混用原生套件。
+
+| 服務 | 連線位置 |
+| --- | --- |
+| 網站／API | `http://localhost:8000`／`http://localhost:8000/api` |
+| 上傳照片 | `http://localhost:8000/storage/` |
+| 本機資料庫工具 | `127.0.0.1:8066`，資料庫與帳號均為 `rentnest`，密碼為 `RENTNEST_DB_PASSWORD` |
+| PHP 容器連線 MySQL | `mysql:3306` |
+
+以 `docker compose stop` 停止服務、`docker compose up -d` 再次啟動。MySQL 資料保存在具名 volume；`docker compose down -v` 會刪除資料。
+
+## 本機開發：Vite + Laravel
+
+需要 PHP `~8.5.13`（8.5 分支）、Composer 2、Node.js 24 與 npm；PHP 需具備 Laravel／Composer 套件要求的擴充及 `pdo_sqlite`。以下使用 SQLite，從專案根目錄開始。Laravel 與 Docker 的網站入口皆使用 `8000`，請選擇其中一種方式啟動後端；使用 Docker 搭配 Vite 時，只需啟動下方的前端開發伺服器。
 
 ```sh
 cd house-backend
@@ -47,35 +119,16 @@ cp .env.example .env
 php artisan key:generate
 ```
 
-Windows PowerShell 可用 `Copy-Item .env.example .env` 取代 `cp`。所有 `.env` 均已忽略，不應提交。
-
-編輯剛建立的 `house-backend/.env`：
-
-- 最快的本機方式：設定 `DB_CONNECTION=sqlite`，刪除 `DB_DATABASE` 那一行，讓 Laravel 使用預設的 `database/database.sqlite`。
-- 使用 MySQL：先建立 `rentnest` 資料庫與專用帳號，再將範例中的 localhost、帳號及密碼改為自己的本機設定。
-- 將 `DEMO_ADMIN_PASSWORD` 設為自己選定、至少 12 個字元的私有密碼；不要把它寫進公開文件。
-
-使用 SQLite 時先建立檔案（MySQL 跳過此步）：
+編輯 `house-backend/.env`：設定 `DB_CONNECTION=sqlite`，刪除 `DB_DATABASE` 那一行，並填入至少 12 字元的 `DEMO_ADMIN_PASSWORD`。接著執行：
 
 ```sh
 php -r "file_exists('database/database.sqlite') || touch('database/database.sqlite');"
-```
-
-接著初始化新資料庫並啟動後端：
-
-```sh
 php artisan migrate --seed
 php artisan storage:link
 php artisan serve --host=localhost --port=8000
 ```
 
-Seeder 建立 `demo-admin@example.test` 展示管理員及 100 筆合成物件，不含真實電話或 LINE 帳號；密碼來自自己的環境設定。已有同 email 帳號時不覆寫其資訊或密碼。每次重跑 Seeder 都會再新增 100 筆物件，因此僅在需要展示資料時執行。這些指令不會刪除既有資料，請勿為了整理作品而對既有資料庫執行 `migrate:fresh`。
-
-後端入口為 <http://localhost:8000>，API 使用 `/api`，上傳圖片使用 `/storage/`。未設定展示密碼時 Seeder 會在寫入資料前停止並提示設定。
-
-### 2. 前端
-
-另開終端機，從 Repo 根目錄執行：
+另開終端機，從專案根目錄啟動前端：
 
 ```sh
 cd house-frontend
@@ -84,51 +137,29 @@ cp .env.example .env
 npm run dev -- --host localhost
 ```
 
-開啟 <http://localhost:5173>。環境範例已設定：
+開啟 <http://localhost:5173>。前端範例已設定 `VITE_API_BASE_URL=http://localhost:8000/api` 與 `VITE_STORAGE_BASE_URL=http://localhost:8000/storage/`；圖片網址需保留尾端 `/`。修改 Vite 環境變數後需重新啟動或建置。既有 `.env` 請直接編輯，避免覆寫；PowerShell 可使用 `Copy-Item` 複製檔案。
 
-```dotenv
-VITE_API_BASE_URL=http://localhost:8000/api
-VITE_STORAGE_BASE_URL=http://localhost:8000/storage/
-```
+## 展示帳號與驗證
 
-圖片基底網址需保留結尾的 `/`。更新 Vite 環境變數後需重啟 dev server 或重新建置。
-
-### 3. 建議展示流程
-
-先以訪客瀏覽租屋、篩選及詳情地圖；註冊找房者測試收藏，再註冊屋主測試刊登、圖片及自己的物件管理。管理員使用自己在 Seeder 中設定的密碼登入。這個專案不提供公開共用的管理員密碼。
-
-## 驗證與建置
+Seeder 建立管理員 `admin@example.com` 與 100 筆虛構物件，密碼使用 `DEMO_ADMIN_PASSWORD`。既有同 email 帳號不會被覆寫；每次重跑 Seeder 都會追加 100 筆物件。物件未預建照片，可登入後自行上傳。
 
 ```sh
-cd house-backend
-php artisan test
+# Docker 環境
+docker compose exec php composer test
+docker compose exec php composer validate --no-check-publish
+
+# 本機環境（house-backend 目錄）
+composer test
 composer validate --no-check-publish
-```
 
-測試的 `phpunit.xml` 使用 SQLite `:memory:`，不需連接本機或遠端的展示資料庫。
-
-```sh
-cd house-frontend
+# 前端（house-frontend 目錄）
 npm run build
-npm run preview -- --host localhost
 ```
 
-`preview` 只提供靜態前端，仍需另啟後端。前端目前沒有獨立的測試或 lint 指令；建置成功不代表已完成所有瀏覽器操作驗收。
+後端測試使用 SQLite `:memory:`。前端目前以 Vite 建置驗證，尚未配置獨立測試或 lint 指令。
 
-## 選用：本機 Docker Compose
+## 授權與素材
 
-Repo 保留原有容器設定並完成 localhost、路徑與示例憑證整理。PHP、Node、MySQL 與映像安全升級將另批提交；本批尚未驗證舊容器組合與目前鎖定套件的相容性，請優先使用上述本機啟動流程。
+專案程式碼採 [MIT License](LICENSE)；第三方套件、CDN、地圖及照片來源見 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。CDN 樣式、圖示、首頁照片與地圖圖磚需要網路，首頁照片的原始頁面與作者對應仍待確認。
 
-`Dockerfile Example`、`docker-compose.yml.example` 與 `nginx.conf` 為本機容器參考。Compose 範例讀取根目錄 `.env` 的 `RENTNEST_DB_PASSWORD` 與 `RENTNEST_DB_ROOT_PASSWORD`；只提供空白範例，不包含共用密碼。後端環境檔位於 `house-backend/.env`。
-
-前後端路由範例使用 `/api`、`/storage/` 及 SPA fallback；容器入口為 <http://localhost:8080>。本批未提供正式 HTTPS、自動部署或已通過 CVE 掃描的宣稱。若使用既有資料庫，請保留其資料與 volume，不執行清空或重建資料庫的指令。
-
-## 公開狀態、素材與限制
-
-- 整理前檢查：新 Repo 的 `main` 當時尚無 commit 或 remote，未帶入舊 Repo 歷史；後續本地提交與 remote 設定依使用者指示處理，不變更遠端公開狀態。
-- 本次未發現資料庫檔案或上傳照片；既有資料庫與上傳目錄沒有被刪除或重設。
-- 首頁三張情境圖的原始照片頁、作者與個別授權仍需確認；詳見 [PUBLIC_READINESS.md](PUBLIC_READINESS.md) 與 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
-- 地圖圖磚、CDN 樣式、圖示與首頁照片需要網路；尚未提供離線展示保證。
-- 如要公開部署，請重新產生應用金鑰、使用自己的資料庫與私有密碼、關閉 `APP_DEBUG`，並完成實際主機的瀏覽器驗收。
-
-專案保留 [MIT License](LICENSE)；第三方套件、圖片、字型與圖磚依各自授權，不包含在專案 MIT 宣告內。未變更第三方套件的版權與授權文件。
+目前提供本機開發與展示設定；正式部署需另外設定 HTTPS、關閉 `APP_DEBUG` 並管理環境金鑰。
