@@ -56,9 +56,10 @@
           />
           <div
             v-else
-            class="aspect-video bg-slate-200 rounded-2xl flex items-center justify-center"
+            class="aspect-video bg-slate-200 rounded-2xl flex flex-col gap-3 items-center justify-center"
           >
             <i class="fas fa-image text-5xl text-slate-400"></i>
+            <p class="text-slate-500">尚未提供照片</p>
           </div>
         </div>
 

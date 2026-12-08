@@ -114,7 +114,7 @@ const formatDate = (dateString) => {
 };
 
 // 預設佔位圖片
-const placeholderImage = 'placeholder.svg';
+const placeholderImage = '/placeholder.svg';
 // 從環境變數獲取圖片儲存的基礎 URL
 const storageBaseUrl = import.meta.env.VITE_STORAGE_BASE_URL;
 </script>
