@@ -1,12 +1,7 @@
 <template>
-  <div class="w-full h-80 rounded-xl bg-slate-200 border">
-    <div ref="mapContainer" class="w-full h-full rounded-xl"></div>
-    <div
-      v-if="loading"
-      class="absolute inset-0 flex items-center justify-center bg-white/70"
-    >
-      <p class="text-slate-500">地圖載入中...</p>
-    </div>
+  <div class="relative isolate w-full h-80 overflow-hidden rounded-xl bg-slate-200 border">
+    <div ref="mapContainer" class="w-full h-full rounded-xl" :class="{ invisible: loading || error }"></div>
+    <LoadingSkeleton v-if="loading" variant="map" label="地圖載入中" class="absolute inset-0" />
     <div
       v-if="error"
       class="absolute inset-0 flex items-center justify-center bg-red-50 text-red-600"
@@ -19,6 +14,7 @@
 <script setup>
 import { ref, onMounted, watch, onBeforeUnmount, nextTick } from 'vue';
 import L from 'leaflet';
+import LoadingSkeleton from './common/LoadingSkeleton.vue';
 
 import markerIcon from 'leaflet/dist/images/marker-icon.png';
 import markerShadow from 'leaflet/dist/images/marker-shadow.png';
@@ -36,6 +32,7 @@ const error = ref(null);
 const mapInstance = ref(null);
 const markerInstance = ref(null);
 const isMounted = ref(false);
+let resizeTimer;
 
 const customIcon = L.icon({
   iconUrl: markerIcon,
@@ -59,7 +56,11 @@ const initMap = async () => {
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution:
         '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-    }).addTo(mapInstance.value);
+    })
+      .on('loading', () => { loading.value = true; error.value = null; })
+      .on('load', () => { loading.value = false; })
+      .on('tileerror', () => { loading.value = false; error.value = '地圖圖磚載入失敗，請稍後再試。'; })
+      .addTo(mapInstance.value);
 
     markerInstance.value = L.marker([props.lat, props.lon], {
       icon: customIcon,
@@ -71,7 +72,9 @@ const initMap = async () => {
     await nextTick();
     if (mapInstance.value) {
       // 先調整地圖大小
-      setTimeout(() => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (!mapInstance.value) return;
         mapInstance.value.invalidateSize();
         // 再次設定中心，確保 marker 在正中間
         mapInstance.value.setView([props.lat, props.lon], 16);
@@ -79,7 +82,6 @@ const initMap = async () => {
     }
   } catch (e) {
     error.value = `地圖初始化失敗: ${e.message}`;
-  } finally {
     loading.value = false;
   }
 };
@@ -122,6 +124,7 @@ watch(
 );
 
 onBeforeUnmount(() => {
+  clearTimeout(resizeTimer);
   if (mapInstance.value) {
     mapInstance.value.remove();
     mapInstance.value = null;

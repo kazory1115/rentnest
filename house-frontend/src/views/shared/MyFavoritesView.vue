@@ -13,7 +13,8 @@
         </p>
       </div>
 
-      <LoadingSpinner v-if="isLoading" />
+      <LoadingSkeleton v-if="isLoading" variant="cards" label="收藏物件載入中" />
+      <LoadError v-else-if="loadError" :message="loadError" @retry="fetchMyFavorites" />
 
       <div
         v-else-if="favoriteProperties.length === 0"
@@ -44,20 +45,24 @@
 import { ref, onMounted } from 'vue';
 import apiClient from '../../api';
 import PropertyList from '../../components/PropertyList.vue';
-import LoadingSpinner from '../../components/LoadingSpinner.vue';
+import LoadingSkeleton from '../../components/common/LoadingSkeleton.vue';
+import LoadError from '../../components/common/LoadError.vue';
 import { useNotificationStore } from '../../stores/notification';
 
 const favoriteProperties = ref([]);
 const isLoading = ref(true);
+const loadError = ref('');
 const notificationStore = useNotificationStore();
 
 const fetchMyFavorites = async () => {
   isLoading.value = true;
+  loadError.value = '';
   try {
     const response = await apiClient.get('/my-favorites');
     favoriteProperties.value = response.data.data;
   } catch (error) {
     console.error('無法獲取收藏列表:', error);
+    loadError.value = '收藏物件載入失敗，請重新載入。';
     notificationStore.showToastMessage('載入收藏列表失敗！', 'error');
   } finally {
     isLoading.value = false;

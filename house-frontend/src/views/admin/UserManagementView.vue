@@ -1,6 +1,7 @@
 <template>
   <div class="p-4 sm:p-6 lg:p-8 bg-slate-50 min-h-screen">
-    <LoadingSpinner v-if="isLoading" />
+    <LoadingSkeleton v-if="isLoading" variant="table" :count="5" label="使用者管理載入中" class="mx-auto max-w-7xl" />
+    <LoadError v-else-if="loadError" :message="loadError" @retry="fetchUsers" />
     <div v-else class="max-w-7xl mx-auto">
       <!-- Header -->
       <div
@@ -40,21 +41,25 @@ import { ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import apiClient from '../../api';
 import UserList from '../../components/UserList.vue';
-import LoadingSpinner from '../../components/LoadingSpinner.vue';
+import LoadingSkeleton from '../../components/common/LoadingSkeleton.vue';
+import LoadError from '../../components/common/LoadError.vue';
 import { useNotificationStore } from '../../stores/notification';
 
 const users = ref([]);
 const isLoading = ref(true);
+const loadError = ref('');
 const router = useRouter();
 const notificationStore = useNotificationStore();
 
 const fetchUsers = async () => {
   isLoading.value = true;
+  loadError.value = '';
   try {
     const response = await apiClient.get('/admin/users');
     users.value = response.data;
   } catch (error) {
     console.error('Error fetching users:', error);
+    loadError.value = '使用者列表載入失敗，請重新載入。';
     notificationStore.showToastMessage('載入用戶列表失敗！', 'error');
   } finally {
     isLoading.value = false;

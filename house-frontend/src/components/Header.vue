@@ -27,6 +27,7 @@
           </li>
         </ul>
       </nav>
+      <LoadingSkeleton v-else variant="navigation" :count="4" label="選單載入中" class="hidden md:block" />
       <!-- Mobile Hamburger Button -->
       <button
         @click="toggleSidebar"
@@ -73,6 +74,7 @@
         </button>
       </template>
     </nav>
+    <LoadingSkeleton v-else variant="navigation" :count="4" label="選單載入中" class="px-4" />
   </aside>
 
   <!-- Overlay -->
@@ -87,6 +89,7 @@
 import { ref, onMounted, onBeforeUnmount, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '../stores/auth';
+import LoadingSkeleton from './common/LoadingSkeleton.vue';
 
 const authStore = useAuthStore(); // 引入 Pinia 的用戶狀態管理器
 const router = useRouter(); // 引入 Vue Router

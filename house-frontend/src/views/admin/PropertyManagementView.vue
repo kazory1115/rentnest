@@ -1,6 +1,7 @@
 <template>
   <div class="p-4 sm:p-6 lg:p-8 bg-slate-50 min-h-screen">
-    <LoadingSpinner v-if="isLoading" />
+    <LoadingSkeleton v-if="isLoading" variant="table" :count="5" label="物件管理載入中" class="mx-auto max-w-7xl" />
+    <LoadError v-else-if="loadError" :message="loadError" @retry="fetchAllProperties(pagination.currentPage)" />
     <div v-else class="max-w-7xl mx-auto">
       <!-- Header -->
       <div
@@ -48,12 +49,14 @@
 import { ref, onMounted } from 'vue';
 import apiClient from '../../api';
 import AdminPropertyList from '../../components/AdminPropertyList.vue';
-import LoadingSpinner from '../../components/LoadingSpinner.vue';
+import LoadingSkeleton from '../../components/common/LoadingSkeleton.vue';
+import LoadError from '../../components/common/LoadError.vue';
 import Pagination from '../../components/Pagination.vue'; // 引入 Pagination 組件
 import { useNotificationStore } from '../../stores/notification';
 
 const allProperties = ref([]);
 const isLoading = ref(true);
+const loadError = ref('');
 const pagination = ref({
   currentPage: 1,
   lastPage: 1,
@@ -63,6 +66,7 @@ const notificationStore = useNotificationStore();
 
 const fetchAllProperties = async (page = 1) => {
   isLoading.value = true;
+  loadError.value = '';
   try {
     const response = await apiClient.get(`/properties?page=${page}`);
     allProperties.value = response.data.data;
@@ -70,6 +74,7 @@ const fetchAllProperties = async (page = 1) => {
     pagination.value.lastPage = response.data.last_page;
   } catch (error) {
     console.error('Error fetching all properties:', error);
+    loadError.value = '物件列表載入失敗，請重新載入。';
     notificationStore.showToastMessage('載入物件列表失敗！', 'error');
   } finally {
     isLoading.value = false;

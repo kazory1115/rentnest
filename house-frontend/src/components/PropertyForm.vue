@@ -1,5 +1,7 @@
 <template>
-  <form @submit.prevent="handleSubmit" class="space-y-8">
+  <LoadingSkeleton v-if="isLoading || attributeStore.isLoading" variant="form" label="物件表單載入中" />
+  <LoadError v-else-if="loadError" :message="loadError" @retry="loadForm" />
+  <form v-else @submit.prevent="handleSubmit" class="space-y-8">
     <!-- Section 1: 基本資訊 -->
     <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200/80">
       <h3 class="text-xl font-semibold text-gray-900 mb-6 flex items-center">
@@ -665,7 +667,9 @@ import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 
 // Import local components
-import CheckboxGroup from './CheckboxGroup.vue'; // Assuming CheckboxGroup is in the same folder
+import CheckboxGroup from './CheckboxGroup.vue';
+import LoadingSkeleton from './common/LoadingSkeleton.vue';
+import LoadError from './common/LoadError.vue';
 
 const leaseTypes = ref([
   { value: 'short', text: '短租' },
@@ -730,6 +734,8 @@ const initialFormState = {
 };
 
 const form = reactive({ ...initialFormState });
+const isLoading = ref(true);
+const loadError = ref('');
 
 const storageBaseUrl = import.meta.env.VITE_STORAGE_BASE_URL;
 
@@ -738,7 +744,7 @@ watch(
   () => form.category_id,
   (newCategory, oldCategory) => {
     // 只有當 oldCategory 不是 null (代表不是初始載入)，且新舊值不同時，才執行重置
-    if (newCategory !== oldCategory && oldCategory !== null) {
+    if (!isLoading.value && newCategory !== oldCategory && oldCategory !== null) {
       // Reset fields that are specific to a category
       form.price = null;
       form.lease_type = '';
@@ -755,6 +761,8 @@ watch(
 );
 
 const fetchProperty = async (id) => {
+  isLoading.value = true;
+  loadError.value = '';
   try {
     const response = await apiClient.get(`/properties/${id}`);
     const property = response.data;
@@ -815,7 +823,10 @@ const fetchProperty = async (id) => {
     }
   } catch (error) {
     console.error('Error fetching property:', error);
+    loadError.value = '讀取物件資料失敗，請重新載入。';
     emit('show-toast', { message: '讀取物件資料失敗！', type: 'error' });
+  } finally {
+    isLoading.value = false;
   }
 };
 
@@ -960,36 +971,35 @@ const handleSubmit = async () => {
   }
 };
 
-onMounted(async () => {
-  if (attributeStore.propertyCategories.length === 0) {
-    await attributeStore.fetchAttributes();
-  }
-
-  if (route.params.id) {
-    isEditMode.value = true;
-    propertyId.value = route.params.id;
-    await fetchProperty(propertyId.value);
-  } else {
-    // Reset form for creation
-    Object.assign(form, initialFormState);
-    previewImages.value = [];
-    imagesToDelete.value = [];
-  }
-});
-
-watch(
-  () => route.params.id,
-  (newId) => {
-    if (newId && isEditMode.value) {
-      fetchProperty(newId);
+const loadForm = async () => {
+  isLoading.value = true;
+  loadError.value = '';
+  try {
+    if (!attributeStore.propertyCategories.length || attributeStore.error) await attributeStore.fetchAttributes();
+    if (attributeStore.error) {
+      loadError.value = '表單選項載入失敗，請重新載入。';
+      return;
+    }
+    isEditMode.value = Boolean(route.params.id);
+    propertyId.value = route.params.id || null;
+    if (propertyId.value) {
+      await fetchProperty(propertyId.value);
     } else {
-      isEditMode.value = false;
-      propertyId.value = null;
       Object.assign(form, initialFormState);
       previewImages.value = [];
       imagesToDelete.value = [];
     }
+  } catch {
+    loadError.value = '物件表單載入失敗，請重新載入。';
+  } finally {
+    isLoading.value = false;
   }
+};
+onMounted(loadForm);
+
+watch(
+  () => route.params.id,
+  loadForm
 );
 
 onBeforeUnmount(() => {

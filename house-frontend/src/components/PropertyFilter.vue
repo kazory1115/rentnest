@@ -17,7 +17,7 @@
         </span>
       </button>
       <div class="text-sm text-gray-500">
-        <span v-if="isLoading">正在搜尋...</span>
+        <span v-if="isLoading" role="status" aria-label="搜尋結果載入中"><SkeletonBlock class="h-4 w-32" /><span class="sr-only">搜尋結果載入中</span></span>
         <span v-else-if="totalProperties > 0"
           >找到 {{ totalProperties }} 間符合的房屋</span
         >
@@ -543,6 +543,7 @@
 <script setup>
 // 引入 Vue 相關 API
 import { ref, onMounted, computed, watch } from 'vue';
+import SkeletonBlock from './common/SkeletonBlock.vue';
 // 引入第三方元件
 import Slider from '@vueform/slider';
 // 狀態管理

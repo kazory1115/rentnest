@@ -2,7 +2,8 @@
   <div class="bg-slate-50 min-h-screen">
     <div class="container mx-auto p-4 sm:p-6 lg:p-8">
       <div class="max-w-7xl mx-auto">
-        <LoadingSpinner v-if="isLoading" />
+        <LoadingSkeleton v-if="isLoading" variant="profile" label="個人資料載入中" />
+        <LoadError v-else-if="loadError" :message="loadError" @retry="loadProfile" />
         <!-- Profile Card -->
         <div
           v-else-if="user"
@@ -207,13 +208,15 @@
 import { ref, onMounted, reactive } from 'vue';
 import { useAuthStore } from '@/stores/auth';
 import { useNotificationStore } from '@/stores/notification';
-import LoadingSpinner from '../../components/LoadingSpinner.vue'; // Import spinner
+import LoadingSkeleton from '../../components/common/LoadingSkeleton.vue';
+import LoadError from '../../components/common/LoadError.vue';
 
 const authStore = useAuthStore();
 const notificationStore = useNotificationStore();
 const user = ref(null);
 const isEditing = ref(false);
 const isLoading = ref(true); // Add loading state
+const loadError = ref('');
 const editableUser = reactive({
   name: '',
   email: '',
@@ -224,16 +227,20 @@ const editableUser = reactive({
   password_confirmation: '',
 });
 
-onMounted(async () => {
+const loadProfile = async () => {
   isLoading.value = true;
-  if (authStore.user) {
+  loadError.value = '';
+  try {
+    if (!authStore.user) await authStore.fetchUser();
     user.value = authStore.user;
-  } else {
-    await authStore.fetchUser();
-    user.value = authStore.user;
+    if (!user.value) loadError.value = '請重新登入後查看個人資料。';
+  } catch {
+    loadError.value = '個人資料載入失敗，請重新登入或稍後重試。';
+  } finally {
+    isLoading.value = false;
   }
-  isLoading.value = false;
-});
+};
+onMounted(loadProfile);
 
 const startEdit = () => {
   isEditing.value = true;

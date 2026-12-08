@@ -1,6 +1,6 @@
 <template>
-  <!-- Loading state overlay -->
-  <LoadingSpinner v-if="isLoading" />
+  <LoadingSkeleton v-if="isLoading" variant="detail" label="物件詳情載入中" class="mx-auto max-w-7xl px-4 py-8" />
+  <LoadError v-else-if="loadError" :message="loadError" class="mx-auto my-8 max-w-7xl" @retry="loadPageData(route.params.id)" />
 
   <!-- Main content -->
   <div v-else class="bg-slate-50 min-h-screen antialiased">
@@ -566,7 +566,8 @@
 import { ref, onMounted, watch, computed } from 'vue';
 import { useRoute } from 'vue-router';
 import apiClient from '../../api';
-import LoadingSpinner from '../../components/LoadingSpinner.vue';
+import LoadingSkeleton from '../../components/common/LoadingSkeleton.vue';
+import LoadError from '../../components/common/LoadError.vue';
 import ImageGallery from '../../components/ImageGallery.vue';
 import FeatureList from '../../components/FeatureList.vue';
 import PropertyMap from '../../components/PropertyMap.vue'; // Import the new map component
@@ -616,6 +617,7 @@ const genderRequirementText = (gender) => {
 const route = useRoute();
 const property = ref(null);
 const isLoading = ref(true);
+const loadError = ref('');
 const authStore = useAuthStore(); // New
 const favoriteStore = useFavoriteStore(); // New
 const notificationStore = useNotificationStore(); // Add this line
@@ -644,15 +646,16 @@ const fetchProperty = async (id) => {
   } catch (error) {
     console.error('Error fetching property:', error);
     property.value = null;
+    if (error.response?.status !== 404) loadError.value = '物件詳情載入失敗，請重新載入。';
   } finally {
     isLoading.value = false;
   }
 };
 
-const recordView = (id) => {
+const recordView = async (id) => {
   try {
     // 回傳 promise，以便呼叫者可以 await
-    return apiClient.post(`/properties/${id}/view`);
+    await apiClient.post(`/properties/${id}/view`);
   } catch (error) {
     console.error('Failed to record view:', error);
     // 即使失敗也回傳一個 resolved promise，確保不中斷後續的 fetchProperty
@@ -663,6 +666,7 @@ const recordView = (id) => {
 // 載入頁面資料的整合函式
 const loadPageData = async (id) => {
   isLoading.value = true;
+  loadError.value = '';
   try {
     // 先等待觀看次數被記錄
     await recordView(id);

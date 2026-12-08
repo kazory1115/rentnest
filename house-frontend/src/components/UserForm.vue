@@ -1,6 +1,8 @@
 <template>
   <div class="bg-white p-6 rounded-lg shadow-md">
-    <form @submit.prevent="handleSubmit">
+    <LoadingSkeleton v-if="isLoading" variant="form" label="使用者表單載入中" />
+    <LoadError v-else-if="loadError" :message="loadError" @retry="fetchUser(userId)" />
+    <form v-else @submit.prevent="handleSubmit">
       <div class="mb-4">
         <label for="name" class="block text-gray-700 text-sm font-bold mb-2"
           >姓名</label
@@ -113,6 +115,8 @@ import { ref, reactive, onMounted, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import apiClient from '../api';
 import { useNotificationStore } from '../stores/notification';
+import LoadingSkeleton from './common/LoadingSkeleton.vue';
+import LoadError from './common/LoadError.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -120,6 +124,8 @@ const notificationStore = useNotificationStore();
 
 const isEditMode = ref(false);
 const userId = ref(null);
+const isLoading = ref(Boolean(route.params.id));
+const loadError = ref('');
 
 const form = reactive({
   name: '',
@@ -133,6 +139,8 @@ const form = reactive({
 
 // 載入用戶資料 (編輯模式)
 const fetchUser = async (id) => {
+  isLoading.value = true;
+  loadError.value = '';
   try {
     const response = await apiClient.get(`/admin/users/${id}`);
     const user = response.data;
@@ -147,7 +155,10 @@ const fetchUser = async (id) => {
     });
   } catch (error) {
     console.error('Error fetching user:', error);
+    loadError.value = '使用者資料載入失敗，請重新載入。';
     notificationStore.showToastMessage('載入用戶資料失敗！', 'error');
+  } finally {
+    isLoading.value = false;
   }
 };
 

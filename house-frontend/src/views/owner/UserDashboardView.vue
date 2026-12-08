@@ -1,6 +1,7 @@
 <template>
   <div class="p-4 sm:p-6 lg:p-8 bg-slate-50 min-h-screen">
-    <LoadingSpinner v-if="isLoading" />
+    <LoadingSkeleton v-if="isLoading" variant="table" :count="5" label="我的物件載入中" class="mx-auto max-w-7xl" />
+    <LoadError v-else-if="loadError" :message="loadError" @retry="fetchMyProperties(pagination.currentPage)" />
     <div v-else class="max-w-7xl mx-auto">
       <!-- Header -->
       <div
@@ -50,12 +51,14 @@ import { useRouter } from 'vue-router';
 import { useAuthStore } from '../../stores/auth';
 import apiClient from '../../api';
 import MyPropertyList from '../../components/MyPropertyList.vue';
-import LoadingSpinner from '../../components/LoadingSpinner.vue';
+import LoadingSkeleton from '../../components/common/LoadingSkeleton.vue';
+import LoadError from '../../components/common/LoadError.vue';
 import Pagination from '../../components/Pagination.vue'; // 引入 Pagination 組件
 import { useNotificationStore } from '../../stores/notification';
 
 const myProperties = ref([]);
 const isLoading = ref(true);
+const loadError = ref('');
 const pagination = ref({
   currentPage: 1,
   lastPage: 1,
@@ -67,6 +70,7 @@ const router = useRouter();
 
 const fetchMyProperties = async (page = 1) => {
   isLoading.value = true;
+  loadError.value = '';
   try {
     // 假設後端有一個 /api/my-properties 路由，會回傳當前認證用戶的物件
     const response = await apiClient.get(`/my-properties?page=${page}`);
@@ -75,6 +79,7 @@ const fetchMyProperties = async (page = 1) => {
     pagination.value.lastPage = response.data.last_page;
   } catch (error) {
     console.error('Error fetching my properties:', error);
+    loadError.value = '我的物件載入失敗，請重新載入。';
     notificationStore.showToastMessage('載入我的物件失敗！', 'error');
   } finally {
     isLoading.value = false;
@@ -100,7 +105,8 @@ const handleDeleteProperty = async (propertyId) => {
 
 onMounted(() => {
   // 在組件掛載時檢查用戶角色，如果不是屋主則導向首頁
-  if (!authStore.user || authStore.user.role !== 'owner') {
+  if (!authStore.user || (authStore.user.role !== 'owner' && !authStore.isAdmin)) {
+    isLoading.value = false;
     router.push('/');
     return;
   }

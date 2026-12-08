@@ -3,9 +3,8 @@
     <HeroCarousel />
 
     <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <div v-if="isLoading" class="flex justify-center items-center h-96">
-        <LoadingSpinner />
-      </div>
+      <LoadingSkeleton v-if="isLoading" variant="home" label="首頁物件載入中" />
+      <LoadError v-else-if="loadError" :message="loadError" @retry="loadHome" />
       <div v-else class="space-y-12">
         <!-- 熱門物件 Section -->
         <section v-if="popularProperties.length > 0">
@@ -59,13 +58,15 @@ import { usePropertyStore } from '../../stores/property'; // 引入 Property Sto
 import apiClient from '../../api';
 import HeroCarousel from '../../components/HeroCarousel.vue';
 import PropertyList from '../../components/PropertyList.vue';
-import LoadingSpinner from '../../components/LoadingSpinner.vue';
+import LoadingSkeleton from '../../components/common/LoadingSkeleton.vue';
+import LoadError from '../../components/common/LoadError.vue';
 import PropertyFilter from '../../components/PropertyFilter.vue';
 
 const attributeStore = useAttributeStore();
 const categorizedProperties = ref({});
 const popularProperties = ref([]);
 const isLoading = ref(true);
+const loadError = ref('');
 const router = useRouter();
 const propertyStore = usePropertyStore(); // 初始化 Property Store
 
@@ -83,6 +84,7 @@ const fetchPopularProperties = async () => {
     popularProperties.value = response.data;
   } catch (error) {
     console.error('Error fetching popular properties:', error);
+    loadError.value = '熱門物件載入失敗，請重新載入。';
   }
 };
 
@@ -90,6 +92,10 @@ const fetchPopularProperties = async () => {
 const fetchPropertiesByCategories = async () => {
   if (attributeStore.propertyCategories.length === 0) {
     await attributeStore.fetchAttributes();
+  }
+  if (attributeStore.error) {
+    loadError.value = attributeStore.error;
+    return;
   }
   const promises = attributeStore.propertyCategories.map((category) =>
     apiClient
@@ -112,15 +118,22 @@ const fetchPropertiesByCategories = async () => {
     });
   } catch (error) {
     console.error('Error fetching categorized properties:', error);
+    loadError.value = '分類物件載入失敗，請重新載入。';
   }
 };
 
 // 平行執行所有 API 請求
-onMounted(async () => {
+const loadHome = async () => {
   isLoading.value = true;
-  await Promise.all([fetchPopularProperties(), fetchPropertiesByCategories()]);
-  isLoading.value = false;
-});
+  loadError.value = '';
+  try {
+    if (attributeStore.error) await attributeStore.fetchAttributes();
+    await Promise.all([fetchPopularProperties(), fetchPropertiesByCategories()]);
+  } finally {
+    isLoading.value = false;
+  }
+};
+onMounted(loadHome);
 </script>
 
 <style scoped>

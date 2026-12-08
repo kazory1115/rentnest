@@ -45,7 +45,7 @@ export const usePropertyStore = defineStore('property', {
     },
     setFilters(newFilters) {
       this.filters = { ...this.filters, ...newFilters };
-      this.fetchProperties(1); // 應用篩選後回到第一頁
+      return this.fetchProperties(1); // 應用篩選後回到第一頁
     },
     clearFilters() {
       this.filters = {
@@ -56,7 +56,7 @@ export const usePropertyStore = defineStore('property', {
         max_price: null,
         category_id: null,
       };
-      this.fetchProperties(1);
+      return this.fetchProperties(1);
     },
   },
 });
