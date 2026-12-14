@@ -1,0 +1,38 @@
+{
+  "schema_version": 2,
+  "ticket": "RN-FAVORITES",
+  "domain": "favorites",
+  "contract_version": "1.0",
+  "planning_round": 1,
+  "phase": "planning",
+  "updated_at": "2026-12-14",
+  "docs_root": "docs/favorites",
+  "authoritative_docs": {
+    "index": "README.md",
+    "contract": "contract.md",
+    "feature": "feature_spec.md",
+    "service_boundary": "service_boundary.md",
+    "decision_log": "decision_log.md",
+    "status": "status.md"
+  },
+  "must_read_before_replan": "decision_log.md §2",
+  "active_rules": [
+    "R-001"
+  ],
+  "pending_questions": [
+    "Q-001 愛心來源選獨立 ID 清單或逐頁彙整？ 阻擋 R-001、TASK-002"
+  ],
+  "next_task": "TASK-001",
+  "progress": {
+    "TASK-001": "todo",
+    "TASK-002": "blocked"
+  },
+  "open_gaps": [
+    "TASK-001 建立兩帳號、11 筆收藏及延遲回應測例，記錄末頁刪除前後的頁碼"
+  ],
+  "verification": {
+    "latest": "pending, TASK-001",
+    "baseline": "git rev-parse --short HEAD = 2b74c42，F-001 已核對"
+  },
+  "git_policy": "Do not git add, commit, stage, unstage, reset, or change the existing index during documentation work."
+}

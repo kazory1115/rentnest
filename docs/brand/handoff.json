@@ -1,0 +1,36 @@
+{
+  "schema_version": 2,
+  "ticket": "RN-BRAND",
+  "domain": "brand",
+  "contract_version": "2.0",
+  "planning_round": 2,
+  "phase": "planning",
+  "updated_at": "2026-12-14",
+  "docs_root": "docs/brand",
+  "authoritative_docs": {
+    "index": "README.md",
+    "contract": "contract.md",
+    "feature": "feature_spec.md",
+    "service_boundary": null,
+    "decision_log": "decision_log.md",
+    "status": "status.md"
+  },
+  "must_read_before_replan": "decision_log.md §2",
+  "active_rules": [
+    "R-003"
+  ],
+  "pending_questions": [],
+  "next_task": "TASK-002",
+  "progress": {
+    "TASK-002": "todo",
+    "TASK-003": "blocked"
+  },
+  "open_gaps": [
+    "TASK-002 使用 image_gen 做兩款 RN 黑白輪廓，再製作紫金版，輸出 16、32、42px 實尺寸及深淺底比較，記錄選稿理由"
+  ],
+  "verification": {
+    "latest": "pending, TASK-002",
+    "baseline": "git rev-parse --short HEAD = 2b74c42，F-001 已核對"
+  },
+  "git_policy": "Do not git add, commit, stage, unstage, reset, or change the existing index during documentation work."
+}

@@ -1,0 +1,38 @@
+{
+  "schema_version": 2,
+  "ticket": "RN-RUNTIME",
+  "domain": "runtime",
+  "contract_version": "1.0",
+  "planning_round": 1,
+  "phase": "planning",
+  "updated_at": "2026-12-14",
+  "docs_root": "docs/runtime",
+  "authoritative_docs": {
+    "index": "README.md",
+    "contract": "contract.md",
+    "feature": null,
+    "service_boundary": null,
+    "decision_log": "decision_log.md",
+    "status": "status.md"
+  },
+  "must_read_before_replan": "decision_log.md §2",
+  "active_rules": [
+    "R-001"
+  ],
+  "pending_questions": [
+    "Q-001 排程使用 Compose 常駐程序或交給主機 cron？ 阻擋 R-001、TASK-002"
+  ],
+  "next_task": "TASK-001",
+  "progress": {
+    "TASK-001": "todo",
+    "TASK-002": "blocked"
+  },
+  "open_gaps": [
+    "TASK-001 列出冷啟動環境、現有排程來源與兩種前端模式，保存去識別化檢查結果"
+  ],
+  "verification": {
+    "latest": "pending, TASK-001",
+    "baseline": "git rev-parse --short HEAD = 2b74c42，F-001 已核對"
+  },
+  "git_policy": "Do not git add, commit, stage, unstage, reset, or change the existing index during documentation work."
+}

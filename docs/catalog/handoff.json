@@ -1,0 +1,38 @@
+{
+  "schema_version": 2,
+  "ticket": "RN-CATALOG",
+  "domain": "catalog",
+  "contract_version": "1.0",
+  "planning_round": 1,
+  "phase": "planning",
+  "updated_at": "2026-12-14",
+  "docs_root": "docs/catalog",
+  "authoritative_docs": {
+    "index": "README.md",
+    "contract": "contract.md",
+    "feature": "feature_spec.md",
+    "service_boundary": "service_boundary.md",
+    "decision_log": "decision_log.md",
+    "status": "status.md"
+  },
+  "must_read_before_replan": "decision_log.md §2",
+  "active_rules": [
+    "R-001"
+  ],
+  "pending_questions": [
+    "Q-001 成功資料沿用到頁面重整，或設定限時快取？ 阻擋 R-001、TASK-002"
+  ],
+  "next_task": "TASK-001",
+  "progress": {
+    "TASK-001": "todo",
+    "TASK-002": "blocked"
+  },
+  "open_gaps": [
+    "TASK-001 量測冷啟動請求次數，建立空值、失敗、並行測試"
+  ],
+  "verification": {
+    "latest": "pending, TASK-001",
+    "baseline": "git rev-parse --short HEAD = 2b74c42，F-001 已核對"
+  },
+  "git_policy": "Do not git add, commit, stage, unstage, reset, or change the existing index during documentation work."
+}

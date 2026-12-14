@@ -1,0 +1,38 @@
+{
+  "schema_version": 2,
+  "ticket": "RN-QUALITY",
+  "domain": "quality",
+  "contract_version": "1.0",
+  "planning_round": 1,
+  "phase": "planning",
+  "updated_at": "2026-12-14",
+  "docs_root": "docs/quality",
+  "authoritative_docs": {
+    "index": "README.md",
+    "contract": "contract.md",
+    "feature": null,
+    "service_boundary": null,
+    "decision_log": "decision_log.md",
+    "status": "status.md"
+  },
+  "must_read_before_replan": "decision_log.md §2",
+  "active_rules": [
+    "R-001"
+  ],
+  "pending_questions": [
+    "Q-001 Playwright 每次 PR 執行或先排程執行？ 阻擋 R-001、TASK-002"
+  ],
+  "next_task": "TASK-001",
+  "progress": {
+    "TASK-001": "todo",
+    "TASK-002": "blocked"
+  },
+  "open_gaps": [
+    "TASK-001 盤點 lockfile、PHP 擴充及 Node 版本，分別執行既有測試，記錄 lint 基線"
+  ],
+  "verification": {
+    "latest": "pending, TASK-001",
+    "baseline": "git rev-parse --short HEAD = 2b74c42，F-001 已核對"
+  },
+  "git_policy": "Do not git add, commit, stage, unstage, reset, or change the existing index during documentation work."
+}
