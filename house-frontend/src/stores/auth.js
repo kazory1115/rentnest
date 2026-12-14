@@ -5,10 +5,12 @@ import { useFavoriteStore } from './favorite';
 const sessionRequests = new WeakMap();
 
 function requestsFor(store) {
-  if (!sessionRequests.has(store)) {
-    sessionRequests.set(store, { revision: 0, loginAttempt: 0, restore: null });
+  // Pinia DevTools may use a separate store proxy for each action.
+  const state = store.$state;
+  if (!sessionRequests.has(state)) {
+    sessionRequests.set(state, { revision: 0, loginAttempt: 0, restore: null });
   }
-  return sessionRequests.get(store);
+  return sessionRequests.get(state);
 }
 
 function invalidateRequests(store) {

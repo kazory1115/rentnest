@@ -127,3 +127,42 @@ it('keeps the catalog loading while the replacement request is pending', async (
   expect(attributes.hasLoaded).toBe(true);
   expect(attributes.isLoading).toBe(false);
 });
+
+it('shares requests and releases completed work across Pinia action receivers', async () => {
+  const firstReceiver = new Proxy(attributes, {});
+  const secondReceiver = new Proxy(attributes, {});
+  const initial = catalogRequest();
+  api.get.mockResolvedValue({ data: {} });
+
+  const first = firstReceiver.fetchAttributes();
+  const second = secondReceiver.ensureAttributes({ force: true });
+  await Promise.resolve();
+  expect(api.get).toHaveBeenCalledTimes(1);
+  initial.resolve({});
+  await Promise.all([first, second]);
+  expect(attributes.isLoading).toBe(false);
+
+  await secondReceiver.ensureAttributes();
+  expect(api.get).toHaveBeenCalledTimes(1);
+  await firstReceiver.ensureAttributes({ force: true });
+  expect(api.get).toHaveBeenCalledTimes(2);
+});
+
+it('redirects pending readers across action receivers when another receiver invalidates', async () => {
+  const stale = catalogRequest();
+  const beforeUpdate = new Proxy(attributes, {}).ensureAttributes();
+  await Promise.resolve();
+
+  const fresh = catalogRequest();
+  new Proxy(attributes, {}).invalidateAttributes();
+  const afterUpdate = new Proxy(attributes, {}).ensureAttributes();
+  await Promise.resolve();
+  expect(api.get).toHaveBeenCalledTimes(2);
+  const features = [{ id: 1, name: '更新的特色' }];
+  fresh.resolve({ features });
+  await afterUpdate;
+  stale.resolve({});
+  await beforeUpdate;
+  expect(attributes.features).toEqual(features);
+  expect(attributes.isLoading).toBe(false);
+});

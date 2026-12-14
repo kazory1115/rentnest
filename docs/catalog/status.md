@@ -15,6 +15,8 @@ TASK-001、TASK-002 已完成。
 - 2026-12-14，起始版本 2b74c42。Node 24.12，vitest run --no-cache tests/catalog.test.js 模擬啟動、首頁、篩選與刊登，原先 4 次 GET，修正後 1 次。
 - 獨立目錄 npm test -- --no-cache 通過 82 項，含失敗重試可選、強制刷新與舊回應隔離。npm run build 成功，產物含 /api 與 /storage/。
 
+- 2026-12-15 開發模式不同代理重現重複查詢與舊結果覆蓋，改以 $state 共用請求，隔離 npm test -- --no-cache 130 項及建置通過。
+
 ## 4. 待辦
 本輪無。
 

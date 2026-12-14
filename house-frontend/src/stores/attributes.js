@@ -39,7 +39,9 @@ export const useAttributeStore = defineStore('attributes', {
       return this.ensureAttributes();
     },
     ensureAttributes({ force = false } = {}) {
-      const pending = pendingRequests.get(this);
+      // Pinia DevTools can wrap each action receiver while preserving its state.
+      const state = this.$state;
+      const pending = pendingRequests.get(state);
       if (pending) return pending.promise;
       if (this.hasLoaded && !force) return Promise.resolve();
 
@@ -48,9 +50,9 @@ export const useAttributeStore = defineStore('attributes', {
       request.promise = new Promise((resolve) => { request.finish = resolve; });
       Promise.resolve().then(async () => {
         try {
-          if (pendingRequests.get(this) !== request) return;
+          if (pendingRequests.get(state) !== request) return;
           const { data } = await apiClient.get('/attributes');
-          if (pendingRequests.get(this) !== request) return;
+          if (pendingRequests.get(state) !== request) return;
           this.$patch({
             features: data.features || [],
             furniture: data.furniture || [],
@@ -63,26 +65,27 @@ export const useAttributeStore = defineStore('attributes', {
             hasLoaded: true,
           });
         } catch (error) {
-          if (pendingRequests.get(this) !== request) return;
+          if (pendingRequests.get(state) !== request) return;
           this.error = error.response?.data?.message || '載入屬性資料失敗';
           console.error('Error fetching attributes:', error);
         } finally {
-          if (pendingRequests.get(this) === request) {
-            pendingRequests.delete(this);
+          if (pendingRequests.get(state) === request) {
+            pendingRequests.delete(state);
             this.isLoading = false;
             request.finish();
           }
         }
       });
-      pendingRequests.set(this, request);
+      pendingRequests.set(state, request);
       this.$patch({ isLoading: true, hasLoaded: false, error: null });
       return request.promise;
     },
     invalidateAttributes() {
-      const pending = pendingRequests.get(this);
+      const state = this.$state;
+      const pending = pendingRequests.get(state);
       if (pending) {
         // A request that started before the update cannot populate the cache.
-        pendingRequests.delete(this);
+        pendingRequests.delete(state);
         pending.finish(this.ensureAttributes());
         return;
       }

@@ -28,6 +28,33 @@ describe('authentication state', () => {
     expect(api.get).toHaveBeenCalledOnce();
   });
 
+  it('shares the pending restoration between separate Pinia action proxies', async () => {
+    localStorage.setItem('jwt_token', 'saved-token');
+    let resolveUser;
+    api.get.mockReturnValue(new Promise((resolve) => { resolveUser = resolve; }));
+    const auth = useAuthStore();
+    const startup = new Proxy(auth, {}).restoreSession();
+    const navigation = new Proxy(auth, {}).restoreSession();
+    resolveUser({ data: { id: 1, role: 'seeker' } });
+    await expect(Promise.all([startup, navigation])).resolves.toEqual(['verified', 'verified']);
+    expect(api.get).toHaveBeenCalledOnce();
+  });
+
+  it('invalidates a pending restoration when another Pinia action proxy logs out', async () => {
+    localStorage.setItem('jwt_token', 'saved-token');
+    let resolveUser;
+    api.get.mockReturnValue(new Promise((resolve) => { resolveUser = resolve; }));
+    api.post.mockResolvedValue({});
+    const auth = useAuthStore();
+    const startup = new Proxy(auth, {}).restoreSession();
+    await new Proxy(auth, {}).logout();
+    resolveUser({ data: { id: 1, role: 'admin' } });
+    await expect(startup).resolves.toBe('anonymous');
+    expect(auth.user).toBeNull();
+    expect(favorites.clearFavorites).toHaveBeenCalledOnce();
+    expect(favorites.fetchFavorites).not.toHaveBeenCalled();
+  });
+
   it.each([
     ['503', { response: { status: 503 } }],
     ['403', { response: { status: 403 } }],

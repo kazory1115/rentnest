@@ -5,7 +5,7 @@
   "contract_version": "1.0",
   "planning_round": 1,
   "phase": "completed",
-  "updated_at": "2026-12-14",
+  "updated_at": "2026-12-15",
   "docs_root": "docs/session",
   "authoritative_docs": {
     "index": "README.md",
@@ -27,7 +27,7 @@
   },
   "open_gaps": [],
   "verification": {
-    "latest": "隔離目錄 npm test -- --no-cache 101 項通過，涵蓋 401、403、503、斷線、逾時、同址重試、角色矩陣與跨帳號競態。npm run build 通過。",
+    "latest": "隔離目錄 npm test -- --no-cache 101 項通過，涵蓋 401、403、503、斷線、逾時、同址重試、角色矩陣與跨帳號競態。npm run build 通過。 開發模式不同代理曾提前結束驗證。改用 $state 後，跨代理驗證與登出測例、隔離 npm test -- --no-cache 130 項及建置通過。Chromium 三角色 E2E 通過，房客直訪 /admin 回首頁。",
     "baseline": "git rev-parse --short HEAD = 2b74c42，F-001 已核對"
   },
   "git_policy": "Do not git add, commit, stage, unstage, reset, or change the existing index during documentation work."
