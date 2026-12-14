@@ -1,17 +1,20 @@
 <template>
-  <div class="bg-gray-50">
-    <HeroCarousel />
+  <div class="home-page">
+    <section class="search-section" aria-labelledby="home-heading">
+      <div class="home-width">
+        <h1 id="home-heading">找房，從這裡開始</h1>
+        <HomeSearch @search="search" />
+      </div>
+    </section>
 
-    <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="home-width property-sections">
       <LoadingSkeleton v-if="isLoading" variant="home" label="首頁物件載入中" />
-      <LoadError v-else-if="loadError" :message="loadError" @retry="loadHome" />
-      <div v-else class="space-y-12">
-        <!-- 熱門物件 Section -->
+      <div v-else class="property-content">
+        <LoadError v-if="loadError" :message="loadError" @retry="loadHome" />
         <section v-if="popularProperties.length > 0">
-          <div class="flex items-center justify-between mb-6">
-            <h2 class="text-3xl font-extrabold text-gray-900 tracking-tight">
-              <i class="fab fa-hotjar mr-2 text-red-500"></i>熱門物件
-            </h2>
+          <div class="section-heading">
+            <h2>熱門房源</h2>
+            <router-link to="/category" class="section-link">瀏覽全部 <span aria-hidden="true">→</span></router-link>
           </div>
           <PropertyList
             :properties="popularProperties"
@@ -19,32 +22,29 @@
           />
         </section>
 
-        <!-- 動態生成每個分類的區塊 -->
         <section
           v-for="category in attributeStore.propertyCategories"
           :key="category.id"
         >
-          <div class="flex items-center justify-between mb-6">
-            <h2 class="text-3xl font-extrabold text-gray-900 tracking-tight">
-              <i class="fas fa-home mr-2 text-gray-400"></i>最新{{
-                category.name
-              }}
-            </h2>
+          <div class="section-heading">
+            <h2>最新{{ category.name }}</h2>
             <router-link
               :to="`/category/${category.slug}`"
-              class="text-sm font-semibold text-teal-500 hover:text-teal-400 transition-colors"
+              class="section-link"
             >
-              查看全部 →
+              查看全部 <span aria-hidden="true">→</span>
             </router-link>
           </div>
 
           <div v-if="categorizedProperties[category.id]?.length > 0">
             <PropertyList :properties="categorizedProperties[category.id]" />
           </div>
-          <div v-else class="text-center text-gray-500 py-8">
+          <div v-else-if="categorizedProperties[category.id]" class="home-empty">
             目前沒有任何{{ category.name }}物件。
           </div>
         </section>
+
+        <p v-if="!loadError && !popularProperties.length && !attributeStore.propertyCategories.length" class="home-empty">目前沒有可顯示的房源。</p>
       </div>
     </div>
   </div>
@@ -54,13 +54,12 @@
 import { ref, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAttributeStore } from '../../stores/attributes';
-import { usePropertyStore } from '../../stores/property'; // 引入 Property Store
+import { buildSearchLocation } from '../../utils/propertySearch';
 import apiClient from '../../api';
-import HeroCarousel from '../../components/HeroCarousel.vue';
+import HomeSearch from '../../components/HomeSearch.vue';
 import PropertyList from '../../components/PropertyList.vue';
 import LoadingSkeleton from '../../components/common/LoadingSkeleton.vue';
 import LoadError from '../../components/common/LoadError.vue';
-import PropertyFilter from '../../components/PropertyFilter.vue';
 
 const attributeStore = useAttributeStore();
 const categorizedProperties = ref({});
@@ -68,13 +67,12 @@ const popularProperties = ref([]);
 const isLoading = ref(true);
 const loadError = ref('');
 const router = useRouter();
-const propertyStore = usePropertyStore(); // 初始化 Property Store
 
-const handleApplyFilters = (filters) => {
-  propertyStore.setFilters(filters); // 設定篩選條件到 Property Store
-  router.push({
-    path: '/category/',
-  });
+const search = (slug, filters) => {
+  const categories = attributeStore.propertyCategories;
+  const category = categories.find((item) => item.slug === slug);
+  const location = buildSearchLocation({ ...filters, category_id: category?.id }, categories);
+  router.push(category ? location : { path: `/category/${slug}`, query: location.query });
 };
 
 // 取得熱門物件
@@ -134,5 +132,23 @@ onMounted(loadHome);
 </script>
 
 <style scoped>
-/* HomeView styles */
+.home-page { min-height: 65vh; background: #fcfbfd; color: #2f193f; }
+.home-width { width: min(100% - 3rem, 72rem); margin-inline: auto; }
+.search-section { padding: 3rem 0 2.55rem; border-bottom: 1px solid #eae1ee; background: linear-gradient(115deg, #f8f1fb, #fbf7f2); }
+.search-section h1 { margin: 0 0 1.15rem; font-size: clamp(1.85rem, 4vw, 3.25rem); font-weight: 800; letter-spacing: -.045em; line-height: 1.16; }
+.property-sections { padding-block: 2rem 3rem; }
+.property-content { display: grid; gap: 2.15rem; }
+.section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; margin-bottom: .9rem; }
+.section-heading h2 { font-size: clamp(1.25rem, 2.6vw, 1.8rem); font-weight: 800; letter-spacing: -.02em; }
+.section-link { color: #5a2b7c; font-size: .875rem; font-weight: 700; white-space: nowrap; }
+.section-link:hover { text-decoration: underline; text-underline-offset: .2rem; }
+.home-empty { padding: 1.5rem; border: 1px solid #e8e0ec; border-radius: .8rem; color: #6c6171; background: #fff; text-align: center; }
+
+@media (max-width: 639px) {
+  .home-width { width: calc(100% - 2rem); }
+  .search-section { padding: 1.45rem 0 1.3rem; }
+  .search-section h1 { margin-bottom: .8rem; }
+  .property-sections { padding-block: 1.25rem 2rem; }
+  .property-content { gap: 1.65rem; }
+}
 </style>

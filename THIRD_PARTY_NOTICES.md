@@ -16,10 +16,10 @@
 - Font Awesome Free 6.5.0，Fonticons, Inc.：CDN 使用 cdnjs；官方 [Free License](https://fontawesome.com/license/free) 區分圖示 CC BY 4.0、字型 SIL OFL 1.1 與程式碼 MIT。未修改其圖示或字型，保留原 CDN 授權註記。
 - 地圖資料：© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。`PropertyMap.vue` 已保留圖磚 attribution。圖磚來自 `tile.openstreetmap.org`，部署時應另確認其使用政策。
 
-## 品牌與首頁情境圖
+## 品牌識別
 
-RentNest 的品牌符號、橫式 Logo、反白版本與三張首頁情境圖使用內建 `image_gen` 工具生成。最終圖片保存在 `house-frontend/public/brand/`，生成提示與素材對照見 [imagegen-prompts.json](house-frontend/design/imagegen-prompts.json)。
+RentNest 的品牌符號、橫式 Logo與反白版本使用內建 `image_gen` 工具生成。最終圖片保存在 `house-frontend/public/brand/`，生成提示與素材對照見 [imagegen-prompts.json](house-frontend/design/imagegen-prompts.json)。
 
-首頁輪播為虛構居家生活的情境示意，並非實際房源照片。瀏覽器 favicon、書籤與裝置圖標由同一個生成的品牌符號製作不同尺寸，保留透明背景。
+瀏覽器 favicon、書籤與裝置圖標由同一個生成的品牌符號製作不同尺寸，保留透明背景。
 
 `PropertyImageFactory` 保留 Faker 的合成圖片 URL 產生器，但預設 Seeder 並未啟用圖片建立；若日後啟用，需另外確認提供者的服務與授權條款。

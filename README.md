@@ -1,6 +1,6 @@
 # RentNest｜租屋探索與刊登平台
 
-以 Vue 3 與 Laravel 12 建置的全端房產平台，提供租屋、買賣與頂讓物件搜尋、收藏、屋主刊登及管理員後台。展示帳號與物件資料由程式產生，均為虛構情境；首頁為 AI 生成的居家情境圖。
+以 Vue 3 與 Laravel 12 建置的全端房產平台，提供租屋、買賣與頂讓物件搜尋、收藏、屋主刊登及管理員後台。展示帳號與物件資料由程式產生，均為虛構情境；首頁依交易類型、地區與預算找房。
 
 ## 功能概覽
 
@@ -187,10 +187,10 @@ npm run build
 
 資料載入統一使用 `components/common/LoadingSkeleton.vue`，提供卡片、列表、表格、詳情、個人資料、表單、選單與地圖版型；動畫會遵循減少動態效果的系統偏好。
 
-品牌圖片統一保存在 `house-frontend/public/brand/`，由 `BrandLogo.vue` 共用橫式、反白與獨立圖標；首頁輪播使用本機 WebP 形象圖。生圖提示與輸出對照見 [imagegen-prompts.json](house-frontend/design/imagegen-prompts.json)。
+品牌圖片統一保存在 `house-frontend/public/brand/`，由 `BrandLogo.vue` 共用橫式、反白與獨立圖標；首頁僅顯示房源上傳照片或缺圖提示。生圖提示與輸出對照見 [imagegen-prompts.json](house-frontend/design/imagegen-prompts.json)。
 
 ## 授權與素材
 
-專案程式碼採 [MIT License](LICENSE)；第三方套件、CDN、地圖與素材說明見 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。CDN 樣式、圖示與地圖圖磚需要外部網路；首頁圖片為 AI 生成的情境示意，並非物件實拍。
+專案程式碼採 [MIT License](LICENSE)；第三方套件、CDN、地圖與素材說明見 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。CDN 樣式、圖示與地圖圖磚需要外部網路。
 
 目前提供本機開發與展示設定；正式部署需另外設定 HTTPS、關閉 `APP_DEBUG` 並管理環境金鑰。

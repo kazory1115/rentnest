@@ -22,7 +22,7 @@
 
 F-001　首頁先掛載 HeroCarousel，三組圖各有 960 和 1920 版，五秒自動切換。下方另載入熱門及分類房源。
 
-2026-12-14 核對 `2b74c42`。重驗位置為 [HomeView.vue:3](../../house-frontend/src/views/public/HomeView.vue#L3)、[HeroCarousel.vue:9](../../house-frontend/src/components/HeroCarousel.vue#L9)、[HeroCarousel.vue:44](../../house-frontend/src/components/HeroCarousel.vue#L44)、[index.js:26](../../house-frontend/src/router/index.js#L26)。
+2026-12-14 核對 `2b74c42`。重驗位置為 [HomeView.vue:3](../../house-frontend/src/views/public/HomeView.vue#L3)、`2b74c42:house-frontend/src/components/HeroCarousel.vue:9`、`2b74c42:house-frontend/src/components/HeroCarousel.vue:44`、[index.js:26](../../house-frontend/src/router/index.js#L26)。
 
 ## 4. 待決問題
 

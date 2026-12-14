@@ -22,7 +22,7 @@ it('shares a single cold catalog request across startup, home, filter, and listi
     if (url === '/properties/popular') return Promise.resolve({ data: [] });
     return Promise.resolve({ data: { data: [] } });
   });
-  const global = { plugins: [pinia], stubs: { HeroCarousel: true, PropertyList: true, CheckboxGroup: true, Slider: true, RouterLink: true } };
+  const global = { plugins: [pinia], stubs: { PropertyList: true, CheckboxGroup: true, Slider: true, RouterLink: true } };
 
   const startup = attributes.fetchAttributes();
   const home = mount(HomeView, { global });

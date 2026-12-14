@@ -2,7 +2,7 @@
 
 A full-stack rental platform built with Vue 3 and Laravel.
 
-這是個人全端作品的 Vue 3 SPA，使用 Vue Router、Pinia、Axios、Swiper 與 Leaflet。展示資料為虛構；首頁圖片為 AI 生成的居家情境示意。
+這是個人全端作品的 Vue 3 SPA，使用 Vue Router、Pinia、Axios、Swiper 與 Leaflet。展示資料為虛構；首頁提供交易類型、地區與預算搜尋。
 
 請先依 [根目錄 README](../README.md) 啟動 Laravel API，再從此目錄執行：
 

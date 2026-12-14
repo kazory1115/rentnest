@@ -1,17 +1,21 @@
 <template>
-  <footer class="bg-[#241735] text-white py-8 text-center">
-    <div class="container mx-auto px-4 space-y-3">
-      <router-link to="/" class="inline-flex items-center justify-center" aria-label="RentNest 首頁"><BrandLogo inverse :size="38" /></router-link>
-      <p class="text-sm font-medium">租屋探索與刊登平台</p>
-      <p class="text-xs text-slate-300">個人全端作品 · 展示資料為虛構，非實際房源或交易服務</p>
+  <footer class="bg-[#241735] py-8 text-white">
+    <div class="mx-auto max-w-[75rem] space-y-5 px-4 sm:px-6">
+      <div class="flex flex-wrap items-center justify-between gap-5">
+        <router-link to="/" class="inline-flex items-center" aria-label="RentNest 首頁"><BrandLogo inverse :size="38" /></router-link>
+        <nav class="flex flex-wrap gap-5 text-sm font-semibold" aria-label="頁尾導覽">
+          <router-link to="/my-favorites" class="hover:underline">我的收藏</router-link>
+          <router-link v-if="!auth.isAuthenticated || auth.isAdmin || auth.user?.role === 'owner'" :to="auth.isAdmin ? '/admin/properties/create' : '/my-properties/create'" class="hover:underline">刊登物件</router-link>
+        </nav>
+      </div>
+      <p class="border-t border-white/15 pt-4 text-xs text-slate-300">個人全端作品 · 展示房源與交易情境均為虛構</p>
     </div>
   </footer>
 </template>
 
 <script setup>
 import BrandLogo from './common/BrandLogo.vue';
-</script>
+import { useAuthStore } from '../stores/auth';
 
-<style scoped>
-/* 可加一些自訂樣式 */
-</style>
+const auth = useAuthStore();
+</script>

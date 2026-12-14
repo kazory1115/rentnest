@@ -1,17 +1,17 @@
 <template>
-  <header class="border-b border-slate-200 bg-white text-slate-800 p-4 shadow-sm">
-    <div class="container mx-auto flex justify-between items-center">
+  <header class="border-b border-[#eae1ee] bg-white text-[#352243]">
+    <div class="mx-auto flex min-h-16 max-w-[75rem] items-center justify-between gap-6 px-4 sm:px-6">
       <router-link to="/" class="text-2xl font-bold flex items-center" aria-label="RentNest｜租屋探索與刊登平台 首頁">
         <BrandLogo :size="42" />
       </router-link>
       <!-- Desktop Navigation -->
-      <nav class="hidden md:block" v-if="authStore.isAuthReady">
-        <ul class="flex space-x-4">
+      <nav class="hidden lg:block" v-if="authStore.isAuthReady" aria-label="主要導覽">
+        <ul class="flex items-center gap-5 text-sm font-semibold">
           <li v-for="item in visibleItems" :key="item.label">
             <router-link
               v-if="!item.action"
               :to="item.to"
-              class="hover:text-purple-700"
+              class="whitespace-nowrap hover:text-purple-700 focus-visible:outline-purple-700"
             >
               <i :class="[item.icon, 'mr-1']" aria-hidden="true"></i
               >{{ item.label }}
@@ -19,7 +19,7 @@
             <button
               v-else
               @click="handleClick(item)"
-              class="hover:text-purple-700"
+              class="whitespace-nowrap hover:text-purple-700 focus-visible:outline-purple-700"
             >
               <i :class="[item.icon, 'mr-1']" aria-hidden="true"></i>
               {{ item.action === 'chooseMean' ? switchMenuLabel : item.label }}
@@ -27,31 +27,33 @@
           </li>
         </ul>
       </nav>
-      <LoadingSkeleton v-else variant="navigation" :count="4" label="選單載入中" class="hidden md:block" />
-      <!-- Mobile Hamburger Button -->
-      <button
-        @click="toggleSidebar"
-        class="text-slate-800 text-3xl focus:outline-none md:hidden"
-        aria-label="Toggle menu"
-      >
-        ☰
-      </button>
+      <LoadingSkeleton v-else variant="navigation" :count="4" label="選單載入中" class="hidden lg:block" />
+      <div class="flex items-center gap-2 lg:hidden">
+        <router-link to="/my-favorites" class="grid size-10 place-items-center rounded-lg hover:bg-purple-50" aria-label="我的收藏" @click="closeSidebar"><i class="far fa-heart text-xl" aria-hidden="true"></i></router-link>
+        <button
+          type="button"
+          @click="toggleSidebar"
+          class="grid size-10 place-items-center rounded-lg hover:bg-purple-50"
+          aria-label="導覽選單"
+          aria-controls="mobile-navigation"
+          :aria-expanded="isSidebarOpen"
+        ><i class="fas fa-bars text-xl" aria-hidden="true"></i></button>
+      </div>
     </div>
   </header>
 
   <!-- Mobile Sidebar -->
   <aside
-    :class="[
-      'bg-[#241735] text-white w-64 space-y-6 py-7 px-2 transform transition-transform duration-200 ease-in-out z-30 fixed h-screen md:hidden',
-      isSidebarOpen
-        ? 'translate-x-0 opacity-100 pointer-events-auto'
-        : '-translate-x-full opacity-0 pointer-events-none',
-    ]"
+    v-show="isSidebarOpen"
+    id="mobile-navigation"
+    class="fixed inset-y-0 right-0 z-30 w-64 overflow-y-auto space-y-6 bg-[#241735] px-3 py-7 text-white shadow-2xl lg:hidden"
+    @keydown.esc="closeSidebar"
   >
-    <h1 class="text-center my-4">
+    <div class="my-4 flex items-center justify-between px-4">
       <router-link to="/" aria-label="RentNest 首頁" @click="closeSidebar"><BrandLogo inverse :size="36" /></router-link>
-    </h1>
-    <nav v-if="authStore.isAuthReady">
+      <button type="button" class="grid size-9 place-items-center rounded hover:bg-purple-900" aria-label="關閉導覽選單" @click="closeSidebar">×</button>
+    </div>
+    <nav v-if="authStore.isAuthReady" aria-label="手機導覽">
       <template v-for="item in visibleItems" :key="item.label">
         <router-link
           v-if="!item.action"
@@ -79,7 +81,7 @@
   <div
     v-if="isSidebarOpen"
     @click="toggleSidebar"
-    class="fixed inset-0 bg-black opacity-50 z-20 md:hidden"
+    class="fixed inset-0 z-20 bg-black/50 lg:hidden"
   ></div>
 </template>
 
@@ -136,7 +138,7 @@ const menuItems = [
       !auth.isAuthenticated,
   },
   {
-    label: '買賣',
+    label: '買屋',
     icon: 'fas fa-handshake',
     to: '/category/buy',
     show: (auth, isShow) =>
@@ -157,8 +159,13 @@ const menuItems = [
     label: '我的收藏',
     icon: 'fas fa-heart',
     to: '/my-favorites',
-    show: (auth, isShow) =>
-      (auth.isAuthenticated && isShow) || auth.user?.role === 'seeker',
+    show: () => true,
+  },
+  {
+    label: '刊登物件',
+    icon: 'fas fa-plus',
+    to: (auth) => auth.isAdmin ? '/admin/properties/create' : '/my-properties/create',
+    show: (auth) => !auth.isAuthenticated || auth.isAdmin || auth.user?.role === 'owner',
   },
   // --- Actions ---
   {
@@ -186,7 +193,9 @@ const menuItems = [
 const visibleItems = computed(() => {
   // 只有在驗證就緒後才計算選單項目
   return authStore.isAuthReady
-    ? menuItems.filter((item) => item.show(authStore, isShowFrontMean.value))
+    ? menuItems.filter((item) => item.show(authStore, isShowFrontMean.value)).map((item) => (
+      typeof item.to === 'function' ? { ...item, to: item.to(authStore) } : item
+    ))
     : [];
 });
 
@@ -241,8 +250,7 @@ const handleClick = (item) => {
 
 // 處理瀏覽器視窗大小變更事件
 const handleResize = () => {
-  // 如果視窗寬度大於等於 768px (桌面版)，自動關閉側邊欄
-  if (window.innerWidth >= 768) {
+  if (window.innerWidth >= 1024) {
     closeSidebar();
   }
 };
@@ -257,7 +265,3 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', handleResize);
 });
 </script>
-
-<style scoped>
-/* Tailwind's responsive classes (md:block, md:hidden) handle visibility, so custom media queries are not needed. */
-</style>

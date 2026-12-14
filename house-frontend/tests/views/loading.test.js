@@ -51,7 +51,7 @@ function deferred() {
 
 const stubs = {
   RouterLink: { template: '<a><slot /></a>' },
-  HeroCarousel: true, PropertyFilter: true, Pagination: true, ImageGallery: true,
+  PropertyFilter: true, Pagination: true, ImageGallery: true,
   FeatureList: true, PropertyMap: true, CheckboxGroup: true, Swiper: true, SwiperSlide: true,
   PropertyList: { props: ['properties'], template: '<div><p v-for="item in properties" :key="item.id">{{ item.title }}</p></div>' },
   AdminPropertyList: true, MyPropertyList: true, UserList: true,
