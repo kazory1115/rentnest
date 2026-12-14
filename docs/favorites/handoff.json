@@ -4,7 +4,7 @@
   "domain": "favorites",
   "contract_version": "1.0",
   "planning_round": 1,
-  "phase": "planning",
+  "phase": "completed",
   "updated_at": "2026-12-14",
   "docs_root": "docs/favorites",
   "authoritative_docs": {
@@ -19,19 +19,15 @@
   "active_rules": [
     "R-001"
   ],
-  "pending_questions": [
-    "Q-001 愛心來源選獨立 ID 清單或逐頁彙整？ 阻擋 R-001、TASK-002"
-  ],
-  "next_task": "TASK-001",
+  "pending_questions": [],
+  "next_task": null,
   "progress": {
-    "TASK-001": "todo",
-    "TASK-002": "blocked"
+    "TASK-001": "done",
+    "TASK-002": "done"
   },
-  "open_gaps": [
-    "TASK-001 建立兩帳號、11 筆收藏及延遲回應測例，記錄末頁刪除前後的頁碼"
-  ],
+  "open_gaps": [],
   "verification": {
-    "latest": "pending, TASK-001",
+    "latest": "隔離 npm test -- --no-cache 108 項與 npm run build 通過。PHP 8.5.13 隔離 PHPUnit --filter=Favorite 通過 6 項 49 斷言，兩帳號共用物件互不影響，末頁唯一一筆移除後由 2 回 1。",
     "baseline": "git rev-parse --short HEAD = 2b74c42，F-001 已核對"
   },
   "git_policy": "Do not git add, commit, stage, unstage, reset, or change the existing index during documentation work."

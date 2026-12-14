@@ -73,6 +73,7 @@ describe.each(cases)('$name loading', (scenario) => {
     api.get.mockImplementation((url) => {
       if (url === scenario.url) return request.promise;
       if (url === '/properties/popular') return Promise.resolve({ data: [property] });
+      if (url === '/my-favorites/ids') return Promise.resolve({ data: { ids: [property.id] } });
       if (url === '/my-favorites') return Promise.resolve({ data: { data: [] } });
       throw new Error(`Unexpected API request: ${url}`);
     });

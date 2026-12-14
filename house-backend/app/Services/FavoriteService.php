@@ -25,4 +25,10 @@ class FavoriteService
     {
         return $this->favorites->paginateForUser($user, $perPage);
     }
+
+    /** @return list<int> */
+    public function idsForUser(User $user): array
+    {
+        return $this->favorites->idsForUser($user);
+    }
 }

@@ -31,6 +31,17 @@ class EloquentFavoriteRepository implements FavoriteRepository
     {
         return $user->favoriteProperties()
             ->with(['images', 'category'])
+            ->orderBy('properties.id')
             ->paginate($perPage);
+    }
+
+    /** @return list<int> */
+    public function idsForUser(User $user): array
+    {
+        return $user->favoriteProperties()
+            ->orderBy('properties.id')
+            ->pluck('properties.id')
+            ->map(fn ($id): int => (int) $id)
+            ->all();
     }
 }

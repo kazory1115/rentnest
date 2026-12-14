@@ -106,6 +106,10 @@
     <!-- Favorite Button -->
     <button
       v-if="authStore.isLoggedIn"
+      type="button"
+      :disabled="favoriteStore.isToggling(property.id)"
+      :aria-pressed="isFavorite"
+      :aria-label="isFavorite ? '取消收藏' : '加入收藏'"
       @click.stop.prevent="toggleFavorite"
       class="absolute top-3 right-3 w-8 h-8 flex items-center justify-center rounded-full bg-white/80 hover:bg-white transition-colors shadow"
     >
@@ -121,7 +125,7 @@
 </template>
 
 <script setup>
-import { defineProps, computed, defineEmits } from 'vue';
+import { computed } from 'vue';
 import { useAuthStore } from '../stores/auth';
 import { useFavoriteStore } from '../stores/favorite';
 import { formatPrice } from '../utils/formatters';
@@ -162,16 +166,12 @@ const isFavorite = computed(() => {
 
 // 切換收藏狀態的非同步函式
 const toggleFavorite = async () => {
-  // 如果使用者未登入，則不執行任何操作
   if (!authStore.isLoggedIn) return;
-  // 呼叫 favoriteStore 中的 toggleFavorite 方法，傳入整個物件
-  await favoriteStore.toggleFavorite(props.property);
-  // 發出事件，通知父組件收藏狀態已變更
-  emit('favorite-toggled', props.property.id);
-  console.log(
-    'PropertyCard: Emitting favorite-toggled for ID:',
-    props.property.id
-  );
+  const property = props.property;
+  const succeeded = await favoriteStore.toggleFavorite(property);
+  if (succeeded && !favoriteStore.isFavorite(property.id)) {
+    emit('favorite-toggled', property.id);
+  }
 };
 </script>
 

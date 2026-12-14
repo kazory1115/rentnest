@@ -45,6 +45,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/properties/{property}/favorite', [FavoriteController::class, 'add']);
     Route::delete('/properties/{property}/favorite', [FavoriteController::class, 'remove']);
     Route::get('/my-favorites', [FavoriteController::class, 'myFavorites']);
+    Route::get('/my-favorites/ids', [FavoriteController::class, 'myFavoriteIds']);
 
     // Property management routes (Owner specific)
     Route::middleware('owner')->group(function () {

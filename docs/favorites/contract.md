@@ -1,21 +1,21 @@
 # 收藏與跨頁狀態｜契約 1.0
 
-2026-12-14 · [規則來源](decision_log.md) §1 · R-001（推論，待確認 Q-001）
+2026-12-14 · [規則來源](decision_log.md) §1 · R-001
 
 ## 1. 範圍
 登入者的 user_id 與 property_id 組合。清單載入、已收藏、切換中、未收藏分開表示。
 
 ## 2. 狀態
-下列接入設計屬 R-001（推論，待確認 Q-001） 的評估範圍，已查證的現況見 [F-001](decision_log.md) §3。
+接入設計依 R-001，已查證的現況見 [F-001](decision_log.md) §3。
 
 ## 3. 介面與資料
-GET /api/my-favorites?page=2 沿用 data、current_page、last_page、total。備選 GET /api/my-favorites/ids 回傳 {ids: number[]}。切換使用 POST 或 DELETE /api/properties/{property}/favorite。
+GET /api/my-favorites?page=2 沿用 data、current_page、last_page、total。GET /api/my-favorites/ids 回傳 {ids: number[]}。切換使用 POST 或 DELETE /api/properties/{property}/favorite。
 
 ## 4. 權限與適用範圍
 auth:sanctum 綁定本人。登出後清空 Set，舊帳號的回應不得回填。
 
 ## 5. 驗證與儲存
-用固定測例比較變更前後的輸入、輸出與副作用。 R-001（推論，待確認 Q-001）
+用固定測例比較變更前後的輸入、輸出與副作用。 R-001
 
 ## 6. 失敗處理
 讀取失敗給重試。寫入失敗回傳失敗結果，檢查重複點擊與跨頁刪除。

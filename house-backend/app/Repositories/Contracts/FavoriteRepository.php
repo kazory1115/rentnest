@@ -13,4 +13,7 @@ interface FavoriteRepository
     public function remove(User $user, Property $property): void;
 
     public function paginateForUser(User $user, int $perPage): LengthAwarePaginator;
+
+    /** @return list<int> */
+    public function idsForUser(User $user): array;
 }

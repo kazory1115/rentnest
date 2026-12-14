@@ -5,62 +5,100 @@ import { useNotificationStore } from './notification';
 
 export const useFavoriteStore = defineStore('favorite', () => {
   const favoriteIds = ref(new Set());
+  const pendingIds = ref(new Set());
+  const sessionVersion = ref(0);
   const notificationStore = useNotificationStore();
+  let idsLoaded = false;
+  let pendingFetch;
 
-  // 檢查物件是否在收藏列表中
-  const isFavorite = (propertyId) => {
-    return favoriteIds.value.has(propertyId);
+  const isFavorite = (propertyId) => favoriteIds.value.has(propertyId);
+  const isToggling = (propertyId) => pendingIds.value.has(propertyId);
+
+  const fetchFavorites = () => {
+    if (pendingFetch) return pendingFetch.promise;
+
+    const request = { changes: new Map() };
+    pendingFetch = request;
+    request.promise = apiClient.get('/my-favorites/ids')
+      .then(({ data }) => {
+        if (pendingFetch !== request) return false;
+        const ids = new Set(data.ids);
+        // A refresh may have started before a concurrent write reached the server.
+        for (const [id, added] of request.changes) {
+          if (added) ids.add(id);
+          else ids.delete(id);
+        }
+        favoriteIds.value = ids;
+        idsLoaded = true;
+        return true;
+      })
+      .catch((error) => {
+        if (pendingFetch !== request) return false;
+        console.error('無法獲取收藏列表:', error);
+        return false;
+      })
+      .finally(() => {
+        if (pendingFetch === request) pendingFetch = undefined;
+      });
+    return request.promise;
   };
 
-  // 從後端獲取使用者收藏列表，並更新本地狀態
-  const fetchFavorites = async () => {
-    try {
-      // 呼叫後端 /my-favorites API
-      const response = await apiClient.get('/my-favorites');
-      // 從回傳的物件列表中，只取出 ID，並存入一個 Set 中以便快速查找
-      const ids = response.data.data.map(p => p.id);
-      favoriteIds.value = new Set(ids);
-    } catch (error) {
-      // 錯誤處理：清空本地收藏，避免髒數據
-      favoriteIds.value.clear();
-      console.error('無法獲取收藏列表:', error);
-    }
-  };
+  const ensureFavorites = () => idsLoaded ? Promise.resolve(true) : fetchFavorites();
 
-  // 切換一個物件的收藏狀態 (新增/移除)
   const toggleFavorite = async (property) => {
     const propertyId = property.id;
-    const currentlyFavorite = isFavorite(propertyId);
+    if (isToggling(propertyId)) return false;
 
+    const version = sessionVersion.value;
+    pendingIds.value.add(propertyId);
     try {
+      const ready = await ensureFavorites();
+      if (sessionVersion.value !== version) return false;
+      if (!ready) {
+        notificationStore.showToastMessage('收藏狀態載入失敗，請稍後再試', 'error');
+        return false;
+      }
+
+      const currentlyFavorite = isFavorite(propertyId);
+      const path = `/properties/${propertyId}/favorite`;
+      if (currentlyFavorite) await apiClient.delete(path);
+      else await apiClient.post(path);
+
+      if (sessionVersion.value !== version) return false;
+      pendingFetch?.changes.set(propertyId, !currentlyFavorite);
       if (currentlyFavorite) {
-        // 如果當前已收藏，則呼叫後端 API 進行刪除
-        await apiClient.delete(`/properties/${propertyId}/favorite`);
-        // 同時更新本地狀態，從 Set 中移除 ID
         favoriteIds.value.delete(propertyId);
         notificationStore.showToastMessage('已從收藏移除', 'info');
       } else {
-        // 如果當前未收藏，則呼叫後端 API 進行新增
-        await apiClient.post(`/properties/${propertyId}/favorite`);
-        // 同時更新本地狀態，將 ID 加入 Set
         favoriteIds.value.add(propertyId);
         notificationStore.showToastMessage('已加入收藏！', 'success');
       }
+      return true;
     } catch (error) {
+      if (sessionVersion.value !== version) return false;
       console.error('切換收藏狀態失敗:', error);
       notificationStore.showToastMessage('操作失敗，請稍後再試', 'error');
+      return false;
+    } finally {
+      if (sessionVersion.value === version) pendingIds.value.delete(propertyId);
     }
   };
 
-  // 清空收藏列表 (登出時使用)
   const clearFavorites = () => {
+    pendingFetch = undefined;
+    idsLoaded = false;
     favoriteIds.value.clear();
+    pendingIds.value.clear();
+    sessionVersion.value++;
   };
 
   return {
     favoriteIds,
+    sessionVersion,
     isFavorite,
+    isToggling,
     fetchFavorites,
+    ensureFavorites,
     toggleFavorite,
     clearFavorites,
   };

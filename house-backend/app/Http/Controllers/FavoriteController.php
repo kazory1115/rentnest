@@ -31,4 +31,9 @@ class FavoriteController extends Controller
             $this->favoriteService->forUser($request->user()),
         );
     }
+
+    public function myFavoriteIds(Request $request): JsonResponse
+    {
+        return response()->json(['ids' => $this->favoriteService->idsForUser($request->user())]);
+    }
 }

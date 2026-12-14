@@ -32,53 +32,95 @@
         >
       </div>
 
-      <PropertyList
-        v-else
-        :properties="favoriteProperties"
-        @favorite-toggled="handleFavoriteToggled"
-      />
+      <template v-else>
+        <PropertyList :properties="favoriteProperties" @favorite-toggled="refreshCurrentPage" />
+        <Pagination
+          class="mt-6"
+          :current-page="currentPage"
+          :last-page="lastPage"
+          @go-to-page="fetchMyFavorites"
+        />
+      </template>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { onBeforeUnmount, ref, watch } from 'vue';
 import apiClient from '../../api';
 import PropertyList from '../../components/PropertyList.vue';
+import Pagination from '../../components/Pagination.vue';
 import LoadingSkeleton from '../../components/common/LoadingSkeleton.vue';
 import LoadError from '../../components/common/LoadError.vue';
+import { useAuthStore } from '../../stores/auth';
+import { useFavoriteStore } from '../../stores/favorite';
 import { useNotificationStore } from '../../stores/notification';
 
 const favoriteProperties = ref([]);
+const currentPage = ref(1);
+const lastPage = ref(1);
 const isLoading = ref(true);
 const loadError = ref('');
+const authStore = useAuthStore();
+const favoriteStore = useFavoriteStore();
 const notificationStore = useNotificationStore();
+let requestedPage = 1;
+let requestId = 0;
 
-const fetchMyFavorites = async () => {
+const fetchMyFavorites = async (page = requestedPage) => {
+  if (!authStore.isLoggedIn) return;
+
+  requestedPage = page;
+  const id = ++requestId;
+  const session = favoriteStore.sessionVersion;
+  const isCurrent = () => id === requestId
+    && session === favoriteStore.sessionVersion
+    && authStore.isLoggedIn;
   isLoading.value = true;
   loadError.value = '';
+
   try {
-    const response = await apiClient.get('/my-favorites');
-    favoriteProperties.value = response.data.data;
+    const [{ data }, idsLoaded] = await Promise.all([
+      apiClient.get('/my-favorites', { params: { page } }),
+      favoriteStore.ensureFavorites(),
+    ]);
+    if (!isCurrent()) return;
+    if (!idsLoaded) {
+      loadError.value = '收藏狀態載入失敗，請重新載入。';
+      return;
+    }
+    if (data.data.length === 0 && page > data.last_page) {
+      await fetchMyFavorites(data.last_page);
+      return;
+    }
+    favoriteProperties.value = data.data;
+    currentPage.value = data.current_page;
+    lastPage.value = data.last_page;
   } catch (error) {
+    if (!isCurrent()) return;
     console.error('無法獲取收藏列表:', error);
     loadError.value = '收藏物件載入失敗，請重新載入。';
     notificationStore.showToastMessage('載入收藏列表失敗！', 'error');
   } finally {
-    isLoading.value = false;
+    if (isCurrent()) isLoading.value = false;
   }
 };
 
-const handleFavoriteToggled = (propertyId) => {
-  console.log('MyFavoritesView: Received favorite-toggled for ID:', propertyId);
-  // 從 favoriteProperties 列表中移除已取消收藏的物件
-  favoriteProperties.value = favoriteProperties.value.filter(
-    (p) => p.id !== propertyId
-  );
-};
+const refreshCurrentPage = () => fetchMyFavorites();
 
-onMounted(() => {
-  fetchMyFavorites();
+watch([() => favoriteStore.sessionVersion, () => authStore.isLoggedIn], () => {
+  requestId++;
+  favoriteProperties.value = [];
+  currentPage.value = 1;
+  lastPage.value = 1;
+  requestedPage = 1;
+  loadError.value = '';
+  isLoading.value = false;
+  fetchMyFavorites(1);
+}, { immediate: true });
+
+onBeforeUnmount(() => {
+  requestId++;
 });
 </script>
 
