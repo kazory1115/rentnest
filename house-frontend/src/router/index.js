@@ -47,6 +47,12 @@ const routes = [
     props: { categorySlug: 'transfer' },
   },
   {
+    path: '/category/:categorySlug',
+    name: 'Category',
+    component: PropertyListView,
+    props: true,
+  },
+  {
     path: '/property/:id',
     name: 'PropertyDetail',
     component: PropertyDetailView,

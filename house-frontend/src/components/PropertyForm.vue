@@ -353,7 +353,7 @@
       class="bg-white p-6 rounded-xl shadow-sm border border-gray-200/80"
     >
       <!-- 租賃 -->
-      <div v-if="form.category_id === 1">
+      <div v-if="categorySlug === 'rent'">
         <h3 class="text-xl font-semibold text-gray-900 mb-6 flex items-center">
           <i class="fas fa-hand-holding-usd mr-3 text-teal-500"></i>
           租賃條件
@@ -463,7 +463,7 @@
       </div>
 
       <!-- 買賣 -->
-      <div v-if="form.category_id === 2">
+      <div v-if="categorySlug === 'buy'">
         <h3 class="text-xl font-semibold text-gray-900 mb-6 flex items-center">
           <i class="fas fa-house-user mr-3 text-teal-500"></i>
           出售資訊
@@ -505,7 +505,7 @@
       </div>
 
       <!-- 頂讓 -->
-      <div v-if="form.category_id === 3">
+      <div v-if="categorySlug === 'transfer'">
         <h3 class="text-xl font-semibold text-gray-900 mb-6 flex items-center">
           <i class="fas fa-store mr-3 text-teal-500"></i>
           頂讓資訊
@@ -734,6 +734,9 @@ const initialFormState = {
 };
 
 const form = reactive({ ...initialFormState });
+const categorySlug = computed(() => attributeStore.propertyCategories.find(
+  (category) => Number(category.id) === Number(form.category_id),
+)?.slug);
 const isLoading = ref(true);
 const loadError = ref('');
 

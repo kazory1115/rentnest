@@ -1,12 +1,12 @@
 # 找房篩選與搜尋結果｜契約 1.0
 
-2026-12-14 · [規則來源](decision_log.md) §1 · R-001（推論，待確認 Q-001）
+2026-12-14 · [規則來源](decision_log.md) §1 · R-001
 
 ## 1. 範圍
 路由 slug 對應分類目錄的 id。已套用條件與草稿分開，查詢序號辨識最後一筆。
 
 ## 2. 狀態
-下列接入設計屬 R-001（推論，待確認 Q-001） 的評估範圍，已查證的現況見 [F-001](decision_log.md) §3。
+接入設計依 R-001，已查證的現況見 [F-001](decision_log.md) §3。
 
 ## 3. 介面與資料
 GET /api/properties 傳 category_id、cities[]、districts[]、min_price、max_price、page 等已驗證欄位。由查詢轉換器處理網址與 API 的差異。
@@ -15,7 +15,7 @@ GET /api/properties 傳 category_id、cities[]、districts[]、min_price、max_p
 公開查詢只序列化白名單。用分類 slug 判斷出租語意，API 仍傳數字 ID。
 
 ## 5. 驗證與儲存
-用固定測例比較變更前後的輸入、輸出與副作用。 R-001（推論，待確認 Q-001）
+用固定測例比較變更前後的輸入、輸出與副作用。 R-001
 
 ## 6. 失敗處理
 舊成功、舊失敗和舊 finally 都要隔離。非法分類顯示找不到，422 顯示可修正欄位。

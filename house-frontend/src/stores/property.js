@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia';
 import apiClient from '../api';
+import { searchApiParams } from '../utils/propertySearch';
 
 export const usePropertyStore = defineStore('property', {
   state: () => ({
@@ -20,28 +21,42 @@ export const usePropertyStore = defineStore('property', {
     },
     isLoading: false,
     error: null,
+    fieldErrors: {},
+    requestVersion: 0,
   }),
   actions: {
     async fetchProperties(page = 1) {
+      const version = ++this.requestVersion;
       this.isLoading = true;
       this.error = null;
+      this.fieldErrors = {};
       try {
-        const params = {
-          page,
-          ...this.filters,
-        };
+        const params = searchApiParams(this.filters, page);
         const response = await apiClient.get('/properties', { params });
+        if (version !== this.requestVersion) return;
         this.properties = response.data.data;
         this.pagination.currentPage = response.data.current_page;
         this.pagination.lastPage = response.data.last_page;
         this.pagination.total = response.data.total;
         this.pagination.perPage = response.data.per_page;
       } catch (error) {
+        if (version !== this.requestVersion) return;
         this.error = error.response?.data?.message || '載入物件失敗';
+        if (error.response?.status === 422) this.fieldErrors = error.response.data?.errors ?? {};
         console.error('Error fetching properties:', error);
       } finally {
-        this.isLoading = false;
+        if (version === this.requestVersion) this.isLoading = false;
       }
+    },
+    search(filters, page) {
+      this.filters = { ...filters };
+      return this.fetchProperties(page);
+    },
+    invalidateSearch() {
+      this.requestVersion++;
+      this.isLoading = false;
+      this.error = null;
+      this.fieldErrors = {};
     },
     setFilters(newFilters) {
       this.filters = { ...this.filters, ...newFilters };

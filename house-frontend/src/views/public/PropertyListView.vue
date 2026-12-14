@@ -13,7 +13,7 @@
         <PropertyFilter @applyFilters="handleApplyFilters" :total-properties="propertyStore.pagination.total" :is-loading="isLoading" :default-filters="initialFilterProps" />
         <main class="mt-8">
           <LoadingSkeleton v-if="isLoading" variant="cards" label="搜尋物件載入中" />
-          <LoadError v-else-if="loadError" :message="loadError" @retry="retryLoad" />
+          <LoadError v-else-if="loadError" :message="loadError" :retryable="!validationMessage" @retry="retryLoad" />
           <div v-else-if="propertyStore.properties.length === 0" class="py-16 text-center text-gray-500">
             <div class="mb-4 inline-block rounded-full bg-slate-200/60 p-6"><i class="fas fa-search-minus text-5xl text-slate-400"></i></div>
             <h3 class="text-2xl font-semibold text-slate-700">找不到符合的物件</h3>
@@ -30,9 +30,11 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { usePropertyStore } from '../../stores/property';
 import { useAttributeStore } from '../../stores/attributes';
+import { buildSearchLocation, parseSearch, serializeSearch } from '../../utils/propertySearch';
 import PropertyFilter from '../../components/PropertyFilter.vue';
 import PropertyList from '../../components/PropertyList.vue';
 import Pagination from '../../components/Pagination.vue';
@@ -42,44 +44,50 @@ import LoadError from '../../components/common/LoadError.vue';
 const props = defineProps({ categorySlug: String });
 const propertyStore = usePropertyStore();
 const attributeStore = useAttributeStore();
+const route = useRoute();
+const router = useRouter();
 const initialLoading = ref(true);
 const attributesReady = computed(() => attributeStore.hasLoaded);
 const hasCategories = computed(() => attributeStore.propertyCategories.length > 0);
-const category = computed(() => attributeStore.propertyCategories.find((item) => item.slug === props.categorySlug));
-const categoryId = computed(() => category.value?.id ?? null);
-const categoryNotFound = computed(() => hasCategories.value && Boolean(props.categorySlug) && !category.value);
+const search = computed(() => parseSearch(route.query, attributeStore.propertyCategories, props.categorySlug));
+const category = computed(() => search.value.category);
+const categoryNotFound = computed(() => search.value.categoryNotFound);
 const categoryTitle = computed(() => category.value ? `${category.value.name}列表` : '全部物件');
-const initialFilterProps = computed(() => ({ category_id: categoryId.value }));
+const initialFilterProps = computed(() => search.value.filters);
 const isLoading = computed(() => initialLoading.value || attributeStore.isLoading || propertyStore.isLoading);
-const loadError = computed(() => attributeStore.error || propertyStore.error);
-let requestedCategory;
+const validationMessage = computed(() => Object.values(propertyStore.fieldErrors).flat().join(' '));
+const loadError = computed(() => attributeStore.error || validationMessage.value || propertyStore.error);
+const searchKey = computed(() => {
+  if (!attributesReady.value || !hasCategories.value || categoryNotFound.value) return null;
+  const { filters, page } = search.value;
+  return JSON.stringify([filters.category_id, serializeSearch(filters, page)]);
+});
 
-const fetchData = async (force = false) => {
-  if (!attributesReady.value || !hasCategories.value || categoryNotFound.value) return;
-  if (!force && requestedCategory === categoryId.value) return;
-  requestedCategory = categoryId.value;
-  await propertyStore.setFilters({ category_id: categoryId.value });
-};
+function fetchData() {
+  const { filters, page } = search.value;
+  return propertyStore.search(filters, page);
+}
 
 const retryLoad = async () => {
   if (!attributesReady.value || attributeStore.error) {
-    requestedCategory = undefined;
     await attributeStore.ensureAttributes();
+  } else if (searchKey.value) {
     await fetchData();
-  } else {
-    await fetchData(true);
   }
 };
-const handleApplyFilters = (filters) => propertyStore.setFilters({ ...filters });
-const handleGoToPage = (page) => propertyStore.fetchProperties(page);
+const handleApplyFilters = (filters) => router.push(buildSearchLocation(filters, attributeStore.propertyCategories));
+const handleGoToPage = (page) => router.push(buildSearchLocation(search.value.filters, attributeStore.propertyCategories, page));
 
-watch([attributesReady, hasCategories, categoryId, () => props.categorySlug], () => fetchData());
+watch(searchKey, (key) => {
+  if (key) void fetchData();
+  else propertyStore.invalidateSearch();
+}, { immediate: true, flush: 'post' });
 onMounted(async () => {
   try {
     await attributeStore.ensureAttributes();
-    await fetchData();
   } finally {
     initialLoading.value = false;
   }
 });
+onUnmounted(() => propertyStore.invalidateSearch());
 </script>

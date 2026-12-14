@@ -622,9 +622,9 @@ const authStore = useAuthStore(); // New
 const favoriteStore = useFavoriteStore(); // New
 const notificationStore = useNotificationStore(); // Add this line
 
-const isForRent = computed(() => property.value?.category?.id === 1);
-const isForSale = computed(() => property.value?.category?.id === 2);
-const isForTransfer = computed(() => property.value?.category?.id === 3);
+const isForRent = computed(() => property.value?.category?.slug === 'rent');
+const isForSale = computed(() => property.value?.category?.slug === 'buy');
+const isForTransfer = computed(() => property.value?.category?.slug === 'transfer');
 
 // 從環境變數獲取圖片儲存的基礎 URL
 const storageBaseUrl = import.meta.env.VITE_STORAGE_BASE_URL || '';

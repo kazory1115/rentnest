@@ -6,11 +6,11 @@
 ## 2. 現況
 [程式證據](decision_log.md) F-001。
 
-## 3. 分工與接入提案
+## 3. 分工與接入
 parseSearch(query, catalog) 與 serializeSearch(filters, page) 供首頁和列表共用。路由負責歷史，store 執行請求，PropertyFilter 維護草稿。
 
 ## 4. 輸入與輸出
-依 [契約](contract.md) §3 與 R-001（推論，待確認 Q-001）。
+依 [契約](contract.md) §3 與 R-001。
 
 ## 5. 最小接入
 以序號保護 store 寫入，集中 slug 對照及 URL 正規化，串接卡片、表單與篩選器。

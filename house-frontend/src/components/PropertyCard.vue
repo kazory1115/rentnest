@@ -86,7 +86,7 @@
       <!-- Price -->
       <div class="mt-3 pt-3 border-t border-gray-100">
         <router-link :to="`/property/${property.id}`" class="block">
-          <span v-if="property.category.id === 1">
+          <span v-if="property.category?.slug === 'rent'">
             <span class="text-xl font-bold text-teal-500"
               >${{ formatPrice(property.price) }}</span
             >

@@ -18,7 +18,7 @@ import UserForm from '../../src/components/UserForm.vue';
 vi.mock('../../src/api', () => ({ default: { get: vi.fn(), post: vi.fn() } }));
 vi.mock('../../src/stores/notification', () => ({ useNotificationStore: () => ({ showToastMessage: vi.fn() }) }));
 vi.mock('vue-router', () => ({
-  useRoute: () => ({ params: { id: '42' } }),
+  useRoute: () => ({ params: { id: '42' }, query: {} }),
   useRouter: () => ({ push: vi.fn(), back: vi.fn() }),
 }));
 

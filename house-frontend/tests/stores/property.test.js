@@ -59,3 +59,31 @@ it('exposes the server error and releases loading state', async () => {
   expect(store.error).toBe('Invalid price range');
   expect(store.isLoading).toBe(false);
 });
+
+it('ignores an earlier success that arrives after newer results', async () => {
+  let finishEarlier;
+  api.get.mockReturnValueOnce(new Promise((resolve) => { finishEarlier = resolve; }));
+  api.get.mockResolvedValueOnce({ data: { data: [{ id: 2 }], current_page: 2 } });
+  const store = usePropertyStore();
+  const earlier = store.fetchProperties(1);
+  await store.fetchProperties(2);
+  finishEarlier({ data: { data: [{ id: 1 }], current_page: 1 } });
+  await earlier;
+  expect(store.properties).toEqual([{ id: 2 }]);
+  expect(store.pagination.currentPage).toBe(2);
+});
+
+it('keeps loading and suppresses a stale error while the newer request is still pending', async () => {
+  let failEarlier, finishLatest;
+  api.get.mockReturnValueOnce(new Promise((_, reject) => { failEarlier = reject; }));
+  api.get.mockReturnValueOnce(new Promise((resolve) => { finishLatest = resolve; }));
+  const store = usePropertyStore();
+  const earlier = store.fetchProperties(1);
+  const latest = store.fetchProperties(2);
+  failEarlier(new Error('Offline'));
+  await earlier;
+  const stateWhilePending = { isLoading: store.isLoading, error: store.error };
+  finishLatest({ data: { data: [], current_page: 2 } });
+  await latest;
+  expect(stateWhilePending).toEqual({ isLoading: true, error: null });
+});

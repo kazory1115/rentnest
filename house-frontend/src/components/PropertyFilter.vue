@@ -143,17 +143,17 @@
                             </li>
                             <li
                               v-for="dist in districtsOfActiveCity"
-                              :key="dist.zip"
+                              :key="dist.searchKey"
                               class="px-3 py-2 hover:bg-gray-100 cursor-pointer"
                             >
                               <label class="flex items-center w-full">
                                 <input
                                   type="checkbox"
-                                  :value="dist.zip"
+                                  :value="dist.searchKey"
                                   :checked="
-                                    localFilters.districts.includes(dist.zip)
+                                    localFilters.districts.includes(dist.searchKey)
                                   "
-                                  @change="toggleDistrict(dist.zip)"
+                                  @change="toggleDistrict(dist.searchKey)"
                                   class="h-4 w-4 rounded border-gray-300 text-teal-500 focus:ring-teal-500"
                                 />
                                 <span class="ml-3 text-gray-700">{{
@@ -318,7 +318,7 @@
                       </div>
                       <div class="mt-6 mr-2 pt-9 px-5">
                         <Slider
-                          v-model="localFilters.price_range"
+                          v-model="sliderPriceRange"
                           :min="0"
                           :max="priceConfig.sliderMax"
                           :step="priceConfig.sliderStep"
@@ -394,7 +394,7 @@
                       />
                     </div>
                   </div>
-                  <span v-if="localFilters.category_id === 1">
+                  <span v-if="categorySlug === 'rent'">
                     <div>
                       <label class="text-sm font-medium text-gray-600"
                         >出租方式</label
@@ -430,7 +430,7 @@
 
             <!-- Right Column -->
             <div class="space-y-6">
-              <section v-if="localFilters.category_id === 1">
+              <section v-if="categorySlug === 'rent'">
                 <h3 class="text-base font-semibold text-gray-700 mb-3">
                   租客要求 & 其他條件
                 </h3>
@@ -553,6 +553,7 @@ import Slider from '@vueform/slider';
 import { useAttributeStore } from '../stores/attributes';
 // 台灣地區資料
 import { taiwanLocations } from '../utils/taiwan-locations.js';
+import { districtKeysForSearch, districtSearchKey } from '../utils/propertySearch';
 
 // 定義事件
 const emit = defineEmits(['applyFilters']);
@@ -576,10 +577,11 @@ const maxPriceInput = ref(null);
 const getInitialFilters = () => ({
   keyword: '',
   cities: [], // 城市名稱
-  districts: [], // 區域 ZIP CODE
+  districts: [], // 城市與行政區組成的選項識別值
+  districtNames: [],
   category_id: null,
   type_id: null,
-  price_range: [0, 99999999],
+  price_range: [0, null],
   area_range: [null, null],
   bedrooms: null,
   bathrooms: null,
@@ -601,14 +603,6 @@ const getInitialFilters = () => ({
 const mainFilters = ref(getInitialFilters()); // 主篩選條件
 const localFilters = ref(getInitialFilters()); // 當前編輯中的篩選條件
 
-// --- 區域對照表 ---
-const zipToDistrictMap = new Map();
-taiwanLocations.forEach((city) => {
-  city.districts.forEach((dist) => {
-    zipToDistrictMap.set(dist.zip, { ...dist, cityName: city.name });
-  });
-});
-
 // --- 計算屬性 ---
 
 // 篩選選項資料
@@ -626,17 +620,17 @@ const filterOptions = computed(() => ({
 // 目前選擇城市的所有區域
 const districtsOfActiveCity = computed(() => {
   const city = taiwanLocations.find((loc) => loc.name === activeCity.value);
-  return city ? city.districts : [];
+  return city?.districts.map((district) => ({
+    ...district, searchKey: districtSearchKey(city.name, district.name),
+  })) ?? [];
 });
 
 // 各城市已選區域數量
 const cityDistrictCounts = computed(() => {
   const counts = {};
-  localFilters.value.districts.forEach((zip) => {
-    const district = zipToDistrictMap.get(zip);
-    if (district) {
-      counts[district.cityName] = (counts[district.cityName] || 0) + 1;
-    }
+  localFilters.value.districts.forEach((key) => {
+    const [city] = key.split('/');
+    counts[city] = (counts[city] || 0) + 1;
   });
   return counts;
 });
@@ -655,18 +649,18 @@ const locationSelectionSummary = computed(() => {
 
 // 判斷是否全選/部分選/未選
 const selectAllDistrictsStatus = computed(() => {
-  const activeDistrictZips = districtsOfActiveCity.value.map((d) => d.zip);
-  if (activeDistrictZips.length === 0) {
+  const activeDistrictKeys = districtsOfActiveCity.value.map((district) => district.searchKey);
+  if (activeDistrictKeys.length === 0) {
     return { checked: false, indeterminate: false };
   }
-  const selectedCount = activeDistrictZips.filter((zip) =>
-    localFilters.value.districts.includes(zip)
+  const selectedCount = activeDistrictKeys.filter((key) =>
+    localFilters.value.districts.includes(key)
   ).length;
 
   return {
-    checked: selectedCount === activeDistrictZips.length,
+    checked: selectedCount === activeDistrictKeys.length,
     indeterminate:
-      selectedCount > 0 && selectedCount < activeDistrictZips.length,
+      selectedCount > 0 && selectedCount < activeDistrictKeys.length,
   };
 });
 
@@ -703,7 +697,7 @@ const tagGroups = computed(() =>
 
 // --- 價格區間設定 ---
 
-// 租金預設區間 (ID: 1)
+// 租金預設區間
 const rentPricePresets = ref([
   { label: '1萬以下', value: [0, 10000] },
   { label: '1 - 2萬', value: [10000, 20000] },
@@ -712,7 +706,7 @@ const rentPricePresets = ref([
   { label: '5萬以上', value: [50000, 99999999] },
 ]);
 
-// 售價預設區間 (ID: 2)
+// 售價預設區間
 const salePricePresets = ref([
   { label: '500萬以下', value: [0, 5000000] },
   { label: '500 - 1000萬', value: [5000000, 10000000] },
@@ -721,7 +715,7 @@ const salePricePresets = ref([
   { label: '4000萬以上', value: [40000000, 999999999] },
 ]);
 
-// 頂讓金預設區間 (ID: 3)
+// 頂讓金預設區間
 const transferPricePresets = ref([
   { label: '50萬以下', value: [0, 500000] },
   { label: '50 - 100萬', value: [500000, 1000000] },
@@ -730,10 +724,12 @@ const transferPricePresets = ref([
   { label: '500萬以上', value: [5000000, 999999999] },
 ]);
 
+const categorySlug = computed(() => attributeStore.propertyCategories.find(
+  (category) => Number(category.id) === localFilters.value.category_id,
+)?.slug);
 const priceConfig = computed(() => {
-  const categoryId = localFilters.value.category_id;
-  switch (categoryId) {
-    case 2: // 買賣
+  switch (categorySlug.value) {
+    case 'buy':
       return {
         presets: salePricePresets.value,
         label: '售價 (萬)',
@@ -744,7 +740,7 @@ const priceConfig = computed(() => {
         unitMultiplier: 10000,
         format: (val) => `${Math.round(val / 10000)}萬`,
       };
-    case 3: // 頂讓
+    case 'transfer':
       return {
         presets: transferPricePresets.value,
         label: '頂讓金 (萬)',
@@ -755,7 +751,7 @@ const priceConfig = computed(() => {
         unitMultiplier: 10000,
         format: (val) => `${Math.round(val / 10000)}萬`,
       };
-    default: // 租屋 (ID: 1 or null)
+    default:
       return {
         presets: rentPricePresets.value,
         label: '租金 (NT$)',
@@ -769,27 +765,26 @@ const priceConfig = computed(() => {
   }
 });
 
+const sliderPriceRange = computed({
+  get: () => {
+    const [minimum, maximum] = localFilters.value.price_range;
+    const limit = priceConfig.value.sliderMax;
+    return [Math.min(minimum, limit), Math.min(maximum ?? limit, limit)];
+  },
+  set: ([minimum, maximum]) => {
+    localFilters.value.price_range = [minimum, maximum === priceConfig.value.sliderMax ? null : maximum];
+  },
+});
+
 // --- 方法 & 監聽 ---
 
 function updatePriceModel() {
-  const { unitMultiplier, sliderMax } = priceConfig.value;
-  const minVal = parseFloat(minPriceInput.value) || 0;
-  const maxVal = parseFloat(maxPriceInput.value) || 0;
-
-  let newMin = minVal * unitMultiplier;
-  let newMax = maxVal * unitMultiplier;
-
-  if (newMax <= 0 || newMax > sliderMax) {
-    newMax = sliderMax;
-  }
-  if (newMin < 0) {
-    newMin = 0;
-  }
-  if (newMin > newMax) {
-    newMin = newMax;
-  }
-
-  localFilters.value.price_range = [newMin, newMax];
+  const { unitMultiplier } = priceConfig.value;
+  const min = Math.max(0, (Number(minPriceInput.value) || 0) * unitMultiplier);
+  const max = maxPriceInput.value === '' || maxPriceInput.value === null
+    ? null
+    : Math.max(min, (Number(maxPriceInput.value) || 0) * unitMultiplier);
+  localFilters.value.price_range = [min, max];
 }
 
 watch(
@@ -797,24 +792,10 @@ watch(
   (newFilters) => {
     const { unitMultiplier } = priceConfig.value;
     const [min, max] = newFilters.price_range;
-    minPriceInput.value = Math.round(min / unitMultiplier);
-    maxPriceInput.value = Math.round(max / unitMultiplier);
+    minPriceInput.value = min / unitMultiplier;
+    maxPriceInput.value = max === null ? null : max / unitMultiplier;
   },
   { deep: true, immediate: true }
-);
-
-// 監聽分類變化，重設價格區間
-watch(
-  () => localFilters.value.category_id,
-  (newCategoryId, oldCategoryId) => {
-    if (newCategoryId !== oldCategoryId) {
-      const config = priceConfig.value;
-      localFilters.value.price_range = [
-        0,
-        config.presets[config.presets.length - 1].value[1],
-      ];
-    }
-  }
 );
 
 // 已啟用的篩選條件數量
@@ -844,40 +825,44 @@ const activeFilterCount = computed(() => {
 });
 
 // 切換單一區域選擇
-function toggleDistrict(zip) {
-  const index = localFilters.value.districts.indexOf(zip);
+function toggleDistrict(key) {
+  localFilters.value.cities = [];
+  localFilters.value.districtNames = [];
+  const index = localFilters.value.districts.indexOf(key);
   if (index > -1) {
     localFilters.value.districts.splice(index, 1);
   } else {
-    localFilters.value.districts.push(zip);
+    localFilters.value.districts.push(key);
   }
 }
 
 // 切換城市所有區域全選/取消
 function toggleAllDistrictsInCity(shouldSelect) {
-  const activeDistrictZips = districtsOfActiveCity.value.map((d) => d.zip);
+  localFilters.value.cities = [];
+  localFilters.value.districtNames = [];
+  const activeDistrictKeys = districtsOfActiveCity.value.map((district) => district.searchKey);
   if (shouldSelect) {
-    const newZips = [
-      ...new Set([...localFilters.value.districts, ...activeDistrictZips]),
+    const newKeys = [
+      ...new Set([...localFilters.value.districts, ...activeDistrictKeys]),
     ];
-    localFilters.value.districts = newZips;
+    localFilters.value.districts = newKeys;
   } else {
     localFilters.value.districts = localFilters.value.districts.filter(
-      (zip) => !activeDistrictZips.includes(zip)
+      (key) => !activeDistrictKeys.includes(key)
     );
   }
 }
 
 // 設定價格區間
-function setPriceRange(range) {
-  localFilters.value.price_range = [...range];
+function setPriceRange([min, max]) {
+  localFilters.value.price_range = [min, max >= 99999999 ? null : max];
 }
 
 // 判斷價格區間是否被選取
 function isPriceRangeActive(range) {
   return (
     localFilters.value.price_range[0] === range[0] &&
-    localFilters.value.price_range[1] === range[1]
+    localFilters.value.price_range[1] === (range[1] >= 99999999 ? null : range[1])
   );
 }
 
@@ -886,7 +871,7 @@ function openModal() {
   localFilters.value = JSON.parse(JSON.stringify(mainFilters.value));
   const firstSelectedCity = taiwanLocations.find((city) => {
     return city.districts.some((dist) =>
-      localFilters.value.districts.includes(dist.zip)
+      localFilters.value.districts.includes(districtSearchKey(city.name, dist.name))
     );
   });
   activeCity.value = firstSelectedCity
@@ -903,38 +888,18 @@ function closeModal() {
 
 // 套用篩選並關閉視窗
 function applyAndClose() {
-  // 深拷貝 localFilters
-  const filtersToEmit = JSON.parse(JSON.stringify(localFilters.value));
-
-  // 1. 區域 ZIP 轉回名稱
-  filtersToEmit.districts = filtersToEmit.districts
-    .map((zip) => zipToDistrictMap.get(zip)?.name)
-    .filter(Boolean);
-
-  // 2. 由選擇的區域推導城市名稱
-  const selectedCities = new Set();
-  localFilters.value.districts.forEach((zip) => {
-    const district = zipToDistrictMap.get(zip);
-    if (district) {
-      selectedCities.add(district.cityName);
-    }
+  mainFilters.value = JSON.parse(JSON.stringify(localFilters.value));
+  const { districts, districtNames, price_range, area_range, ...filters } = mainFilters.value;
+  const [min, max] = price_range;
+  const [minArea, maxArea] = area_range.map((value) => value === '' ? null : value);
+  emit('applyFilters', {
+    ...filters,
+    districts: districtNames,
+    district_keys: districts,
+    min_price: min || null,
+    max_price: max,
+    area_range: minArea === null && maxArea === null ? null : `${minArea ?? ''}-${maxArea ?? ''}`,
   });
-  filtersToEmit.cities = Array.from(selectedCities);
-
-  // 3. 格式化其他欄位
-  const area = filtersToEmit.area_range;
-  if (area && (area[0] !== null || area[1] !== null)) {
-    filtersToEmit.area_range = `${area[0] || ''}-${area[1] || ''}`;
-  } else {
-    filtersToEmit.area_range = null;
-  }
-
-  // 4. 更新主篩選條件並發送事件
-  mainFilters.value = {
-    ...JSON.parse(JSON.stringify(localFilters.value)),
-    cities: filtersToEmit.cities,
-  };
-  emit('applyFilters', filtersToEmit);
   closeModal();
 }
 
@@ -958,30 +923,26 @@ function resetAllFilters() {
 
 // 監聽來自父層的預設篩選條件變化
 watch(
-  () => props.defaultFilters.category_id,
-  (newCatId) => {
-    // 當 category_id 從父層異步更新時（例如，從 null 變為 1），
-    // 需要將這個變動強制同步到組件的內部狀態。
-    const newId = newCatId === null ? null : Number(newCatId);
-    if (mainFilters.value.category_id !== newId) {
-      mainFilters.value.category_id = newId;
-      localFilters.value.category_id = newId;
-    }
-  }
+  () => JSON.stringify(props.defaultFilters),
+  () => {
+    const { min_price, max_price, area_range, district_keys, ...defaults } = props.defaultFilters;
+    const areaBounds = typeof area_range === 'string' ? area_range.split('-') : [];
+    mainFilters.value = {
+      ...getInitialFilters(),
+      ...defaults,
+      category_id: defaults.category_id == null ? null : Number(defaults.category_id),
+      districtNames: defaults.districts ?? [],
+      districts: districtKeysForSearch({ ...defaults, district_keys }),
+      price_range: [min_price ?? 0, max_price ?? null],
+      area_range: [0, 1].map((index) => areaBounds[index] ? Number(areaBounds[index]) : null),
+    };
+    localFilters.value = JSON.parse(JSON.stringify(mainFilters.value));
+  },
+  { immediate: true },
 );
 
 onMounted(() => {
-  attributeStore.ensureAttributes(); // 取得屬性資料
-
-  // 初始化主篩選條件與本地篩選條件
-  const initial = getInitialFilters();
-  const defaults = props.defaultFilters || {};
-  mainFilters.value = { ...initial, ...defaults };
-  localFilters.value = JSON.parse(JSON.stringify(mainFilters.value));
-
-  // 注意：此處已移除在 onMounted 時自動 emit 'applyFilters' 的行為。
-  // 初始資料載入的責任已完全交由父組件 (PropertyListView) 透過 watcher 控制，
-  // 這樣可以統一初始化的流程，並避免在不同載入情況下（正常導航 vs 強制刷新）發生重複呼叫 API 的問題。
+  attributeStore.ensureAttributes();
 });
 
 // 提供外部重設方法
