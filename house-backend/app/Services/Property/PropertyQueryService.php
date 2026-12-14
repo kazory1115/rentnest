@@ -32,8 +32,8 @@ class PropertyQueryService
         return $this->properties->loadAfterWrite($property);
     }
 
-    public function popular(int $limit = 6): Collection
+    public function popular(int $limit = 6, bool $cardView = false): Collection
     {
-        return $this->properties->popular($limit);
+        return $this->properties->popular($limit, $cardView);
     }
 }

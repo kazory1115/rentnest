@@ -5,9 +5,12 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Property\ListOwnedPropertiesRequest;
 use App\Http\Requests\Property\ListPropertiesRequest;
 use App\Http\Requests\Property\ManagePropertyRequest;
+use App\Http\Requests\Property\PropertyViewRequest;
 use App\Http\Requests\Property\StorePropertyRequest;
 use App\Http\Requests\Property\UpdatePropertyRequest;
 use App\Http\Requests\Property\UploadPropertyImagesRequest;
+use App\Http\Resources\PropertyCardResource;
+use App\Http\Resources\PropertyDetailResource;
 use App\Models\Property;
 use App\Services\Property\PropertyQueryService;
 use App\Services\Property\PropertyService;
@@ -22,7 +25,12 @@ class PropertyController extends Controller
 
     public function index(ListPropertiesRequest $request): JsonResponse
     {
-        return response()->json($this->queries->paginate($request->validated()));
+        $page = $this->queries->paginate($request->validated());
+        if ($request->validated('view') === 'card') {
+            $page->through(fn (Property $property) => (new PropertyCardResource($property))->resolve($request));
+        }
+
+        return response()->json($page);
     }
 
     public function myProperties(ListOwnedPropertiesRequest $request): JsonResponse
@@ -34,7 +42,7 @@ class PropertyController extends Controller
 
     public function show(Property $property): JsonResponse
     {
-        return response()->json($this->queries->loadDetails($property));
+        return response()->json((new PropertyDetailResource($this->queries->loadDetails($property)))->resolve());
     }
 
     public function store(StorePropertyRequest $request): JsonResponse
@@ -87,8 +95,13 @@ class PropertyController extends Controller
         ]);
     }
 
-    public function popular(): JsonResponse
+    public function popular(PropertyViewRequest $request): JsonResponse
     {
-        return response()->json($this->queries->popular());
+        $cardView = $request->validated('view') === 'card';
+        $properties = $this->queries->popular(cardView: $cardView);
+
+        return response()->json($cardView
+            ? PropertyCardResource::collection($properties)->resolve($request)
+            : $properties);
     }
 }

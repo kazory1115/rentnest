@@ -78,7 +78,7 @@ const search = (slug, filters) => {
 // 取得熱門物件
 const fetchPopularProperties = async () => {
   try {
-    const response = await apiClient.get('/properties/popular');
+    const response = await apiClient.get('/properties/popular', { params: { view: 'card' } });
     popularProperties.value = response.data;
   } catch (error) {
     console.error('Error fetching popular properties:', error);
@@ -99,7 +99,7 @@ const fetchPropertiesByCategories = async () => {
         params: {
           category_id: category.id,
           limit: 6, // 每個分類最多顯示 6 筆
-          no_pagination: true, // 新增此參數
+          view: 'card',
         },
       })
       .then((response) => ({

@@ -110,3 +110,14 @@ it('shows a zero-listings state while retaining category entry links', async () 
   expect(home.text()).toContain('目前沒有任何租屋物件');
   expect(home.find('[role="alert"]').exists()).toBe(false);
 });
+
+it('uses compact cards for popular and recent properties', async () => {
+  mountHome();
+  await flushPromises();
+  expect(api.get).toHaveBeenCalledWith('/properties/popular', { params: { view: 'card' } });
+  for (const category of categories) {
+    expect(api.get).toHaveBeenCalledWith('/properties', {
+      params: { view: 'card', category_id: category.id, limit: 6 },
+    });
+  }
+});

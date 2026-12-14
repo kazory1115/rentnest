@@ -32,7 +32,7 @@ export const usePropertyStore = defineStore('property', {
       this.fieldErrors = {};
       try {
         const params = searchApiParams(this.filters, page);
-        const response = await apiClient.get('/properties', { params });
+        const response = await apiClient.get('/properties', { params: { ...params, view: 'card' } });
         if (version !== this.requestVersion) return;
         this.properties = response.data.data;
         this.pagination.currentPage = response.data.current_page;

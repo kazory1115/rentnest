@@ -42,7 +42,12 @@ class EloquentPropertyRepository implements PropertyRepository
 
     public function paginate(array $filters): LengthAwarePaginator
     {
-        $query = Property::query()->with(self::DETAIL_RELATIONS);
+        $query = Property::query();
+        if (($filters['view'] ?? null) === 'card') {
+            $this->selectCardFields($query);
+        } else {
+            $query->with(self::DETAIL_RELATIONS);
+        }
 
         $this->applyFilters($query, $filters);
 
@@ -81,18 +86,36 @@ class EloquentPropertyRepository implements PropertyRepository
         ]);
     }
 
-    public function popular(int $limit = 6): Collection
+    public function popular(int $limit = 6, bool $cardView = false): Collection
     {
-        return Property::query()
-            ->with([
+        $query = Property::query();
+        if ($cardView) {
+            $this->selectCardFields($query);
+        } else {
+            $query->with([
                 'user:id,name,phone_number,line_id,introduction',
                 'category',
                 'images',
                 'type',
-            ])
-            ->orderByDesc('view_count')
+            ]);
+        }
+
+        return $query->orderByDesc('view_count')
             ->limit(max(1, min($limit, 50)))
             ->get();
+    }
+
+    private function selectCardFields(Builder $query): void
+    {
+        $query->select([
+            'id', 'title', 'city', 'district', 'bedrooms', 'bathrooms', 'size',
+            'price', 'view_count', 'created_at', 'category_id',
+        ])->with([
+            'category:id,name,slug',
+            'images' => fn ($images) => $images->select(['property_id', 'image_path'])
+                ->orderBy('id')
+                ->limit(1),
+        ]);
     }
 
     public function create(User $owner, array $attributes): Property
@@ -145,7 +168,14 @@ class EloquentPropertyRepository implements PropertyRepository
 
         foreach (['cities' => 'city', 'districts' => 'district'] as $key => $column) {
             if (! empty($filters[$key])) {
-                $query->whereIn($column, $filters[$key]);
+                $values = $filters[$key];
+                if ($column === 'city') {
+                    // Locations in the form use 臺 while existing listings may use 台.
+                    foreach ($filters[$key] as $city) {
+                        $values[] = strtr($city, ['臺' => '台', '台' => '臺']);
+                    }
+                }
+                $query->whereIn($column, array_unique($values));
             }
         }
 

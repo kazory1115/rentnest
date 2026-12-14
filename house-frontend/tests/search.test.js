@@ -83,7 +83,7 @@ it('loads one request per URL and restores search, clear, pagination and back na
   const wrapper = mount({ template: '<router-view />' }, { global: { plugins: [pinia, router] } });
   await flushPromises();
   expect(api.get.mock.calls.map(([, { params }]) => params)).toEqual([
-    { category_id: 39, keyword: 'old', min_price: 12000, page: 3 },
+    { view: 'card', category_id: 39, keyword: 'old', min_price: 12000, page: 3 },
   ]);
 
   const filter = wrapper.getComponent(PropertyFilter);
@@ -97,7 +97,7 @@ it('loads one request per URL and restores search, clear, pagination and back na
   await settleNextNavigation(() => button(filter, '搜尋房屋').trigger('click'));
   await flushPromises();
   expect(router.currentRoute.value.query).toEqual({ keyword: 'new', min_price: '12000' });
-  expect(api.get.mock.lastCall[1].params).toEqual({ category_id: 39, keyword: 'new', min_price: 12000, page: 1 });
+  expect(api.get.mock.lastCall[1].params).toEqual({ view: 'card', category_id: 39, keyword: 'new', min_price: 12000, page: 1 });
 
   await settleNextNavigation(() => wrapper.getComponent(Pagination).vm.$emit('goToPage', 2));
   await flushPromises();
@@ -114,7 +114,7 @@ it('loads one request per URL and restores search, clear, pagination and back na
   await settleNextNavigation(() => button(filter, '搜尋房屋').trigger('click'));
   await flushPromises();
   expect(router.currentRoute.value.fullPath).toBe('/category/rent');
-  expect(api.get.mock.lastCall[1].params).toEqual({ category_id: 39, page: 1 });
+  expect(api.get.mock.lastCall[1].params).toEqual({ view: 'card', category_id: 39, page: 1 });
   expect(api.get).toHaveBeenCalledTimes(5);
 });
 

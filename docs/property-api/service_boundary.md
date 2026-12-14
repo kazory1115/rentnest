@@ -6,11 +6,11 @@
 ## 2. 現況
 [程式證據](decision_log.md) F-001。
 
-## 3. 分工與接入提案
+## 3. 分工與接入
 PropertyQueryService 接收驗證後條件，PropertyRepository 選取關聯，Resource 只序列化已載入欄位。首頁與分類頁共用卡片投影，管理頁獨立驗證。
 
 ## 4. 輸入與輸出
-依 [契約](contract.md) §3 與 R-001（推論，待確認 Q-001）。
+依 [契約](contract.md) §3 與 R-001。
 
 ## 5. 最小接入
 拆列表與詳情 Resource 及 eager load，逐一比對首頁、列表、後台、詳情。

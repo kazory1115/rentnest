@@ -18,7 +18,7 @@ interface PropertyRepository
     public function loadAfterWrite(Property $property): Property;
 
     /** @return Collection<int, Property> */
-    public function popular(int $limit = 6): Collection;
+    public function popular(int $limit = 6, bool $cardView = false): Collection;
 
     public function create(User $owner, array $attributes): Property;
 

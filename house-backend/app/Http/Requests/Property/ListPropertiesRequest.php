@@ -2,10 +2,9 @@
 
 namespace App\Http\Requests\Property;
 
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 
-class ListPropertiesRequest extends FormRequest
+class ListPropertiesRequest extends PropertyViewRequest
 {
     private const ARRAY_FILTERS = [
         'cities',
@@ -64,6 +63,7 @@ class ListPropertiesRequest extends FormRequest
     public function rules(): array
     {
         return [
+            ...parent::rules(),
             'keyword' => ['nullable', 'string', 'max:100'],
             'cities' => ['sometimes', 'array', 'max:25'],
             'cities.*' => ['string', 'distinct', 'max:100'],

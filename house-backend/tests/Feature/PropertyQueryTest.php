@@ -78,11 +78,13 @@ class PropertyQueryTest extends TestCase
     public function test_filters_return_only_matching_properties(array $query, array $expected): void
     {
         $response = $this->getJson('/api/properties?'.http_build_query($query))->assertOk();
+        $cards = $this->getJson('/api/properties?'.http_build_query($query + ['view' => 'card']))->assertOk();
 
         $this->assertEqualsCanonicalizing(
             array_map(fn (string $key) => $this->listings[$key]->id, $expected),
             $response->json('data.*.id'),
         );
+        $this->assertSame($response->json('data.*.id'), $cards->json('data.*.id'));
     }
 
     public static function relations(): array
@@ -106,6 +108,8 @@ class PropertyQueryTest extends TestCase
         $this->listings['large']->{$relation}()->attach($other);
 
         $this->getJson('/api/properties?'.http_build_query([$filter => (string) $selected->id]))
+            ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $this->listings['target']->id);
+        $this->getJson('/api/properties?'.http_build_query([$filter => (string) $selected->id, 'view' => 'card']))
             ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $this->listings['target']->id);
     }
 
