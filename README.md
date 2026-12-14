@@ -98,6 +98,9 @@ docker compose --profile tools run --rm --no-deps \
   -e VITE_API_BASE_URL=/api -e VITE_STORAGE_BASE_URL=/storage/ \
   node npm run build
 docker compose up -d --wait nginx
+docker compose ps nginx php mysql
+curl -fsS http://127.0.0.1:8000/category/rent -o /dev/null
+curl -fsS http://127.0.0.1:8000/api/attributes
 ```
 
 開啟 <http://localhost:8000>。前端由 Node 工具容器建置，再由 Nginx 提供；修改前端程式後需重新建置。未設定 `VITE_*` 時，建置預設使用同站的 `/api` 與 `/storage/`；開發伺服器預設連至 `http://localhost:8000`。自訂環境變數可覆寫這些值。Windows 與 WSL 請各自執行 `npm ci`，避免混用原生套件。
@@ -109,7 +112,23 @@ docker compose up -d --wait nginx
 | 本機資料庫工具 | `127.0.0.1:8066`，資料庫與帳號均為 `rentnest`，密碼為 `RENTNEST_DB_PASSWORD` |
 | PHP 容器連線 MySQL | `mysql:3306` |
 
-以 `docker compose stop` 停止服務、`docker compose up -d` 再次啟動。MySQL 資料保存在具名 volume；`docker compose down -v` 會刪除資料。
+Nginx 的健康檢查會直訪 `/category/rent`，確認 SPA 的建置產物可用。若回傳 `503`，請確認 `house-frontend/dist/index.html` 存在並重跑建置。若頁面正常但 API 失敗，可用 `docker compose logs php mysql` 區分 PHP、資料庫初始化與 API 錯誤。圖片可用隔離展示環境中已上傳的測試圖驗證，將 `TEST_IMAGE_PATH` 設為 `/storage/` 後的路徑，再執行 `curl -fI "http://127.0.0.1:8000/storage/${TEST_IMAGE_PATH:?}"`。若連 `docker compose version` 或 `docker info` 都無法執行，先檢查 Docker Engine，使用 WSL 2 時也請確認發行版與 Docker 整合已啟動。
+
+以 `docker compose stop nginx php mysql` 停止網站服務，使用 `docker compose up -d --wait nginx` 再次啟動。MySQL 資料保存在具名 volume，停機時保留該 volume。
+
+### 4. 啟用圖片清理排程
+
+先核對是否已有 `schedule:run` 的主機或 WSL cron、systemd timer、Windows 工作排程，或另一個執行 `schedule:work` 的常駐程序。切換到 Compose 前停用該資料庫的舊排程來源。完成 Composer、資料庫 migration 與儲存權限設定後，在根目錄執行：
+
+```sh
+docker compose --profile scheduler config --quiet
+docker compose exec --user www-data php php artisan schedule:list
+docker compose --profile scheduler up -d --wait scheduler
+docker compose --profile scheduler ps scheduler
+docker compose --profile scheduler logs --tail=50 scheduler
+```
+
+`schedule:list` 只列出排程，應可見每小時執行的 `storage:cleanup-pending --limit=200`。Compose 的 `scheduler` 使用與 PHP 相同的資料庫及圖片儲存，並在容器退出後重新啟動。停機時先執行 `docker compose --profile scheduler stop scheduler`，再停止網站服務；維護後可用上述 `up` 指令恢復。
 
 ## 本機開發：Vite + Laravel
 
@@ -141,6 +160,8 @@ npm run dev -- --host localhost
 ```
 
 開啟 <http://localhost:5173>。前端範例已設定 `VITE_API_BASE_URL=http://localhost:8000/api` 與 `VITE_STORAGE_BASE_URL=http://localhost:8000/storage/`；圖片網址需保留尾端 `/`。修改 Vite 環境變數後需重新啟動或建置。既有 `.env` 請直接編輯，避免覆寫；PowerShell 可使用 `Copy-Item` 複製檔案。
+
+驗證兩種前端入口時，可修改一段可見的前端文字，在 `http://localhost:5173/category/rent` 確認 Vite 即時更新。使用 Docker 作為後端時，再依上面的指令重建 `dist`，從 `http://localhost:8000/category/rent` 直接開啟並確認同一段文字。
 
 ## 展示帳號與驗證
 

@@ -2,6 +2,23 @@
 # in the ignored root .env file described in README.md.
 name: rentnest
 
+x-laravel-runtime: &laravel-runtime
+  image: rentnest-php:local
+  working_dir: /app/house-backend
+  volumes:
+    - ./:/app
+  environment:
+    APP_URL: http://localhost:8000
+    DB_CONNECTION: mysql
+    DB_HOST: mysql
+    DB_PORT: 3306
+    DB_DATABASE: rentnest
+    DB_USERNAME: rentnest
+    DB_PASSWORD: ${RENTNEST_DB_PASSWORD:?Set RENTNEST_DB_PASSWORD in the root .env}
+  depends_on:
+    mysql:
+      condition: service_healthy
+
 services:
   nginx:
     container_name: rentnest-nginx
@@ -13,27 +30,27 @@ services:
       - ./:/app:ro
     depends_on:
       - php
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1/category/rent']
+      interval: 5s
+      timeout: 3s
+      retries: 5
 
   php:
+    <<: *laravel-runtime
     container_name: rentnest-php
-    image: rentnest-php:local
     build:
       context: .
       dockerfile: Dockerfile
-    working_dir: /app/house-backend
-    volumes:
-      - ./:/app
-    environment:
-      APP_URL: http://localhost:8000
-      DB_CONNECTION: mysql
-      DB_HOST: mysql
-      DB_PORT: 3306
-      DB_DATABASE: rentnest
-      DB_USERNAME: rentnest
-      DB_PASSWORD: ${RENTNEST_DB_PASSWORD:?Set RENTNEST_DB_PASSWORD in the root .env}
-    depends_on:
-      mysql:
-        condition: service_healthy
+
+  scheduler:
+    <<: *laravel-runtime
+    container_name: rentnest-scheduler
+    profiles: ['scheduler']
+    init: true
+    user: www-data
+    command: ['php', 'artisan', 'schedule:work']
+    restart: unless-stopped
 
   mysql:
     container_name: rentnest-mysql

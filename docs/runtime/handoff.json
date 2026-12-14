@@ -4,7 +4,7 @@
   "domain": "runtime",
   "contract_version": "1.0",
   "planning_round": 1,
-  "phase": "planning",
+  "phase": "completed",
   "updated_at": "2026-12-14",
   "docs_root": "docs/runtime",
   "authoritative_docs": {
@@ -19,19 +19,15 @@
   "active_rules": [
     "R-001"
   ],
-  "pending_questions": [
-    "Q-001 排程使用 Compose 常駐程序或交給主機 cron？ 阻擋 R-001、TASK-002"
-  ],
-  "next_task": "TASK-001",
+  "pending_questions": [],
+  "next_task": null,
   "progress": {
-    "TASK-001": "todo",
-    "TASK-002": "blocked"
+    "TASK-001": "done",
+    "TASK-002": "done"
   },
-  "open_gaps": [
-    "TASK-001 列出冷啟動環境、現有排程來源與兩種前端模式，保存去識別化檢查結果"
-  ],
+  "open_gaps": [],
   "verification": {
-    "latest": "pending, TASK-001",
+    "latest": "docker compose --profile scheduler config --quiet、nginx -t、schedule:list 通過。隔離 Nginx 分類及測試圖 200、缺 dist 503。Chromium 直訪 8000 顯示租屋列表，/api/attributes 200。隔離 Vite 15173 熱更新保留頁面狀態，還原並建置後 18000 預覽同文。PHPUnit --filter=PropertyImageCleanup|pending_image_cleanup 通過 3 項 18 斷言，模擬磁碟故障後兩輪只刪除一次。",
     "baseline": "git rev-parse --short HEAD = 2b74c42，F-001 已核對"
   },
   "git_policy": "Do not git add, commit, stage, unstage, reset, or change the existing index during documentation work."
