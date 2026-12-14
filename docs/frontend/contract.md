@@ -1,12 +1,12 @@
 # 前端元件與 API 分工｜契約 1.0
 
-2026-12-14 · [規則來源](decision_log.md) §1 · R-001（推論，待確認 Q-001）
+2026-12-14 · [規則來源](decision_log.md) §1 · R-001
 
 ## 1. 範圍
 以一次路由導覽作為詳情請求生命週期，分離表單草稿、API DTO 與顯示值。
 
 ## 2. 狀態
-下列接入設計屬 R-001（推論，待確認 Q-001） 的評估範圍，已查證的現況見 [F-001](decision_log.md) §3。
+接入設計依 R-001，已查證的現況見 [F-001](decision_log.md) §3。
 
 ## 3. 介面與資料
 GET /api/properties/{property}、POST /api/properties/{property}/view，沿用 api.js 的 baseURL、Bearer 與現有 multipart 提交方法。
@@ -15,7 +15,7 @@ GET /api/properties/{property}、POST /api/properties/{property}/view，沿用 a
 表單送出仍由原頁掌控，前端角色顯示不能取代伺服器驗證。
 
 ## 5. 驗證與儲存
-用固定測例比較變更前後的輸入、輸出與副作用。 R-001（推論，待確認 Q-001）
+用固定測例比較變更前後的輸入、輸出與副作用。 R-001
 
 ## 6. 失敗處理
 計數失敗和詳情錯誤分開測，換 ID 後舊回應不得覆蓋新頁。
@@ -30,5 +30,5 @@ GET /api/properties/{property}、POST /api/properties/{property}/view，沿用 a
 無資料庫 migration。
 
 ## 10. 驗收與相容性
-AC-001　編輯已有圖片的物件並變更價格，送出後重新載入可見新價格與原圖片順序。依 R-001（推論，待確認 Q-001）。
+AC-001　編輯已有圖片的物件並變更價格，送出後重新載入可見新價格與原圖片順序。依 R-001。
 共用界面與 CI-1、D-1 見 [服務邊界](service_boundary.md) §6、§7。

@@ -87,70 +87,12 @@
       </div>
     </div>
 
-    <!-- Section 2: 房屋照片 -->
-    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200/80">
-      <h3 class="text-xl font-semibold text-gray-900 mb-6 flex items-center">
-        <i class="fas fa-images mr-3 text-teal-500"></i>
-        房屋照片
-        <span class="text-sm text-gray-500 ml-2">(第一張將作為封面)</span>
-      </h3>
-      <div>
-        <div
-          v-if="previewImages.length > 0"
-          class="relative w-full overflow-hidden rounded-lg shadow-inner bg-gray-100 p-4"
-        >
-          <swiper
-            :modules="[Navigation, Pagination, A11y]"
-            :slides-per-view="1"
-            :space-between="10"
-            navigation
-            :pagination="{ clickable: true }"
-            loop
-            @swiper="setSwiperInstance"
-          >
-            <swiper-slide
-              v-for="(image, index) in previewImages"
-              :key="image.id || index"
-            >
-              <div class="relative aspect-video">
-                <img
-                  :src="image.source"
-                  alt="Property Image"
-                  class="w-full h-full object-cover rounded-md"
-                />
-                <button
-                  type="button"
-                  @click="removeImage(index)"
-                  class="absolute top-2 right-2 bg-red-500/80 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm leading-none z-10 backdrop-blur-sm hover:bg-red-600 transition-colors"
-                >
-                  <i class="fas fa-times"></i>
-                </button>
-              </div>
-            </swiper-slide>
-          </swiper>
-        </div>
-        <div class="mt-4 text-center">
-          <label
-            for="images"
-            class="cursor-pointer inline-block px-6 py-3 bg-teal-500 text-white rounded-lg hover:bg-teal-600 transition-colors shadow-sm hover:shadow-md"
-          >
-            <i class="fas fa-upload mr-2"></i>
-            {{ previewImages.length > 0 ? '新增更多圖片' : '選擇圖片' }}
-          </label>
-          <input
-            type="file"
-            id="images"
-            @change="handleImageUpload"
-            multiple
-            accept=".jpg,.jpeg,.png,.gif,.bmp,.webp,.heic,.heif,.tif,.tiff"
-            class="hidden"
-          />
-          <p class="text-xs text-gray-500 mt-2">
-            最多可上傳 5 張圖片，每張不可超過 5MB。
-          </p>
-        </div>
-      </div>
-    </div>
+    <PropertyFormImages
+      :key="propertyId"
+      :images="previewImages"
+      @select="handleImageUpload"
+      @remove="removeImage"
+    />
 
     <!-- Section 3: 位置與格局 -->
     <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200/80">
@@ -159,69 +101,7 @@
         位置與格局
       </h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- 縣市 -->
-        <div>
-          <label for="city" class="block text-sm font-medium text-gray-600 mb-1"
-            >縣市</label
-          >
-          <select
-            id="city"
-            v-model="form.city"
-            @change="handleCityChange"
-            class="block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 sm:text-sm px-3 py-2"
-            required
-          >
-            <option value="" disabled>請選擇縣市</option>
-            <option
-              v-for="city in taiwanLocations"
-              :key="city.name"
-              :value="city.name"
-            >
-              {{ city.name }}
-            </option>
-          </select>
-        </div>
-        <!-- 地區 -->
-        <div>
-          <label
-            for="district"
-            class="block text-sm font-medium text-gray-600 mb-1"
-            >地區</label
-          >
-          <select
-            id="district"
-            v-model="form.district"
-            @change="handleDistrictChange"
-            class="block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 sm:text-sm px-3 py-2"
-            required
-            :disabled="!form.city"
-          >
-            <option value="" disabled>請選擇地區</option>
-            <option
-              v-for="district in districts"
-              :key="district.zip"
-              :value="district.name"
-            >
-              {{ district.name }}
-            </option>
-          </select>
-        </div>
-        <!-- 地址 -->
-        <div class="md:col-span-2">
-          <label
-            for="address"
-            class="block text-sm font-medium text-gray-600 mb-1"
-            >詳細地址</label
-          >
-          <input
-            type="text"
-            id="address"
-            v-model="form.address"
-            class="block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 sm:text-sm px-3 py-2"
-            placeholder="請填寫完整地址"
-            required
-          />
-        </div>
+        <PropertyLocationFields v-model:city="form.city" v-model:district="form.district" v-model:address="form.address" />
         <!-- 坪數 -->
         <div>
           <label for="size" class="block text-sm font-medium text-gray-600 mb-1"
@@ -652,19 +532,13 @@ import {
 } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import apiClient from '../api';
+import { getProperty } from '../api/property';
+import { createPropertyDraft, propertyFormData, propertyToDraft } from '../utils/propertyForm';
+import { useImageUrl } from '../composables/useImageUrl';
 import { useAttributeStore } from '../stores/attributes';
-import { taiwanLocations } from '../utils/taiwan-locations';
+import PropertyLocationFields from './PropertyLocationFields.vue';
 
-// 從 swiper/vue 引入 Swiper 元件
-import { Swiper, SwiperSlide } from 'swiper/vue';
-// 引入 Swiper 需要的模組
-import { Navigation, Pagination, A11y } from 'swiper/modules';
-
-// 引入 Swiper 的核心樣式
-import 'swiper/css';
-// 引入導航和分頁的樣式
-import 'swiper/css/navigation';
-import 'swiper/css/pagination';
+import PropertyFormImages from './PropertyFormImages.vue';
 
 // Import local components
 import CheckboxGroup from './CheckboxGroup.vue';
@@ -693,54 +567,15 @@ const propertyId = ref(null);
 const previewImages = ref([]);
 const imagesToDelete = ref([]);
 
-let swiperInstance = null;
-const setSwiperInstance = (swiper) => {
-  swiperInstance = swiper;
-};
-
-const districts = ref([]);
-
-const initialFormState = {
-  category_id: null,
-  title: '',
-  description: '',
-  address: '',
-  city: '',
-  district: '',
-  lat: null,
-  lon: null,
-  type_id: null,
-  price: null,
-  size: null,
-  bedrooms: null,
-  bathrooms: null,
-  construction_year: null,
-  floor: null,
-  total_floors: null,
-  lease_type: '',
-  move_in_date: '',
-  price_per_ping: null,
-  monthly_rent: null,
-  business_type: '',
-  included_equipment: '',
-  reason_for_transfer: '',
-  identity_requirement_ids: [],
-  gender_requirement: 'any',
-  feature_ids: [],
-  furniture_ids: [],
-  amenity_ids: [],
-  living_convenience_ids: [],
-  transportation_option_ids: [],
-};
-
-const form = reactive({ ...initialFormState });
+const form = reactive(createPropertyDraft());
 const categorySlug = computed(() => attributeStore.propertyCategories.find(
   (category) => Number(category.id) === Number(form.category_id),
 )?.slug);
 const isLoading = ref(true);
 const loadError = ref('');
 
-const storageBaseUrl = import.meta.env.VITE_STORAGE_BASE_URL;
+const { getFullImageUrl } = useImageUrl();
+let loadVersion = 0;
 
 // Watch for category change to reset dependent fields
 watch(
@@ -760,85 +595,14 @@ watch(
       form.included_equipment = '';
       form.reason_for_transfer = '';
     }
-  }
+  },
+  { flush: 'sync' },
 );
-
-const fetchProperty = async (id) => {
-  isLoading.value = true;
-  loadError.value = '';
-  try {
-    const response = await apiClient.get(`/properties/${id}`);
-    const property = response.data;
-
-    // Manually assign only the necessary fields to the form to avoid object serialization issues.
-    Object.assign(form, {
-      category_id: property.category_id,
-      type_id: property.type_id,
-      title: property.title,
-      description: property.description,
-      address: property.address,
-      city: property.city.replace('台', '臺'),
-      district: property.district,
-      lat: property.lat,
-      lon: property.lon,
-      price: property.price,
-      size: property.size,
-      bedrooms: property.bedrooms,
-      bathrooms: property.bathrooms,
-      construction_year: property.construction_year,
-      floor: property.floor,
-      total_floors: property.total_floors,
-      lease_type: property.lease_type,
-      move_in_date: property.move_in_date,
-      gender_requirement: property.gender_requirement,
-      price_per_ping: property.price_per_ping,
-      monthly_rent: property.monthly_rent,
-      business_type: property.business_type,
-      included_equipment: property.included_equipment,
-      reason_for_transfer: property.reason_for_transfer,
-      // Map relationships to their corresponding ID arrays
-      feature_ids: property.features.map((item) => item.id),
-      furniture_ids: property.furniture.map((item) => item.id),
-      amenity_ids: property.amenities.map((item) => item.id),
-      living_convenience_ids: property.living_conveniences.map((item) => item.id),
-      transportation_option_ids: property.transportation_options.map((item) => item.id),
-      identity_requirement_ids: property.identity_requirements.map((item) => item.id),
-    });
-
-    // After setting the city, populate the districts dropdown
-    await handleCityChange();
-    // Re-assign the district value after the dropdown is populated
-    form.district = property.district;
-
-    // Handle images separately
-    previewImages.value = property.images.map((img) => ({
-      id: img.id,
-      source: img.image_path.startsWith('http')
-        ? img.image_path
-        : `${storageBaseUrl}${img.image_path}`,
-      type: 'existing',
-    }));
-    imagesToDelete.value = [];
-
-    if (swiperInstance) {
-      swiperInstance.update();
-      swiperInstance.slideTo(0);
-    }
-  } catch (error) {
-    console.error('Error fetching property:', error);
-    loadError.value = '讀取物件資料失敗，請重新載入。';
-    emit('show-toast', { message: '讀取物件資料失敗！', type: 'error' });
-  } finally {
-    isLoading.value = false;
-  }
-};
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB
 const MAX_IMAGE_COUNT = 5;
 
-const handleImageUpload = (event) => {
-  const newFiles = Array.from(event.target.files);
-
+const handleImageUpload = (newFiles) => {
   if (previewImages.value.length + newFiles.length > MAX_IMAGE_COUNT) {
     emit('show-toast', {
       message: `圖片總數不能超過 ${MAX_IMAGE_COUNT} 張。`,
@@ -861,18 +625,9 @@ const handleImageUpload = (event) => {
       file: file,
     });
   });
-  event.target.value = '';
-
-  if (swiperInstance) {
-    swiperInstance.update();
-    setTimeout(() => {
-      swiperInstance.slideTo(previewImages.value.length - 1);
-    }, 100);
-  }
 };
 
 const removeImage = (index) => {
-  const swiperRealIndex = swiperInstance.realIndex;
   const removedImage = previewImages.value[index];
 
   if (removedImage.type === 'existing') {
@@ -883,70 +638,13 @@ const removeImage = (index) => {
 
   previewImages.value.splice(index, 1);
 
-  if (swiperInstance) {
-    swiperInstance.update();
-    if (previewImages.value.length > 0) {
-      swiperInstance.slideTo(
-        swiperRealIndex >= previewImages.value.length
-          ? previewImages.value.length - 1
-          : swiperRealIndex
-      );
-    }
-  }
-};
-
-const handleCityChange = async () => {
-  const selectedCity = taiwanLocations.find((city) => city.name === form.city);
-  if (selectedCity) {
-    districts.value = selectedCity.districts;
-  } else {
-    districts.value = [];
-  }
-  form.district = '';
-};
-
-const handleDistrictChange = () => {
-  const selectedDistrict = districts.value.find(
-    (district) => district.name === form.district
-  );
-  if (selectedDistrict && form.city) {
-    // To prevent auto-filling address when user is just selecting city/district
-    // form.address = `${form.city}${selectedDistrict.name}`;
-  }
 };
 
 const handleSubmit = async () => {
-  const formData = new FormData();
-
-  // Append all form data
-  for (const key in form) {
-    const value = form[key];
-    if (Array.isArray(value)) {
-      value.forEach((item) => formData.append(`${key}[]`, item));
-    } else if (value !== null && value !== '') {
-      formData.append(key, value);
-    }
-  }
-
-  // Append new images
-  previewImages.value.forEach((image) => {
-    if (image.type === 'new') {
-      formData.append('images[]', image.file);
-    }
-  });
-
-  // Append images to delete in edit mode
-  if (isEditMode.value && imagesToDelete.value.length > 0) {
-    imagesToDelete.value.forEach((id) => {
-      formData.append('delete_images[]', id);
-    });
-  }
-
+  const formData = propertyFormData(form, previewImages.value, imagesToDelete.value, isEditMode.value);
   try {
     let response;
     if (isEditMode.value) {
-      // For updates, we send a POST request with `_method: 'PUT'` because FormData doesn't fully support PUT.
-      formData.append('_method', 'PUT');
       response = await apiClient.post(`/properties/${propertyId.value}`, formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
@@ -974,30 +672,55 @@ const handleSubmit = async () => {
   }
 };
 
-const loadForm = async () => {
+function releasePreviewUrls() {
+  for (const image of previewImages.value) {
+    if (image.type === 'new') URL.revokeObjectURL(image.source);
+  }
+}
+
+async function loadForm() {
+  const version = ++loadVersion;
+  const id = route.params.id;
   isLoading.value = true;
   loadError.value = '';
   try {
     await attributeStore.ensureAttributes();
+    if (version !== loadVersion) return;
     if (attributeStore.error) {
       loadError.value = '表單選項載入失敗，請重新載入。';
       return;
     }
-    isEditMode.value = Boolean(route.params.id);
-    propertyId.value = route.params.id || null;
-    if (propertyId.value) {
-      await fetchProperty(propertyId.value);
-    } else {
-      Object.assign(form, initialFormState);
-      previewImages.value = [];
-      imagesToDelete.value = [];
+
+    let property;
+    if (id) {
+      try {
+        property = await getProperty(id);
+      } catch (error) {
+        if (version !== loadVersion) return;
+        console.error('Error fetching property:', error);
+        loadError.value = '讀取物件資料失敗，請重新載入。';
+        emit('show-toast', { message: '讀取物件資料失敗！', type: 'error' });
+        return;
+      }
     }
+    if (version !== loadVersion) return;
+
+    propertyId.value = id || null;
+    isEditMode.value = Boolean(id);
+    Object.assign(form, property ? propertyToDraft(property) : createPropertyDraft());
+    releasePreviewUrls();
+    previewImages.value = (property?.images ?? []).map((image) => ({
+      id: image.id,
+      source: getFullImageUrl(image.image_path),
+      type: 'existing',
+    }));
+    imagesToDelete.value = [];
   } catch {
-    loadError.value = '物件表單載入失敗，請重新載入。';
+    if (version === loadVersion) loadError.value = '物件表單載入失敗，請重新載入。';
   } finally {
-    isLoading.value = false;
+    if (version === loadVersion) isLoading.value = false;
   }
-};
+}
 onMounted(loadForm);
 
 watch(
@@ -1006,42 +729,7 @@ watch(
 );
 
 onBeforeUnmount(() => {
-  previewImages.value.forEach((image) => {
-    if (image.type === 'new') {
-      URL.revokeObjectURL(image.source);
-    }
-  });
+  loadVersion++;
+  releasePreviewUrls();
 });
 </script>
-<style scoped>
-/* Swiper button overrides */
-:deep(.swiper-button-next),
-:deep(.swiper-button-prev) {
-  color: white !important;
-  background-color: rgba(0, 0, 0, 0.4);
-  border-radius: 50%;
-  width: 40px !important;
-  height: 40px !important;
-  transition: background-color 0.2s;
-}
-:deep(.swiper-button-next:hover),
-:deep(.swiper-button-prev:hover) {
-  background-color: rgba(0, 0, 0, 0.6);
-}
-
-:deep(.swiper-button-next::after),
-:deep(.swiper-button-prev::after) {
-  font-size: 16px !important;
-  font-weight: bold;
-}
-
-/* Swiper pagination overrides */
-:deep(.swiper-pagination-bullet) {
-  background-color: rgba(255, 255, 255, 0.7) !important;
-  opacity: 1;
-}
-
-:deep(.swiper-pagination-bullet-active) {
-  background-color: white !important;
-}
-</style>

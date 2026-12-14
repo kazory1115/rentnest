@@ -1,6 +1,6 @@
 <template>
   <LoadingSkeleton v-if="isLoading" variant="detail" label="物件詳情載入中" class="mx-auto max-w-7xl px-4 py-8" />
-  <LoadError v-else-if="loadError" :message="loadError" class="mx-auto my-8 max-w-7xl" @retry="loadPageData(route.params.id)" />
+  <LoadError v-else-if="loadError" :message="loadError" class="mx-auto my-8 max-w-7xl" @retry="loadProperty(route.params.id)" />
 
   <!-- Main content -->
   <div v-else class="bg-slate-50 min-h-screen antialiased">
@@ -48,20 +48,7 @@
           </h1>
         </header>
 
-        <!-- Image Gallery Section -->
-        <div class="max-w-7xl mx-auto mb-8 px-4 sm:px-0">
-          <ImageGallery
-            :images="property.images"
-            v-if="property.images && property.images.length > 0"
-          />
-          <div
-            v-else
-            class="aspect-video bg-slate-200 rounded-2xl flex flex-col gap-3 items-center justify-center"
-          >
-            <i class="fas fa-image text-5xl text-slate-400"></i>
-            <p class="text-slate-500">尚未提供照片</p>
-          </div>
-        </div>
+        <PropertyDetailGallery :images="property.images" />
 
         <!-- Main Content Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 px-4 sm:px-0">
@@ -223,7 +210,7 @@
                     <div class="ml-3">
                       <p class="text-slate-500">觀看</p>
                       <p class="font-semibold text-slate-700">
-                        {{ property.view_count }} 次
+                        {{ viewCount }} 次
                       </p>
                     </div>
                   </div>
@@ -563,12 +550,12 @@
 </template>
 
 <script setup>
-import { ref, onMounted, watch, computed } from 'vue';
+import { ref, watch, computed, onBeforeUnmount } from 'vue';
 import { useRoute } from 'vue-router';
-import apiClient from '../../api';
+import { getProperty, recordView } from '../../api/property';
 import LoadingSkeleton from '../../components/common/LoadingSkeleton.vue';
 import LoadError from '../../components/common/LoadError.vue';
-import ImageGallery from '../../components/ImageGallery.vue';
+import PropertyDetailGallery from '../../components/PropertyDetailGallery.vue';
 import FeatureList from '../../components/FeatureList.vue';
 import PropertyMap from '../../components/PropertyMap.vue'; // Import the new map component
 import { formatPrice, thousandFormatPrice } from '../../utils/formatters';
@@ -618,6 +605,10 @@ const route = useRoute();
 const property = ref(null);
 const isLoading = ref(true);
 const loadError = ref('');
+const recordedCount = ref(null);
+const viewCount = computed(() => Math.max(property.value?.view_count ?? 0, recordedCount.value ?? 0));
+let activeNavigation = 0;
+let activeRead = 0;
 const authStore = useAuthStore(); // New
 const favoriteStore = useFavoriteStore(); // New
 const notificationStore = useNotificationStore(); // Add this line
@@ -626,59 +617,40 @@ const isForRent = computed(() => property.value?.category?.slug === 'rent');
 const isForSale = computed(() => property.value?.category?.slug === 'buy');
 const isForTransfer = computed(() => property.value?.category?.slug === 'transfer');
 
-// 從環境變數獲取圖片儲存的基礎 URL
-const storageBaseUrl = import.meta.env.VITE_STORAGE_BASE_URL || '';
-
-const fetchProperty = async (id) => {
+async function loadProperty(id) {
+  const navigation = activeNavigation;
+  const read = ++activeRead;
   isLoading.value = true;
+  loadError.value = '';
   try {
-    const response = await apiClient.get(`/properties/${id}`);
-    // 處理圖片路徑，確保 ImageGallery 接收到完整的 URL
-    if (response.data.images) {
-      response.data.images = response.data.images.map((img) => ({
-        ...img,
-        image_path: img.image_path.startsWith('http')
-          ? img.image_path
-          : `${storageBaseUrl}${img.image_path}`,
-      }));
-    }
-    property.value = response.data;
+    const listing = await getProperty(id);
+    if (navigation === activeNavigation && read === activeRead) property.value = listing;
   } catch (error) {
+    if (navigation !== activeNavigation || read !== activeRead) return;
     console.error('Error fetching property:', error);
     property.value = null;
     if (error.response?.status !== 404) loadError.value = '物件詳情載入失敗，請重新載入。';
   } finally {
-    isLoading.value = false;
+    if (navigation === activeNavigation && read === activeRead) isLoading.value = false;
   }
-};
+}
 
-const recordView = async (id) => {
-  try {
-    // 回傳 promise，以便呼叫者可以 await
-    await apiClient.post(`/properties/${id}/view`);
-  } catch (error) {
-    console.error('Failed to record view:', error);
-    // 即使失敗也回傳一個 resolved promise，確保不中斷後續的 fetchProperty
-    return Promise.resolve();
-  }
-};
-
-// 載入頁面資料的整合函式
-const loadPageData = async (id) => {
-  isLoading.value = true;
+function visitProperty(id) {
+  const navigation = ++activeNavigation;
+  property.value = null;
+  recordedCount.value = null;
   loadError.value = '';
-  try {
-    // 先等待觀看次數被記錄
-    await recordView(id);
-    // 然後再取得包含最新觀看次數的房產資料
-    await fetchProperty(id);
-  } catch (error) {
-    console.error('Error loading page data:', error);
-    property.value = null; // 發生錯誤時清空資料
-  } finally {
+  if (!id) {
     isLoading.value = false;
+    return;
   }
-};
+  void loadProperty(id);
+  void recordView(id).then((count) => {
+    if (navigation === activeNavigation && Number.isFinite(count)) recordedCount.value = count;
+  }).catch((error) => {
+    if (navigation === activeNavigation) console.error('Failed to record view:', error);
+  });
+}
 
 const isFavorite = computed(() => {
   return property.value ? favoriteStore.isFavorite(property.value.id) : false;
@@ -707,18 +679,8 @@ const shareUrl = async () => {
   }
 };
 
-onMounted(() => {
-  loadPageData(route.params.id);
-});
-
-watch(
-  () => route.params.id,
-  (newId) => {
-    if (newId) {
-      loadPageData(newId);
-    }
-  }
-);
+watch(() => route.params.id, visitProperty, { immediate: true });
+onBeforeUnmount(() => { activeNavigation++; });
 </script>
 
 <style scoped>

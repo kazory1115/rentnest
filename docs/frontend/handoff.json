@@ -4,8 +4,8 @@
   "domain": "frontend",
   "contract_version": "1.0",
   "planning_round": 1,
-  "phase": "planning",
-  "updated_at": "2026-12-14",
+  "phase": "completed",
+  "updated_at": "2026-12-15",
   "docs_root": "docs/frontend",
   "authoritative_docs": {
     "index": "README.md",
@@ -19,19 +19,15 @@
   "active_rules": [
     "R-001"
   ],
-  "pending_questions": [
-    "Q-001 可接受詳情先顯示上次的瀏覽數，或必須等待最新值？ 阻擋 R-001、TASK-002"
-  ],
-  "next_task": "TASK-001",
+  "pending_questions": [],
+  "next_task": null,
   "progress": {
-    "TASK-001": "todo",
-    "TASK-002": "blocked"
+    "TASK-001": "done",
+    "TASK-002": "done"
   },
-  "open_gaps": [
-    "TASK-001 記錄篩選 emit、刊登 payload、編輯初始化與計數失敗的測例"
-  ],
+  "open_gaps": [],
   "verification": {
-    "latest": "pending, TASK-001",
+    "latest": "隔離 npm test -- --no-cache 141 項與 npm run build 通過。涵蓋城市條件還原與單項計數、編輯 multipart、價格重載、圖片順序及替代文字、計數延遲或失敗、跨 ID 回應隔離及只重試 GET。",
     "baseline": "git rev-parse --short HEAD = 2b74c42，F-001 已核對"
   },
   "git_policy": "Do not git add, commit, stage, unstage, reset, or change the existing index during documentation work."

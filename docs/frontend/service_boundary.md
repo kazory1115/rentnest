@@ -6,11 +6,11 @@
 ## 2. 現況
 [程式證據](decision_log.md) F-001。
 
-## 3. 分工與接入提案
+## 3. 分工與接入
 api/property.js 提供 getProperty(id) 和 recordView(id)，沿用同一 Axios 實例。頁面管提交與導覽，子元件只收 props、發事件。
 
 ## 4. 輸入與輸出
-依 [契約](contract.md) §3 與 R-001（推論，待確認 Q-001）。
+依 [契約](contract.md) §3 與 R-001。
 
 ## 5. 最小接入
 依序抽出地區和價格欄位、圖片區、詳情圖庫及 API 模組，每步跑同一批回歸。
