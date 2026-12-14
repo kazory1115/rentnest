@@ -142,33 +142,23 @@ const router = createRouter({
   routes, // 路由定義
 });
 
-// 導航守衛：檢查路由是否需要認證或管理員權限
-router.beforeEach(async (to, from, next) => {
-  const authStore = useAuthStore();
-
-  // 如果用戶已認證但用戶數據尚未載入，則嘗試獲取用戶數據
-  // 這在頁面重新整理時特別有用，因為 token 可能存在但 user 物件為 null
-  if (authStore.isAuthenticated && !authStore.user) {
-    await authStore.fetchUser();
+export function protectedRouteRedirect(route, auth) {
+  if (auth.sessionStatus === 'anonymous') {
+    return { name: 'Login', query: { redirect: route.fullPath } };
   }
-
-  // 檢查是否需要管理員權限 (requiresAdmin) 或僅需登入 (requiresAuth)
-  if (to.meta.requiresAuth && !authStore.isAuthenticated) {
-    next({ name: 'Login' }); // 如果需要認證但未登入，則導向登入頁
-  } else if (to.meta.requiresAdmin && !authStore.isAdmin) {
-    // 如果需要管理員權限但不是管理員，則導向首頁
-    next({ name: 'Home' });
-  } else if (
-    to.meta.requiresOwner &&
-    authStore.user &&
-    authStore.user.role !== 'owner' &&
-    !authStore.isAdmin
-  ) {
-    // 如果需要屋主權限但不是屋主也不是管理員，則導向首頁
-    next({ name: 'Home' });
-  } else {
-    next(); // 否則正常導航
+  if (auth.isAuthenticated && (
+    (route.meta.requiresAdmin && !auth.isAdmin) ||
+    (route.meta.requiresOwner && auth.user?.role !== 'owner' && !auth.isAdmin)
+  )) {
+    return { name: 'Home' };
   }
+}
+
+router.beforeEach(async (to) => {
+  if (!to.meta.requiresAuth) return;
+  const auth = useAuthStore();
+  await auth.restoreSession();
+  return protectedRouteRedirect(to, auth);
 });
 
 export default router;

@@ -61,7 +61,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   vi.spyOn(console, 'error').mockImplementation(() => {});
   setActivePinia(createPinia());
-  useAuthStore().$patch({ user, token: 'saved-token', isAuthenticated: true });
+  useAuthStore().$patch({ user, token: 'saved-token', sessionStatus: 'verified' });
   useAttributeStore().$patch({ hasLoaded: true, propertyCategories: [{ id: 1, slug: 'rent', name: '租賃' }] });
   api.post.mockResolvedValue({ data: {} });
 });
@@ -69,7 +69,7 @@ beforeEach(() => {
 describe.each(cases)('$name loading', (scenario) => {
   function start() {
     let request = deferred();
-    if (scenario.url === '/user') useAuthStore().user = null;
+    if (scenario.url === '/user') useAuthStore().$patch({ user: null, sessionStatus: 'unverified' });
     api.get.mockImplementation((url) => {
       if (url === scenario.url) return request.promise;
       if (url === '/properties/popular') return Promise.resolve({ data: [property] });
@@ -107,7 +107,6 @@ describe.each(cases)('$name loading', (scenario) => {
     expect(pending.wrapper.find('[data-skeleton]').exists()).toBe(false);
     expect(pending.wrapper.find('[role="alert"]').exists()).toBe(true);
     pending.reset();
-    if (scenario.url === '/user') useAuthStore().token = 'new-login-token';
     await pending.wrapper.get('[role="alert"] button').trigger('click');
     await flushPromises();
     expect(pending.wrapper.find('[data-skeleton]').exists()).toBe(true);

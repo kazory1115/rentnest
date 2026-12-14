@@ -2,117 +2,145 @@ import { defineStore } from 'pinia';
 import apiClient from '../api';
 import { useFavoriteStore } from './favorite';
 
+const sessionRequests = new WeakMap();
+
+function requestsFor(store) {
+  if (!sessionRequests.has(store)) {
+    sessionRequests.set(store, { revision: 0, loginAttempt: 0, restore: null });
+  }
+  return sessionRequests.get(store);
+}
+
+function invalidateRequests(store) {
+  const requests = requestsFor(store);
+  requests.revision++;
+  requests.restore = null;
+}
+
+function clearSession(store) {
+  invalidateRequests(store);
+  store.sessionStatus = 'anonymous';
+  store.user = null;
+  store.token = null;
+  localStorage.removeItem('jwt_token');
+  useFavoriteStore().clearFavorites();
+}
+
 export const useAuthStore = defineStore('auth', {
-  state: () => ({
-    user: null, // 儲存使用者資訊，包含 role
-    token: localStorage.getItem('jwt_token') || null,
-    isAuthenticated: !!localStorage.getItem('jwt_token'),
-    isAuthReady: false, // 新增：用於追蹤驗證狀態是否已就緒
-  }),
+  state: () => {
+    const token = localStorage.getItem('jwt_token');
+    return {
+      user: null,
+      token,
+      sessionStatus: token ? 'unverified' : 'anonymous',
+    };
+  },
   getters: {
-    isLoggedIn: (state) => state.isAuthenticated,
-    isAdmin: (state) => state.user && state.user.role === 'admin',
+    isAuthenticated: (state) => state.sessionStatus === 'verified',
+    isLoggedIn: (state) => state.sessionStatus === 'verified',
+    isAuthReady: (state) => state.sessionStatus !== 'unverified' && state.sessionStatus !== 'verifying',
+    isAdmin: (state) => state.sessionStatus === 'verified' && state.user?.role === 'admin',
   },
   actions: {
-    // 在應用程式啟動時，檢查本地 token 並獲取用戶資訊
-    async initializeAuth() {
+    initializeAuth() {
+      return this.restoreSession();
+    },
+
+    fetchUser() {
+      return this.restoreSession({ retry: true });
+    },
+
+    restoreSession({ retry = false } = {}) {
+      const requests = requestsFor(this);
+      if (requests.restore) return requests.restore;
+      if (this.sessionStatus !== 'unverified' && !(retry && this.sessionStatus === 'retryable')) {
+        return Promise.resolve(this.sessionStatus);
+      }
+
+      const revision = requests.revision;
+      this.sessionStatus = 'verifying';
+      requests.restore = apiClient.get('/user').then(
+        (response) => {
+          if (requests.revision !== revision) return this.sessionStatus;
+          if (typeof response.data?.role === 'string') {
+            this.user = response.data;
+            this.sessionStatus = 'verified';
+            void useFavoriteStore().fetchFavorites();
+          } else {
+            this.sessionStatus = 'retryable';
+          }
+          return this.sessionStatus;
+        },
+        (error) => {
+          if (requests.revision === revision) {
+            if (error.response?.status === 401) {
+              clearSession(this);
+            } else {
+              this.sessionStatus = 'retryable';
+            }
+          }
+          return this.sessionStatus;
+        },
+      ).finally(() => {
+        if (requests.revision === revision) requests.restore = null;
+      });
+      return requests.restore;
+    },
+
+    register(name, email, password, password_confirmation, role) {
+      return this.authenticate('/register', { name, email, password, password_confirmation, role }, '註冊失敗');
+    },
+
+    login(email, password) {
+      return this.authenticate('/login', { email, password }, '登入失敗');
+    },
+
+    async authenticate(endpoint, credentials, fallbackMessage) {
+      const requests = requestsFor(this);
+      const attempt = ++requests.loginAttempt;
+      let response;
       try {
-        if (this.token) {
-          // 如果 token 存在，就嘗試獲取用戶資訊來驗證它
-          await this.fetchUser();
-        }
+        response = await apiClient.post(endpoint, credentials);
       } catch (error) {
-        // fetchUser 內部已經處理了錯誤（例如，清除無效的 token），所以這裡不用多做處理
-        console.error('Authentication initialization failed.', error);
-      } finally {
-        // 無論成功或失敗，最後都要將 isAuthReady 設為 true，以解除 UI 的等待狀態
-        this.isAuthReady = true;
+        if (requests.loginAttempt === attempt) this.clearAuth();
+        throw error.response?.data?.message || fallbackMessage;
+      }
+      if (requests.loginAttempt !== attempt) throw fallbackMessage;
+
+      invalidateRequests(this);
+      const favorites = useFavoriteStore();
+      favorites.clearFavorites();
+      this.token = response.data.access_token;
+      this.user = response.data.user;
+      localStorage.setItem('jwt_token', this.token);
+      this.sessionStatus = 'verified';
+      await favorites.fetchFavorites();
+      if (requests.loginAttempt !== attempt) throw fallbackMessage;
+      return response.data;
+    },
+
+    async logout() {
+      const token = this.token;
+      this.clearAuth();
+      if (!token) return;
+      try {
+        await apiClient.post('/logout', undefined, { headers: { Authorization: `Bearer ${token}` } });
+      } catch (error) {
+        console.error('登出失敗:', error);
       }
     },
 
-    async register(name, email, password, password_confirmation, role) {
-      try {
-        const response = await apiClient.post('/register', {
-          name,
-          email,
-          password,
-          password_confirmation,
-          role, // 新增 role 參數
-        });
-        // 註冊成功後，自動登入並儲存 token
-        this.token = response.data.access_token;
-        this.user = response.data.user;
-        this.isAuthenticated = true;
-        localStorage.setItem('jwt_token', this.token);
-        // 登入後獲取收藏列表
-        const favoriteStore = useFavoriteStore();
-        await favoriteStore.fetchFavorites();
-        return response.data;
-      } catch (error) {
-        this.clearAuth();
-        throw error.response?.data?.message || '註冊失敗';
-      }
-    },
-    async login(email, password) {
-      try {
-        const response = await apiClient.post('/login', {
-          email,
-          password,
-        });
-        this.token = response.data.access_token;
-        this.user = response.data.user;
-        this.isAuthenticated = true;
-        localStorage.setItem('jwt_token', this.token);
-        // 登入後獲取收藏列表
-        const favoriteStore = useFavoriteStore();
-        await favoriteStore.fetchFavorites();
-        return response.data;
-      } catch (error) {
-        this.clearAuth();
-        throw error.response?.data?.message || '登入失敗';
-      }
-    },
-    async logout() {
-      try {
-        await apiClient.post('/logout');
-      } catch (error) {
-        console.error('登出失敗:', error);
-      } finally {
-        this.clearAuth();
-      }
-    },
-    async fetchUser() {
-      if (!this.token) {
-        this.clearAuth();
-        return;
-      }
-      try {
-        const response = await apiClient.get('/user');
-        this.user = response.data;
-        this.isAuthenticated = true;
-        // 獲取用戶資訊後，也獲取收藏列表
-        const favoriteStore = useFavoriteStore();
-        await favoriteStore.fetchFavorites();
-      } catch (error) {
-        console.error('獲取用戶資訊失敗:', error);
-        this.clearAuth();
-        // 拋出錯誤，讓呼叫它的地方可以捕獲
-        throw error;
-      }
-    },
     clearAuth() {
-      this.user = null;
-      this.token = null;
-      this.isAuthenticated = false;
-      localStorage.removeItem('jwt_token');
-      // 登出時清空收藏列表
-      const favoriteStore = useFavoriteStore();
-      favoriteStore.clearFavorites();
+      requestsFor(this).loginAttempt++;
+      clearSession(this);
     },
+
     async updateUser(userData) {
+      const requests = requestsFor(this);
+      const revision = requests.revision;
       try {
         const response = await apiClient.put('/user', userData);
-        this.user = response.data.user;
+        if (requests.revision === revision) this.user = response.data.user;
         return response.data;
       } catch (error) {
         throw error.response?.data?.message || '更新失敗';

@@ -6,11 +6,11 @@
 ## 2. 現況
 [程式證據](decision_log.md) F-001。
 
-## 3. 分工與接入提案
+## 3. 分工與接入
 auth.js 的 restoreSession() → Promise<狀態> 供 main.js 和 router 共用。api.js 處理傳輸，store 管理憑證，路由決定導向。
 
 ## 4. 輸入與輸出
-依 [契約](contract.md) §3 與 R-001（推論，待確認 Q-001）。
+依 [契約](contract.md) §3 與 R-001。
 
 ## 5. 最小接入
 共用驗證中的 Promise，拆開憑證失效與連線錯誤，接上守衛及重試入口。

@@ -2,24 +2,46 @@
   <div class="min-h-screen bg-gray-100 font-sans antialiased flex flex-col">
     <Header />
     <main class="flex-grow">
-      <router-view />
+      <router-view v-slot="{ Component }">
+        <component :is="Component" v-if="canRenderRoute" />
+        <LoadError
+          v-else-if="auth.sessionStatus === 'retryable'"
+          class="mx-auto my-8 max-w-xl"
+          message="目前無法驗證登入狀態。請確認網路連線後再試。"
+          @retry="retrySession"
+        />
+        <p v-else-if="auth.sessionStatus === 'verifying'" role="status" class="p-8 text-center">
+          正在驗證登入狀態…
+        </p>
+      </router-view>
     </main>
     <Footer />
   </div>
 </template>
 
 <script setup>
-import { onMounted } from 'vue';
+import { computed } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from './stores/auth';
+import { protectedRouteRedirect } from './router';
 import Header from './components/Header.vue';
 import Footer from './components/Footer.vue';
+import LoadError from './components/common/LoadError.vue';
 
-// 在應用程式根元件掛載時，執行 auth store 的初始化 action
-// 這會檢查 token 並獲取用戶資訊，確保狀態在渲染任何頁面前都已就緒
-onMounted(() => {
-  const authStore = useAuthStore();
-  authStore.initializeAuth();
-});
+const route = useRoute();
+const router = useRouter();
+const auth = useAuthStore();
+const canRenderRoute = computed(() => !route.meta.requiresAuth || (
+  auth.isAuthenticated && !protectedRouteRedirect(route, auth)
+));
+
+async function retrySession() {
+  const requestedPath = route.fullPath;
+  await auth.restoreSession({ retry: true });
+  if (route.fullPath !== requestedPath) return;
+  const redirect = protectedRouteRedirect(route, auth);
+  if (redirect) await router.replace(redirect);
+}
 </script>
 
 <style scoped>

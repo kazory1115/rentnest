@@ -13,7 +13,6 @@ import './style.css';
 const app = createApp(App);
 const pinia = createPinia();
 
-app.use(router);
 app.use(pinia);
 
 // 配置 vue-toastification
@@ -39,7 +38,8 @@ const authStore = useAuthStore();
 const attributeStore = useAttributeStore();
 
 // 在應用程式啟動時獲取用戶資訊和屬性資料
-authStore.fetchUser();
+void authStore.restoreSession();
+app.use(router);
 attributeStore.fetchAttributes();
 
 app.mount('#app');

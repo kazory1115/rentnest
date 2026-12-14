@@ -16,6 +16,77 @@ beforeEach(() => {
 });
 
 describe('authentication state', () => {
+  it('shares one user request across simultaneous initialization and navigation', async () => {
+    localStorage.setItem('jwt_token', 'saved-token');
+    let resolveUser;
+    api.get.mockReturnValue(new Promise((resolve) => { resolveUser = resolve; }));
+    const auth = useAuthStore();
+    const startup = auth.initializeAuth();
+    const navigation = auth.fetchUser();
+    resolveUser({ data: { id: 1, role: 'owner' } });
+    await Promise.all([startup, navigation]);
+    expect(api.get).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    ['503', { response: { status: 503 } }],
+    ['403', { response: { status: 403 } }],
+    ['offline', { code: 'ERR_NETWORK' }],
+    ['timeout', { code: 'ECONNABORTED' }],
+  ])('preserves the saved token after %s and only retries on request', async (_, error) => {
+    localStorage.setItem('jwt_token', 'saved-token');
+    api.get.mockRejectedValueOnce(error);
+    const auth = useAuthStore();
+    await expect(auth.restoreSession()).resolves.toBe('retryable');
+    expect(auth.isAuthenticated).toBe(false);
+    expect(localStorage.getItem('jwt_token')).toBe('saved-token');
+    await expect(auth.restoreSession()).resolves.toBe('retryable');
+    expect(api.get).toHaveBeenCalledOnce();
+    api.get.mockResolvedValueOnce({ data: { id: 1, role: 'seeker' } });
+    await expect(auth.restoreSession({ retry: true })).resolves.toBe('verified');
+    expect(api.get).toHaveBeenCalledTimes(2);
+  });
+
+  it('ignores a restoration response that arrives after logout', async () => {
+    localStorage.setItem('jwt_token', 'saved-token');
+    let resolveUser;
+    let resolveLogout;
+    api.get.mockReturnValue(new Promise((resolve) => { resolveUser = resolve; }));
+    api.post.mockReturnValue(new Promise((resolve) => { resolveLogout = resolve; }));
+    const auth = useAuthStore();
+    const startup = auth.initializeAuth();
+    const logout = auth.logout();
+    expect(localStorage.getItem('jwt_token')).toBeNull();
+    expect(api.post).toHaveBeenCalledWith('/logout', undefined, { headers: { Authorization: 'Bearer saved-token' } });
+    resolveUser({ data: { id: 1, role: 'admin' } });
+    await startup;
+    expect(auth.isAuthenticated).toBe(false);
+    expect(auth.user).toBeNull();
+    expect(favorites.fetchFavorites).not.toHaveBeenCalled();
+    resolveLogout();
+    await logout;
+  });
+
+  it('keeps a new login when the previous restoration and logout complete', async () => {
+    localStorage.setItem('jwt_token', 'old-token');
+    let rejectUser;
+    let resolveLogout;
+    api.get.mockReturnValue(new Promise((_, reject) => { rejectUser = reject; }));
+    api.post.mockReturnValueOnce(new Promise((resolve) => { resolveLogout = resolve; }));
+    const newUser = { id: 2, role: 'owner' };
+    api.post.mockResolvedValueOnce({ data: { user: newUser, access_token: 'new-token' } });
+    const auth = useAuthStore();
+    const startup = auth.restoreSession();
+    const logout = auth.logout();
+    await auth.login('user@example.test', 'password');
+    rejectUser({ response: { status: 401 } });
+    resolveLogout();
+    await Promise.all([startup, logout]);
+    expect(auth.user).toEqual(newUser);
+    expect(localStorage.getItem('jwt_token')).toBe('new-token');
+    expect(auth.sessionStatus).toBe('verified');
+  });
+
   it('finishes initialization without a token or an API request', async () => {
     const auth = useAuthStore();
     await auth.initializeAuth();
@@ -99,5 +170,16 @@ describe('authentication state', () => {
     api.put.mockRejectedValue({ response: { data: { message: 'Email already used' } } });
     await expect(auth.updateUser({ name: 'Changed' })).rejects.toBe('Email already used');
     expect(auth.user.name).toBe('Original');
+  });
+
+  it('updates a verified profile from the PUT response without another user query', async () => {
+    const auth = useAuthStore();
+    auth.$patch({ sessionStatus: 'verified', user: { id: 1, name: 'Original', role: 'owner' } });
+    const updatedProfile = { id: 1, name: 'Changed', role: 'owner' };
+    api.put.mockResolvedValue({ data: { user: updatedProfile } });
+    await auth.updateUser({ name: 'Changed' });
+    expect(auth.user).toEqual(updatedProfile);
+    expect(auth.isAuthenticated).toBe(true);
+    expect(api.get).not.toHaveBeenCalled();
   });
 });

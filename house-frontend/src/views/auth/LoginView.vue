@@ -53,7 +53,7 @@
 
 <script setup>
 import { ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '../../stores/auth';
 import { useNotificationStore } from '../../stores/notification';
 import BrandLogo from '../../components/common/BrandLogo.vue';
@@ -61,19 +61,23 @@ import BrandLogo from '../../components/common/BrandLogo.vue';
 const email = ref('');
 const password = ref('');
 const router = useRouter();
+const route = useRoute();
 const authStore = useAuthStore();
 const notificationStore = useNotificationStore();
 
 const handleLogin = async () => {
   try {
     await authStore.login(email.value, password.value);
-    if (authStore.isAdmin) {
+    const redirect = route.query.redirect;
+    if (typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//') && router.resolve(redirect).meta.requiresAuth) {
+      await router.replace(redirect);
+    } else if (authStore.isAdmin) {
       router.push('/admin'); // 管理員導向管理員儀表板
     } else {
       router.push('/dashboard'); // 普通使用者導向普通使用者儀表板
     }
   } catch (error) {
-    notificationStore.showToastMessage(error.message || '登入失敗', 'error');
+    notificationStore.showToastMessage(typeof error === 'string' ? error : error.message || '登入失敗', 'error');
   }
 };
 </script>
