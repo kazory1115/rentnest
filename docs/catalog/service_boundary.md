@@ -6,11 +6,11 @@
 ## 2. 現況
 [程式證據](decision_log.md) F-001。
 
-## 3. 分工與接入提案
+## 3. 分工與接入
 attributes.js 提供 ensureAttributes({force}) → Promise，首頁、篩選器、表單共用。force 略過成功快取，同一時間仍共用在途請求。
 
 ## 4. 輸入與輸出
-依 [契約](contract.md) §3 與 R-001（推論，待確認 Q-001）。
+依 [契約](contract.md) §3 與 R-001。
 
 ## 5. 最小接入
 在 Pinia 共用載入狀態，替換各掛載點並驗證刷新。

@@ -25,6 +25,8 @@
       </div>
     </div>
 
+    <LoadError v-if="attributeStore.error" :message="attributeStore.error" @retry="attributeStore.ensureAttributes()" />
+
     <!-- Filter Modal -->
     <transition name="modal-fade">
       <div
@@ -544,6 +546,7 @@
 // 引入 Vue 相關 API
 import { ref, onMounted, computed, watch } from 'vue';
 import SkeletonBlock from './common/SkeletonBlock.vue';
+import LoadError from './common/LoadError.vue';
 // 引入第三方元件
 import Slider from '@vueform/slider';
 // 狀態管理
@@ -968,7 +971,7 @@ watch(
 );
 
 onMounted(() => {
-  attributeStore.fetchAttributes(); // 取得屬性資料
+  attributeStore.ensureAttributes(); // 取得屬性資料
 
   // 初始化主篩選條件與本地篩選條件
   const initial = getInitialFilters();

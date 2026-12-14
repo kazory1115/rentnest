@@ -4,6 +4,8 @@
 import { defineStore } from 'pinia';
 import apiClient from '../api';
 
+const pendingRequests = new WeakMap();
+
 export const useAttributeStore = defineStore('attributes', {
   state: () => ({
     // 房屋特色列表
@@ -24,6 +26,7 @@ export const useAttributeStore = defineStore('attributes', {
     identity_requirements: [],
     // 資料是否正在載入中
     isLoading: false,
+    hasLoaded: false,
     // 載入時發生的錯誤訊息
     error: null,
   }),
@@ -32,32 +35,59 @@ export const useAttributeStore = defineStore('attributes', {
      * 從後端 API 獲取所有房產相關的屬性資料。
      * 這些資料用於表單的下拉選單或多選框選項。
      */
-    async fetchAttributes() {
-      this.isLoading = true;
-      this.error = null;
-      try {
-        // 發送 API 請求獲取所有屬性資料
-        const response = await apiClient.get('/attributes');
-        const data = response.data;
+    fetchAttributes() {
+      return this.ensureAttributes();
+    },
+    ensureAttributes({ force = false } = {}) {
+      const pending = pendingRequests.get(this);
+      if (pending) return pending.promise;
+      if (this.hasLoaded && !force) return Promise.resolve();
 
-        // 將獲取到的資料賦值給 Store 的對應狀態
-        this.features = data.features || [];
-        this.furniture = data.furniture || [];
-        this.amenities = data.amenities || [];
-        this.living_conveniences = data.living_conveniences || [];
-        this.transportation_options = data.transportation_options || [];
-        this.propertyCategories = data.property_categories || [];
-        this.propertyTypes = data.property_types || [];
-        this.identity_requirements = data.identity_requirements || [];
-
-      } catch (error) {
-        // 處理錯誤情況
-        this.error = error.response?.data?.message || '載入屬性資料失敗';
-        console.error('Error fetching attributes:', error);
-      } finally {
-        // 無論成功或失敗，都將載入狀態設為 false
-        this.isLoading = false;
+      const request = {};
+      // An invalidation can redirect existing callers to a newer request.
+      request.promise = new Promise((resolve) => { request.finish = resolve; });
+      Promise.resolve().then(async () => {
+        try {
+          if (pendingRequests.get(this) !== request) return;
+          const { data } = await apiClient.get('/attributes');
+          if (pendingRequests.get(this) !== request) return;
+          this.$patch({
+            features: data.features || [],
+            furniture: data.furniture || [],
+            amenities: data.amenities || [],
+            living_conveniences: data.living_conveniences || [],
+            transportation_options: data.transportation_options || [],
+            propertyCategories: data.property_categories || [],
+            propertyTypes: data.property_types || [],
+            identity_requirements: data.identity_requirements || [],
+            hasLoaded: true,
+          });
+        } catch (error) {
+          if (pendingRequests.get(this) !== request) return;
+          this.error = error.response?.data?.message || '載入屬性資料失敗';
+          console.error('Error fetching attributes:', error);
+        } finally {
+          if (pendingRequests.get(this) === request) {
+            pendingRequests.delete(this);
+            this.isLoading = false;
+            request.finish();
+          }
+        }
+      });
+      pendingRequests.set(this, request);
+      this.$patch({ isLoading: true, hasLoaded: false, error: null });
+      return request.promise;
+    },
+    invalidateAttributes() {
+      const pending = pendingRequests.get(this);
+      if (pending) {
+        // A request that started before the update cannot populate the cache.
+        pendingRequests.delete(this);
+        pending.finish(this.ensureAttributes());
+        return;
       }
+
+      this.hasLoaded = false;
     },
   },
 });

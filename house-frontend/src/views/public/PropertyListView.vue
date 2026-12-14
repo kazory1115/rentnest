@@ -2,7 +2,7 @@
   <div class="min-h-screen bg-slate-50">
     <div class="container mx-auto px-4 py-8 md:px-6">
       <LoadingSkeleton v-if="isLoading && !attributesReady" variant="listing" label="物件列表載入中" />
-      <LoadError v-else-if="!attributesReady || categoryNotFound" :message="loadError || (categoryNotFound ? '找不到這個物件分類。' : '目前沒有可用的物件分類。')" :retryable="!categoryNotFound" @retry="retryLoad" />
+      <LoadError v-else-if="!attributesReady || !hasCategories || categoryNotFound" :message="loadError || (categoryNotFound ? '找不到這個物件分類。' : '目前沒有可用的物件分類。')" :retryable="!attributesReady" @retry="retryLoad" />
       <template v-else>
         <header class="mb-8">
           <h1 class="flex items-center text-4xl font-bold tracking-tight text-slate-800">
@@ -43,10 +43,11 @@ const props = defineProps({ categorySlug: String });
 const propertyStore = usePropertyStore();
 const attributeStore = useAttributeStore();
 const initialLoading = ref(true);
-const attributesReady = computed(() => attributeStore.propertyCategories.length > 0);
+const attributesReady = computed(() => attributeStore.hasLoaded);
+const hasCategories = computed(() => attributeStore.propertyCategories.length > 0);
 const category = computed(() => attributeStore.propertyCategories.find((item) => item.slug === props.categorySlug));
 const categoryId = computed(() => category.value?.id ?? null);
-const categoryNotFound = computed(() => attributesReady.value && Boolean(props.categorySlug) && !category.value);
+const categoryNotFound = computed(() => hasCategories.value && Boolean(props.categorySlug) && !category.value);
 const categoryTitle = computed(() => category.value ? `${category.value.name}列表` : '全部物件');
 const initialFilterProps = computed(() => ({ category_id: categoryId.value }));
 const isLoading = computed(() => initialLoading.value || attributeStore.isLoading || propertyStore.isLoading);
@@ -54,7 +55,7 @@ const loadError = computed(() => attributeStore.error || propertyStore.error);
 let requestedCategory;
 
 const fetchData = async (force = false) => {
-  if (!attributesReady.value || categoryNotFound.value) return;
+  if (!attributesReady.value || !hasCategories.value || categoryNotFound.value) return;
   if (!force && requestedCategory === categoryId.value) return;
   requestedCategory = categoryId.value;
   await propertyStore.setFilters({ category_id: categoryId.value });
@@ -63,7 +64,7 @@ const fetchData = async (force = false) => {
 const retryLoad = async () => {
   if (!attributesReady.value || attributeStore.error) {
     requestedCategory = undefined;
-    await attributeStore.fetchAttributes();
+    await attributeStore.ensureAttributes();
     await fetchData();
   } else {
     await fetchData(true);
@@ -72,10 +73,10 @@ const retryLoad = async () => {
 const handleApplyFilters = (filters) => propertyStore.setFilters({ ...filters });
 const handleGoToPage = (page) => propertyStore.fetchProperties(page);
 
-watch([() => attributeStore.propertyCategories, () => props.categorySlug], () => fetchData());
+watch([attributesReady, hasCategories, categoryId, () => props.categorySlug], () => fetchData());
 onMounted(async () => {
   try {
-    if (!attributesReady.value && !attributeStore.isLoading) await attributeStore.fetchAttributes();
+    await attributeStore.ensureAttributes();
     await fetchData();
   } finally {
     initialLoading.value = false;

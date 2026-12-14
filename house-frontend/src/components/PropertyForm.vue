@@ -975,7 +975,7 @@ const loadForm = async () => {
   isLoading.value = true;
   loadError.value = '';
   try {
-    if (!attributeStore.propertyCategories.length || attributeStore.error) await attributeStore.fetchAttributes();
+    await attributeStore.ensureAttributes();
     if (attributeStore.error) {
       loadError.value = '表單選項載入失敗，請重新載入。';
       return;

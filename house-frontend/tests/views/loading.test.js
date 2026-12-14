@@ -62,7 +62,7 @@ beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
   setActivePinia(createPinia());
   useAuthStore().$patch({ user, token: 'saved-token', isAuthenticated: true });
-  useAttributeStore().$patch({ propertyCategories: [{ id: 1, slug: 'rent', name: '租賃' }] });
+  useAttributeStore().$patch({ hasLoaded: true, propertyCategories: [{ id: 1, slug: 'rent', name: '租賃' }] });
   api.post.mockResolvedValue({ data: {} });
 });
 
@@ -137,7 +137,7 @@ it('does not leave an unknown category on an infinite skeleton', async () => {
 });
 
 it('retries a failed category catalog without duplicate property requests', async () => {
-  useAttributeStore().propertyCategories = [];
+  useAttributeStore().$patch({ hasLoaded: false, propertyCategories: [] });
   api.get.mockRejectedValueOnce(new Error('Offline'));
   const wrapper = mount(PropertyListView, { props: { categorySlug: 'rent' }, global: { stubs } });
   await flushPromises();

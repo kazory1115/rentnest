@@ -90,9 +90,7 @@ const fetchPopularProperties = async () => {
 
 // 依分類取得最新物件
 const fetchPropertiesByCategories = async () => {
-  if (attributeStore.propertyCategories.length === 0) {
-    await attributeStore.fetchAttributes();
-  }
+  await attributeStore.ensureAttributes();
   if (attributeStore.error) {
     loadError.value = attributeStore.error;
     return;
@@ -127,7 +125,6 @@ const loadHome = async () => {
   isLoading.value = true;
   loadError.value = '';
   try {
-    if (attributeStore.error) await attributeStore.fetchAttributes();
     await Promise.all([fetchPopularProperties(), fetchPropertiesByCategories()]);
   } finally {
     isLoading.value = false;
