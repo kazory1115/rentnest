@@ -4,8 +4,8 @@
   "domain": "brand",
   "contract_version": "2.0",
   "planning_round": 2,
-  "phase": "planning",
-  "updated_at": "2026-12-14",
+  "phase": "completed",
+  "updated_at": "2026-12-15",
   "docs_root": "docs/brand",
   "authoritative_docs": {
     "index": "README.md",
@@ -20,16 +20,14 @@
     "R-003"
   ],
   "pending_questions": [],
-  "next_task": "TASK-002",
+  "next_task": null,
   "progress": {
-    "TASK-002": "todo",
-    "TASK-003": "blocked"
+    "TASK-002": "done",
+    "TASK-003": "done"
   },
-  "open_gaps": [
-    "TASK-002 使用 image_gen 做兩款 RN 黑白輪廓，再製作紫金版，輸出 16、32、42px 實尺寸及深淺底比較，記錄選稿理由"
-  ],
+  "open_gaps": [],
   "verification": {
-    "latest": "pending, TASK-002",
+    "latest": "隔離 npm test -- --no-cache 116 項通過，另跑 tests/components/BrandLogo.test.js 3 項通過，npm run build 成功。Chromium 390×844、1440×900 查驗頁首 42、側欄與登入註冊 36、頁尾 38px，PNG、WebP、裝置圖示及 ICO 均可解碼，冷載入後重訪沿用同一版本的正反白快取。",
     "baseline": "git rev-parse --short HEAD = 2b74c42，F-001 已核對"
   },
   "git_policy": "Do not git add, commit, stage, unstage, reset, or change the existing index during documentation work."

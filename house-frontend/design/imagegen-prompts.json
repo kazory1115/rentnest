@@ -4,17 +4,20 @@
   "assets": [
     {
       "file": "public/brand/logo-symbol.png",
-      "prompt": "Use case: logo-brand. Asset type: production brand symbol for the RentNest rental-property website and app icon. Create ONE original, sophisticated architectural emblem: a distinctive abstract N formed from two interlocking, softly rounded architectural planes, with a subtle doorway / sheltered-home impression in the negative space. A confident, memorable silhouette that remains readable at favicon size. Premium contemporary property-tech identity, optically balanced, restrained, welcoming. Flat, exceptionally clean vector-like rendering with solid colors and beautiful negative space. Use an independent refined palette selected by the designer; do not repeat teal or the previously rejected navy-and-apricot combination. Center the single symbol, let it fill most of a square canvas with sensible clear space. GENUINELY TRANSPARENT BACKGROUND. Symbol only: absolutely no text, letters written beside it, tagline, labels, presentation board, surrounding rounded-square tile, mockup, 3D, shadow, texture, gradient or watermark. Avoid literal birds, people, paperclips, and generic roof-over-a-person clipart. This will be the master symbol reused consistently across the entire website."
+      "reference": "exec-e94ad686-98b8-4a39-9811-1d869b89cc70.png",
+      "delivery": "Same RN silhouette as the final lockup, exported at 512, 192, 180, 32 and ICO 16/32/48."
     },
     {
       "file": "public/brand/logo-wordmark.png",
-      "reference": "public/brand/logo-symbol.png",
-      "prompt": "Use case: logo-brand. Input image 1 is the chosen RentNest master SYMBOL and is the identity reference. Create a polished production HORIZONTAL LOGO LOCKUP on a genuinely transparent background. Place that exact interlocking architectural N / doorway emblem on the left, and the exact word 'RentNest' to its right on one line, correctly spelled R-e-n-t-N-e-s-t with capital R and N. Preserve the emblem's distinctive silhouette and rich purple / golden yellow identity; refine any stray noisy pixels into pristine clean edges and solid flat fills. Beautiful custom modern sans-serif wordmark in deep near-black charcoal, medium-bold with refined spacing, visually balanced against the symbol. This is for a real website navigation header, not a branding presentation. Generous but economical clear space, composition wide and horizontal; lettering optically aligned to the symbol's center. Single lockup only. No slogans, extra labels, background panel, frame, rounded-square container, shadows, gradients, bevels, mockups or watermark. Keep the entire symbol and every letter fully visible. Transparent alpha background."
+      "reference": "exec-e94ad686-98b8-4a39-9811-1d869b89cc70.png",
+      "source": "exec-bc3fc0c3-760b-4211-a193-dcd7b0127761.png",
+      "prompt": "Create a transparent wide horizontal brand lockup for RentNest with the provided violet and gold RN symbol on the left, unchanged, occupying 22 percent of total width. At its right typeset precisely RentNest, uppercase R and N, rest lowercase, in a bold modern slightly rounded geometric sans serif, dark aubergine #281545. One line, vertically centered, cap height 85% of mark height, comfortable clear gap. Flat solid colors no shadows, no other text. Crop close, 4.2:1 artwork."
     },
     {
       "file": "public/brand/logo-wordmark-inverse.png",
       "reference": "public/brand/logo-wordmark.png",
-      "prompt": "Use case: precise-object-edit / logo-brand. Image 1 is the FINAL horizontal RentNest logo lockup. Produce its dark-background variant with exactly ONE change: change the RentNest wordmark lettering from near-black to clean ivory white. Preserve the same exact N/doorway symbol, its purple and golden yellow colors, the symbol's geometry, the letter shapes, spelling, spacing, proportions, placement, and the transparent background. Do not add a background or a panel. Keep the alpha genuinely transparent. No tagline, no extra text, no mockup, no shadows, no watermark. The output must be the same complete horizontal lockup suitable for a dark website footer."
+      "source": "exec-d3a5f438-8948-4be9-891b-bc2b81cecf57.png",
+      "prompt": "Return exactly this transparent horizontal RentNest lockup in the inverse colorway for a very dark purple footer. Only change the lettering to ivory white and the purple of the RN mark to light lavender #C5ACFF. Maintain its golden upright. Preserve the exact silhouette, every counter, spacing and alpha, same scale and canvas. No background, no effects."
     },
     {
       "file": "public/brand/hero-explore-1920.webp",
@@ -30,9 +33,27 @@
     }
   ],
   "delivery": {
-    "logos": "Transparent PNG and compressed WebP; alpha preserved. Cropping removes excess transparent margins and images are resized for delivery.",
+    "logos": "Day lockup alpha registered across both 800x190 PNG and lossless WebP exports. Inverse colors use the generated dark-background reference.",
     "icons": "32, 180 and 192 pixel PNG plus 512 pixel symbol and multi-size favicon.ico, derived from the generated master symbol.",
     "heroImages": "960 and 1920 pixel wide WebP exports for responsive delivery.",
     "consumers": "src/components/common/BrandLogo.vue, HeroCarousel.vue, index.html and public/site.webmanifest"
-  }
+  },
+  "prototypes": [
+    {
+      "source": "exec-bca730c9-3e31-47ef-a86d-2ed78d1cde92.png",
+      "prompt": "Create one compact black monochrome RN monogram icon on transparent square, no labels, no other text, crisp solid flat vector style. A shared stroke ligature. Left R has a complete rounded upper counter, its diagonal leg joins the diagonal of the N, with a separate right upright. Both R and N must read clearly at 16 pixels. Wide openings, near-square silhouette, generous heavy strokes, no house or roof, no frame, no shadows."
+    },
+    {
+      "source": "exec-3b3a653f-49ea-410a-8d07-56dab697d76c.png",
+      "prompt": "Create one compact black monochrome RN monogram icon on transparent square, no labels, no other text, crisp solid flat vector style. B negative space. A chunky solid capital R cut by a bold negative-space N diagonal with an angular upper right corner. Both R and N must read clearly at 16 pixels. Wide openings, near-square silhouette, generous heavy strokes, no house or roof, no frame, no shadows."
+    },
+    {
+      "source": "exec-e94ad686-98b8-4a39-9811-1d869b89cc70.png",
+      "prompt": "Recolor the single transparent black RN monogram reference exactly, preserving the alpha silhouette, proportions, counter and gaps. Flat rich violet #6035BB with warm gold #E6A622 only on the upright vertical stroke at far right (about 18% gold). No gradient, effects, text, outlines or background."
+    },
+    {
+      "source": "exec-f650a535-3795-46f9-80ba-2639ab0033bc.png",
+      "prompt": "Recolor the single transparent black RN monogram reference exactly, preserving the alpha silhouette, proportions, counter and gaps. Flat rich violet #6035BB with warm gold #E6A622 only on the top right corner of the bowl (about 18% gold). No gradient, effects, text, outlines or background."
+    }
+  ]
 }

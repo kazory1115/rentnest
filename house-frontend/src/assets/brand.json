@@ -1,19 +1,19 @@
 {
   "symbol": {
-    "png": "/brand/logo-symbol.png",
-    "webp": "/brand/logo-symbol.webp",
+    "png": "/brand/logo-symbol.png?v=rn2",
+    "webp": "/brand/logo-symbol.webp?v=rn2",
     "width": 512,
     "height": 512
   },
   "wordmark": {
-    "png": "/brand/logo-wordmark.png",
-    "webp": "/brand/logo-wordmark.webp",
+    "png": "/brand/logo-wordmark.png?v=rn2",
+    "webp": "/brand/logo-wordmark.webp?v=rn2",
     "width": 800,
     "height": 190
   },
   "wordmark-inverse": {
-    "png": "/brand/logo-wordmark-inverse.png",
-    "webp": "/brand/logo-wordmark-inverse.webp",
+    "png": "/brand/logo-wordmark-inverse.png?v=rn2",
+    "webp": "/brand/logo-wordmark-inverse.webp?v=rn2",
     "width": 800,
     "height": 190
   }
