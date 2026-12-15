@@ -76,7 +76,7 @@
             >
               <button
                 @click="$emit('edit-user', user.id)"
-                class="text-teal-600 hover:text-teal-800 transition-colors p-1 rounded-md hover:bg-teal-100"
+                class="rn-link p-2 rounded-md hover:bg-[var(--color-primary-soft)]"
               >
                 <i class="fas fa-edit"></i>
                 <span class="sr-only">編輯</span>

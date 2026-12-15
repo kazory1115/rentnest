@@ -1,5 +1,5 @@
 <template>
-  <div class="bg-white p-6 rounded-lg shadow-md">
+  <div class="rn-surface rn-interactive rounded-2xl p-4 shadow-sm sm:p-6">
     <LoadingSkeleton v-if="isLoading" variant="form" label="使用者表單載入中" />
     <LoadError v-else-if="loadError" :message="loadError" @retry="fetchUser(userId)" />
     <form v-else @submit.prevent="handleSubmit">
@@ -11,7 +11,9 @@
           type="text"
           id="name"
           v-model="form.name"
-          class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+          class="rn-input"
+          :aria-invalid="Boolean(fieldErrors.name) || undefined"
+          :aria-describedby="fieldErrors.name ? 'user-form-errors' : undefined"
           required
         />
       </div>
@@ -23,19 +25,24 @@
           type="email"
           id="email"
           v-model="form.email"
-          class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+          class="rn-input"
+          :aria-invalid="Boolean(fieldErrors.email) || undefined"
+          :aria-describedby="fieldErrors.email ? 'user-form-errors' : undefined"
           required
         />
       </div>
       <div class="mb-4">
         <label for="password" class="block text-gray-700 text-sm font-bold mb-2"
-          >密碼 (留空則不修改)</label
+          >密碼{{ isEditMode ? '（留空則不修改）' : '（至少 8 個字元）' }}</label
         >
         <input
           type="password"
           id="password"
           v-model="form.password"
-          class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+          :required="!isEditMode"
+          minlength="8"
+          autocomplete="new-password"
+          class="rn-input"
         />
       </div>
       <div class="mb-4">
@@ -45,7 +52,7 @@
         <select
           id="role"
           v-model="form.role"
-          class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+          class="rn-input"
           required
         >
           <option value="admin">管理員</option>
@@ -64,7 +71,7 @@
           type="text"
           id="phone_number"
           v-model="form.phone_number"
-          class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+          class="rn-input"
         />
       </div>
       <div class="mb-4">
@@ -74,7 +81,7 @@
         <textarea
           v-model="form.introduction"
           rows="4"
-          class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+          class="rn-input"
         ></textarea>
       </div>
 
@@ -86,22 +93,29 @@
           type="text"
           id="line_id"
           v-model="form.line_id"
-          class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+          class="rn-input"
         />
       </div>
 
-      <div class="flex items-center justify-between">
+      <div v-if="submitErrors.length" id="user-form-errors" role="alert" class="rn-error-message mb-4 p-3">
+        <p class="font-semibold"><i class="fas fa-circle-exclamation mr-2" aria-hidden="true"></i>無法儲存用戶</p>
+        <ul class="mt-2 list-disc ps-5">
+          <li v-for="message in submitErrors" :key="message">{{ message }}</li>
+        </ul>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-3">
         <button
           type="submit"
-          class="px-4 py-2 bg-teal-500 text-white rounded-md hover:bg-green-600"
+          class="rn-primary"
+          :disabled="isSubmitting"
         >
-          {{ isEditMode ? '更新用戶' : '新增用戶' }}
+          {{ isSubmitting ? '儲存中…' : isEditMode ? '更新用戶' : '新增用戶' }}
         </button>
 
         <button
           @click="$router.back()"
           type="button"
-          class="bg-gray-500 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+          class="rn-secondary"
         >
           取消
         </button>
@@ -126,12 +140,15 @@ const isEditMode = ref(false);
 const userId = ref(null);
 const isLoading = ref(Boolean(route.params.id));
 const loadError = ref('');
+const isSubmitting = ref(false);
+const submitErrors = ref([]);
+const fieldErrors = ref({});
 
 const form = reactive({
   name: '',
   email: '',
   password: '',
-  role: 'user',
+  role: 'seeker',
   phone_number: '',
   line_id: '',
   introduction: '',
@@ -164,6 +181,10 @@ const fetchUser = async (id) => {
 
 // 提交表單
 const handleSubmit = async () => {
+  if (isSubmitting.value) return;
+  isSubmitting.value = true;
+  submitErrors.value = [];
+  fieldErrors.value = {};
   try {
     if (isEditMode.value) {
       // 更新用戶
@@ -184,10 +205,11 @@ const handleSubmit = async () => {
       'Error saving user:',
       error.response ? error.response.data : error
     );
-    notificationStore.showToastMessage(
-      error.response?.data?.message || '儲存失敗！',
-      'error'
-    );
+    fieldErrors.value = error.response?.data?.errors || {};
+    const messages = [...new Set(Object.values(fieldErrors.value).flat())];
+    submitErrors.value = messages.length ? messages : [error.response?.data?.message || '儲存失敗，請稍後再試。'];
+  } finally {
+    isSubmitting.value = false;
   }
 };
 

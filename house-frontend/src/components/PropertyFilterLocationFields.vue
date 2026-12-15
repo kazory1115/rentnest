@@ -2,8 +2,9 @@
   <div class="relative">
     <button
       type="button"
+      :aria-expanded="open"
       @click.stop="open = !open"
-      class="w-full px-4 py-2.5 bg-white border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-teal-400 focus:border-teal-400 text-left flex justify-between items-center"
+      class="w-full px-4 py-2.5 bg-white border border-[var(--color-control-border)] rounded-lg shadow-sm focus:ring-2 focus:ring-[var(--color-focus)] focus:border-[var(--color-focus)] text-left flex justify-between items-center"
     >
       <span
         class="truncate"
@@ -26,29 +27,32 @@
         style="height: 300px"
       >
         <!-- Left Panel: Cities -->
-        <div
-          class="w-1/3 border-r border-gray-200 overflow-y-auto"
-        >
+        <div class="w-1/3 border-r border-gray-200 overflow-y-auto">
           <ul>
-            <li
-              v-for="loc in taiwanLocations"
-              :key="loc.name"
-              @click="activeCity = loc.name"
-              class="px-3 py-2.5 text-sm cursor-pointer"
-              :class="{
-                'bg-teal-50 text-teal-600 font-semibold':
-                  activeCity === loc.name,
-                'hover:bg-gray-100': activeCity !== loc.name,
-              }"
-            >
-              {{ loc.name }}
-              <span v-if="cities.includes(loc.name)" class="ml-1 text-xs text-teal-700">全市</span>
-              <span
-                v-if="cityDistrictCounts[loc.name]"
-                class="ml-1 text-xs bg-teal-100 text-teal-700 rounded-full px-1.5 py-0.5"
+            <li v-for="loc in taiwanLocations" :key="loc.name">
+              <button
+                type="button"
+                :aria-pressed="activeCity === loc.name"
+                @click="activeCity = loc.name"
+                class="city-option w-full px-3 py-2.5 text-left text-sm"
+                :class="{
+                  'bg-[var(--color-primary-soft)] text-[var(--color-primary-hover)] font-semibold':
+                    activeCity === loc.name,
+                  'hover:bg-gray-100': activeCity !== loc.name,
+                }"
               >
-                {{ cityDistrictCounts[loc.name] }}
-              </span>
+                {{ loc.name }}
+                <span
+                  v-if="cities.includes(loc.name)"
+                  class="ml-1 text-xs text-[var(--color-primary-hover)]"
+                  >全市</span
+                >
+                <span
+                  v-if="cityDistrictCounts[loc.name]"
+                  class="ml-1 text-xs bg-[var(--color-primary-soft)] text-[var(--color-primary-hover)] rounded-full px-1.5 py-0.5"
+                  >{{ cityDistrictCounts[loc.name] }}</span
+                >
+              </button>
             </li>
           </ul>
         </div>
@@ -57,7 +61,12 @@
           <ul v-if="districtsOfActiveCity.length > 0">
             <li class="px-3 py-2 border-b border-gray-200">
               <label class="flex items-center w-full gap-3">
-                <input type="checkbox" :checked="cities.includes(activeCity)" @change="toggleCity($event.target.checked)" />
+                <input
+                  type="checkbox"
+                  class="accent-[var(--color-primary)]"
+                  :checked="cities.includes(activeCity)"
+                  @change="toggleCity($event.target.checked)"
+                />
                 整個縣市
               </label>
             </li>
@@ -67,20 +76,12 @@
               <label class="flex items-center w-full">
                 <input
                   type="checkbox"
-                  @change="
-                    toggleAllDistrictsInCity(
-                      $event.target.checked
-                    )
-                  "
+                  @change="toggleAllDistrictsInCity($event.target.checked)"
                   :checked="selectAllDistrictsStatus.checked"
-                  :indeterminate="
-                    selectAllDistrictsStatus.indeterminate
-                  "
-                  class="h-4 w-4 rounded border-gray-300 text-teal-500 focus:ring-teal-500"
+                  :indeterminate="selectAllDistrictsStatus.indeterminate"
+                  class="h-4 w-4 rounded border-[var(--color-control-border)] accent-[var(--color-primary)] focus:ring-[var(--color-focus)]"
                 />
-                <span class="ml-3 font-semibold text-gray-800"
-                  >全選行政區</span
-                >
+                <span class="ml-3 font-semibold text-gray-800">全選行政區</span>
               </label>
             </li>
             <li
@@ -92,15 +93,11 @@
                 <input
                   type="checkbox"
                   :value="dist.searchKey"
-                  :checked="
-                    districts.includes(dist.searchKey)
-                  "
+                  :checked="districts.includes(dist.searchKey)"
                   @change="toggleDistrict(dist.searchKey)"
-                  class="h-4 w-4 rounded border-gray-300 text-teal-500 focus:ring-teal-500"
+                  class="h-4 w-4 rounded border-[var(--color-control-border)] accent-[var(--color-primary)] focus:ring-[var(--color-focus)]"
                 />
-                <span class="ml-3 text-gray-700">{{
-                  dist.name
-                }}</span>
+                <span class="ml-3 text-gray-700">{{ dist.name }}</span>
               </label>
             </li>
           </ul>
@@ -122,9 +119,12 @@ const cities = defineModel('cities', { type: Array, required: true });
 
 const districtsOfActiveCity = computed(() => {
   const city = taiwanLocations.find((loc) => loc.name === activeCity.value);
-  return city?.districts.map((district) => ({
-    ...district, searchKey: districtSearchKey(city.name, district.name),
-  })) ?? [];
+  return (
+    city?.districts.map((district) => ({
+      ...district,
+      searchKey: districtSearchKey(city.name, district.name),
+    })) ?? []
+  );
 });
 
 // 各城市已選區域數量
@@ -141,7 +141,9 @@ const cityDistrictCounts = computed(() => {
 const locationSelectionSummary = computed(() => {
   if (cities.value.length > 0) {
     const summary = cities.value.join(', ');
-    return summary.length > 25 ? `已選擇 ${cities.value.length} 個縣市` : summary;
+    return summary.length > 25
+      ? `已選擇 ${cities.value.length} 個縣市`
+      : summary;
   }
   if (districts.value.length === 0) return '選擇地區';
   const cityCounts = cityDistrictCounts.value;
@@ -161,7 +163,9 @@ function toggleCity(checked) {
 
 // 判斷是否全選/部分選/未選
 const selectAllDistrictsStatus = computed(() => {
-  const activeDistrictKeys = districtsOfActiveCity.value.map((district) => district.searchKey);
+  const activeDistrictKeys = districtsOfActiveCity.value.map(
+    (district) => district.searchKey
+  );
   if (activeDistrictKeys.length === 0) {
     return { checked: false, indeterminate: false };
   }
@@ -187,11 +191,11 @@ function toggleDistrict(key) {
 
 // 切換城市所有區域全選/取消
 function toggleAllDistrictsInCity(shouldSelect) {
-  const activeDistrictKeys = districtsOfActiveCity.value.map((district) => district.searchKey);
+  const activeDistrictKeys = districtsOfActiveCity.value.map(
+    (district) => district.searchKey
+  );
   if (shouldSelect) {
-    const newKeys = [
-      ...new Set([...districts.value, ...activeDistrictKeys]),
-    ];
+    const newKeys = [...new Set([...districts.value, ...activeDistrictKeys])];
     districts.value = newKeys;
   } else {
     districts.value = districts.value.filter(
@@ -199,10 +203,12 @@ function toggleAllDistrictsInCity(shouldSelect) {
     );
   }
 }
-
 </script>
 
 <style scoped>
+.city-option:focus-visible {
+  outline-offset: -3px;
+}
 .modal-fade-enter-active,
 .modal-fade-leave-active {
   transition: opacity 0.3s ease;
@@ -211,5 +217,12 @@ function toggleAllDistrictsInCity(shouldSelect) {
 .modal-fade-enter-from,
 .modal-fade-leave-to {
   opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-fade-enter-active,
+  .modal-fade-leave-active {
+    transition: none;
+  }
 }
 </style>

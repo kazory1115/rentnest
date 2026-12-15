@@ -1,17 +1,17 @@
 <template>
   <div
-    class="relative flex h-48 bg-white rounded-2xl shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden group hover:-translate-y-1"
+    class="rn-interactive rn-surface property-card relative overflow-hidden rounded-2xl shadow-sm hover:shadow-md group"
   >
     <!-- 最新上架標籤 (Newly Listed Badge) -->
     <div
       v-if="property.is_newly_listed"
-      class="absolute top-0 left-0 bg-green-500 text-white text-xs font-bold px-3 py-1 rounded-br-2xl z-10 shadow-sm"
+      class="absolute top-0 left-0 bg-[var(--color-success-surface)] text-[var(--color-success)] text-xs font-bold px-3 py-1 rounded-br-2xl z-10 shadow-sm"
     >
       最新上架
     </div>
 
     <!-- Left: Image -->
-    <div class="w-2/5 flex-shrink-0 relative">
+    <div class="property-photo relative">
       <router-link :to="`/property/${property.id}`" class="block h-full">
         <div class="h-full overflow-hidden">
           <img
@@ -41,14 +41,14 @@
     </div>
 
     <!-- Right: Content -->
-    <div class="w-3/5 p-4 flex flex-col justify-between">
-      <div>
+    <div class="property-content flex min-w-0 flex-col justify-between">
+      <div class="property-summary">
         <router-link :to="`/property/${property.id}`" class="block">
           <p class="text-gray-500 text-xs truncate">
             {{ property.city }} {{ property.district }}
           </p>
           <h3
-            class="text-md font-bold text-gray-800 truncate mt-1 hover:text-teal-500 transition-colors"
+            class="text-md font-bold text-gray-800 truncate mt-1 hover:text-[var(--color-primary-hover)] transition-colors"
           >
             {{ property.title }}
           </h3>
@@ -84,20 +84,20 @@
       </div>
 
       <!-- Price -->
-      <div class="mt-3 pt-3 border-t border-gray-100">
-        <router-link :to="`/property/${property.id}`" class="block">
+      <div class="mt-3 pt-2 border-t border-gray-100">
+        <router-link :to="`/property/${property.id}`" class="property-price block">
           <span v-if="property.category?.slug === 'rent'">
-            <span class="text-xl font-bold text-teal-500"
+            <span class="price-amount"
               >${{ formatPrice(property.price) }}</span
             >
-            <span class="text-gray-500 text-xs"> / 月</span>
+            <span class="price-unit"> / 月</span>
           </span>
 
           <span v-else>
-            <span class="text-xl font-bold text-teal-500"
+            <span class="price-amount"
               >${{ thousandFormatPrice(property.price) }}</span
             >
-            <span class="text-gray-500 text-xs"> 萬</span>
+            <span class="price-unit"> 萬</span>
           </span>
         </router-link>
       </div>
@@ -111,12 +111,12 @@
       :aria-pressed="isFavorite"
       :aria-label="isFavorite ? '取消收藏' : '加入收藏'"
       @click.stop.prevent="toggleFavorite"
-      class="absolute top-3 right-3 w-8 h-8 flex items-center justify-center rounded-full bg-white/80 hover:bg-white transition-colors shadow"
+      class="property-favorite absolute top-3 right-3 w-8 h-8 flex items-center justify-center rounded-full bg-white hover:bg-[var(--color-primary-soft)] disabled:opacity-60 disabled:cursor-not-allowed transition-colors shadow"
     >
       <i
         class="fas fa-heart text-lg"
         :class="{
-          'text-red-500': isFavorite,
+          'text-[var(--color-error)]': isFavorite,
           'text-gray-400': !isFavorite,
         }"
       ></i>
@@ -176,5 +176,19 @@ const toggleFavorite = async () => {
 </script>
 
 <style scoped>
-/* PropertyCard styles */
+.property-card { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); min-height: 12rem; }
+.property-photo { position: relative; overflow: hidden; }
+.property-favorite { position: absolute; top: .75rem; right: .75rem; width: 2rem; height: 2rem; }
+.property-photo > a { position: absolute; inset: 0; }
+.property-content { padding: clamp(.7rem, 3.25vw, 1rem); }
+.property-card:has(.property-favorite) .property-summary { padding-right: 1.85rem; }
+.property-price { min-width: 0; overflow-wrap: anywhere; line-height: 1.35; }
+.price-amount { color: var(--color-primary); font-size: clamp(1rem, 4.1vw, 1.25rem); font-weight: 750; font-variant-numeric: tabular-nums; }
+.price-unit { color: var(--color-text-muted); font-size: .75rem; white-space: nowrap; }
+.property-card :is(a, button):focus-visible { z-index: 1; outline-offset: -3px; }
+.property-content a:focus-visible { position: relative; }
+
+@media (prefers-reduced-motion: reduce) {
+  .property-photo img { transition: none; transform: none; }
+}
 </style>

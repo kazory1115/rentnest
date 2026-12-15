@@ -1,5 +1,5 @@
 <template>
-  <div class="p-4 sm:p-6 lg:p-8 bg-slate-50 min-h-screen">
+  <div class="rn-page rn-interactive p-4 sm:p-6 lg:p-8 min-h-screen">
     <LoadingSkeleton v-if="isLoading" variant="table" :count="5" label="我的物件載入中" class="mx-auto max-w-7xl" />
     <LoadError v-else-if="loadError" :message="loadError" @retry="fetchMyProperties(pagination.currentPage)" />
     <div v-else class="max-w-7xl mx-auto">
@@ -17,7 +17,7 @@
         </div>
         <router-link
           to="/my-properties/create"
-          class="bg-teal-500 hover:bg-teal-600 text-white font-bold py-2 px-4 rounded-lg transition-colors shadow-sm hover:shadow-md flex items-center justify-center whitespace-nowrap"
+          class="rn-primary whitespace-nowrap"
         >
           <i class="fas fa-plus-circle mr-2"></i>
           <span>新增物件</span>

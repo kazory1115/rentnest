@@ -1,11 +1,11 @@
 <template>
   <LoadingSkeleton v-if="isLoading || attributeStore.isLoading" variant="form" label="物件表單載入中" />
   <LoadError v-else-if="loadError" :message="loadError" @retry="loadForm" />
-  <form v-else @submit.prevent="handleSubmit" class="space-y-8">
+  <form v-else @submit.prevent="handleSubmit" class="rn-interactive space-y-8">
     <!-- Section 1: 基本資訊 -->
-    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200/80">
+    <div class="rn-surface rounded-xl p-4 shadow-sm sm:p-6">
       <h3 class="text-xl font-semibold text-gray-900 mb-6 flex items-center">
-        <i class="fas fa-file-alt mr-3 text-teal-500"></i>
+        <i class="fas fa-file-alt mr-3 text-[var(--color-primary)]"></i>
         基本資訊
       </h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -19,7 +19,7 @@
           <select
             id="category"
             v-model="form.category_id"
-            class="block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 sm:text-sm px-3 py-2"
+            class="rn-input sm:text-sm"
             required
           >
             <option :value="null" disabled>請選擇物件分類</option>
@@ -40,7 +40,7 @@
           <select
             id="type"
             v-model="form.type_id"
-            class="block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 sm:text-sm px-3 py-2"
+            class="rn-input sm:text-sm"
             required
           >
             <option :value="null" disabled>請選擇物件類型</option>
@@ -64,7 +64,7 @@
             type="text"
             id="title"
             v-model="form.title"
-            class="block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 sm:text-sm px-3 py-2"
+            class="rn-input sm:text-sm"
             placeholder="例如：信義區全新裝潢景觀三房"
             required
           />
@@ -80,7 +80,7 @@
             id="description"
             v-model="form.description"
             rows="4"
-            class="block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 sm:text-sm px-3 py-2"
+            class="rn-input sm:text-sm"
             placeholder="詳細介紹您的物件，例如特色、周邊環境、適合的租客等..."
           ></textarea>
         </div>
@@ -95,9 +95,9 @@
     />
 
     <!-- Section 3: 位置與格局 -->
-    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200/80">
+    <div class="rn-surface rounded-xl p-4 shadow-sm sm:p-6">
       <h3 class="text-xl font-semibold text-gray-900 mb-6 flex items-center">
-        <i class="fas fa-map-marker-alt mr-3 text-teal-500"></i>
+        <i class="fas fa-map-marker-alt mr-3 text-[var(--color-primary)]"></i>
         位置與格局
       </h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -112,7 +112,7 @@
               type="number"
               id="size"
               v-model="form.size"
-              class="block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 sm:text-sm px-3 py-2 pl-4"
+              class="rn-input sm:text-sm pl-4"
               required
             />
           </div>
@@ -129,7 +129,7 @@
               type="number"
               id="bedrooms"
               v-model="form.bedrooms"
-              class="block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 sm:text-sm px-3 py-2"
+              class="rn-input sm:text-sm"
               required
             />
           </div>
@@ -143,7 +143,7 @@
               type="number"
               id="bathrooms"
               v-model="form.bathrooms"
-              class="block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 sm:text-sm px-3 py-2"
+              class="rn-input sm:text-sm"
               required
             />
           </div>
@@ -160,7 +160,7 @@
               type="number"
               id="floor"
               v-model="form.floor"
-              class="block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 sm:text-sm px-3 py-2"
+              class="rn-input sm:text-sm"
               placeholder="例如: 5"
             />
           </div>
@@ -174,7 +174,7 @@
               type="number"
               id="total_floors"
               v-model="form.total_floors"
-              class="block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 sm:text-sm px-3 py-2"
+              class="rn-input sm:text-sm"
               placeholder="例如: 12"
             />
           </div>
@@ -191,7 +191,7 @@
             id="construction_year"
             v-model="form.construction_year"
             placeholder="例如: 2015"
-            class="block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 sm:text-sm px-3 py-2"
+            class="rn-input sm:text-sm"
           />
         </div>
 
@@ -205,7 +205,7 @@
             step="any"
             id="lat"
             v-model="form.lat"
-            class="block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 sm:text-sm px-3 py-2"
+            class="rn-input sm:text-sm"
             placeholder="例如: 25.033964"
           />
         </div>
@@ -220,7 +220,7 @@
             step="any"
             id="lon"
             v-model="form.lon"
-            class="block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 sm:text-sm px-3 py-2"
+            class="rn-input sm:text-sm"
             placeholder="例如: 121.564468"
           />
         </div>
@@ -230,12 +230,12 @@
     <!-- Section 4: 價格與條件 (動態顯示) -->
     <div
       v-if="form.category_id"
-      class="bg-white p-6 rounded-xl shadow-sm border border-gray-200/80"
+      class="rn-surface rounded-xl p-4 shadow-sm sm:p-6"
     >
       <!-- 租賃 -->
       <div v-if="categorySlug === 'rent'">
         <h3 class="text-xl font-semibold text-gray-900 mb-6 flex items-center">
-          <i class="fas fa-hand-holding-usd mr-3 text-teal-500"></i>
+          <i class="fas fa-hand-holding-usd mr-3 text-[var(--color-primary)]"></i>
           租賃條件
         </h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -250,7 +250,7 @@
                 type="number"
                 id="price"
                 v-model="form.price"
-                class="block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 sm:text-sm px-3 py-2"
+                class="rn-input sm:text-sm"
                 required
               />
             </div>
@@ -264,7 +264,7 @@
             <select
               id="lease_type"
               v-model="form.lease_type"
-              class="block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 sm:text-sm px-3 py-2"
+              class="rn-input sm:text-sm"
             >
               <option value="" disabled>請選擇</option>
               <option
@@ -286,7 +286,7 @@
               type="date"
               id="move_in_date"
               v-model="form.move_in_date"
-              class="block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 sm:text-sm px-3 py-2"
+              class="rn-input sm:text-sm"
             />
           </div>
           <div>
@@ -298,7 +298,7 @@
             <select
               id="gender_requirement"
               v-model="form.gender_requirement"
-              class="block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 sm:text-sm px-3 py-2"
+              class="rn-input sm:text-sm"
             >
               <option
                 v-for="item in genderRequirements"
@@ -324,13 +324,13 @@
                   :id="`identity-${item.id}`"
                   :value="item.id"
                   v-model="form.identity_requirement_ids"
-                  class="hidden"
+                  class="sr-only"
                 />
                 <div
                   class="px-4 py-2 bg-white border rounded-full text-sm font-medium transition-all"
                   :class="
                     form.identity_requirement_ids.includes(item.id)
-                      ? 'bg-teal-100 text-teal-800 border-teal-300 ring-2 ring-teal-200'
+                      ? 'rn-selected'
                       : 'text-gray-700 hover:bg-gray-100 border-gray-300'
                   "
                 >
@@ -345,7 +345,7 @@
       <!-- 買賣 -->
       <div v-if="categorySlug === 'buy'">
         <h3 class="text-xl font-semibold text-gray-900 mb-6 flex items-center">
-          <i class="fas fa-house-user mr-3 text-teal-500"></i>
+          <i class="fas fa-house-user mr-3 text-[var(--color-primary)]"></i>
           出售資訊
         </h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -360,7 +360,7 @@
                 type="number"
                 id="price"
                 v-model="form.price"
-                class="block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 sm:text-sm px-3 py-2 pl-4"
+                class="rn-input sm:text-sm pl-4"
                 required
               />
             </div>
@@ -377,7 +377,7 @@
                 step="0.01"
                 id="price_per_ping"
                 v-model="form.price_per_ping"
-                class="block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 sm:text-sm px-3 py-2 pl-4"
+                class="rn-input sm:text-sm pl-4"
               />
             </div>
           </div>
@@ -387,7 +387,7 @@
       <!-- 頂讓 -->
       <div v-if="categorySlug === 'transfer'">
         <h3 class="text-xl font-semibold text-gray-900 mb-6 flex items-center">
-          <i class="fas fa-store mr-3 text-teal-500"></i>
+          <i class="fas fa-store mr-3 text-[var(--color-primary)]"></i>
           頂讓資訊
         </h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -402,7 +402,7 @@
                 type="number"
                 id="price"
                 v-model="form.price"
-                class="block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 sm:text-sm px-3 py-2 pl-4"
+                class="rn-input sm:text-sm pl-4"
                 required
               />
             </div>
@@ -418,7 +418,7 @@
                 type="number"
                 id="monthly_rent"
                 v-model.number="form.monthly_rent"
-                class="block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 sm:text-sm py-2 pl-3"
+                class="rn-input sm:text-sm"
                 placeholder="若無則免填"
               />
             </div>
@@ -433,7 +433,7 @@
               type="text"
               id="business_type"
               v-model="form.business_type"
-              class="block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 sm:text-sm px-3 py-2"
+              class="rn-input sm:text-sm"
               placeholder="例如：咖啡廳、服飾店"
             />
           </div>
@@ -447,7 +447,7 @@
               id="included_equipment"
               v-model="form.included_equipment"
               rows="3"
-              class="block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 sm:text-sm px-3 py-2"
+              class="rn-input sm:text-sm"
               placeholder="條列說明包含的生財設備"
             ></textarea>
           </div>
@@ -461,7 +461,7 @@
               type="text"
               id="reason_for_transfer"
               v-model="form.reason_for_transfer"
-              class="block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 sm:text-sm px-3 py-2"
+              class="rn-input sm:text-sm"
             />
           </div>
         </div>
@@ -469,9 +469,9 @@
     </div>
 
     <!-- Section 5: 設施與特色 -->
-    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200/80">
+    <div class="rn-surface rounded-xl p-4 shadow-sm sm:p-6">
       <h3 class="text-xl font-semibold text-gray-900 mb-6 flex items-center">
-        <i class="fas fa-couch mr-3 text-teal-500"></i>
+        <i class="fas fa-couch mr-3 text-[var(--color-primary)]"></i>
         設施與特色
       </h3>
       <div class="space-y-6">
@@ -512,7 +512,7 @@
     <div class="flex justify-end pt-4">
       <button
         type="submit"
-        class="w-full md:w-auto px-8 py-3 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors font-semibold text-lg shadow-md hover:shadow-lg disabled:bg-gray-400 disabled:cursor-not-allowed"
+        class="rn-primary w-full md:w-auto"
         :disabled="!form.category_id"
       >
         {{ isEditMode ? '更新物件資料' : '確認新增物件' }}
@@ -733,3 +733,7 @@ onBeforeUnmount(() => {
   releasePreviewUrls();
 });
 </script>
+
+<style scoped>
+input[type="checkbox"]:focus-visible + div { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+</style>

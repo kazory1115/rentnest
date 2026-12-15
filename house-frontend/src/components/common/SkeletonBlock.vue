@@ -4,7 +4,7 @@
 
 <style scoped>
 .skeleton-block {
-  background: linear-gradient(100deg, #e2e8f0 20%, #f1f5f9 45%, #e2e8f0 70%);
+  background: linear-gradient(100deg, var(--color-skeleton) 20%, var(--color-skeleton-highlight) 45%, var(--color-skeleton) 70%);
   background-size: 220% 100%;
   animation: skeleton-shimmer 1.8s ease-in-out infinite;
 }

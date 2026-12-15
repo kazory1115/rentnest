@@ -1,5 +1,5 @@
 <template>
-  <div class="bg-slate-50 min-h-screen">
+  <div class="rn-page rn-interactive min-h-screen">
     <div class="container mx-auto px-4 md:px-6 py-8">
       <!-- Header -->
       <div class="mb-8">
@@ -27,7 +27,7 @@
         <p class="text-sm text-slate-500 mt-2">還沒有找到喜歡的物件嗎？</p>
         <router-link
           to="/"
-          class="mt-4 inline-block px-6 py-2.5 bg-teal-500 text-white font-medium text-sm leading-tight uppercase rounded-full shadow-md hover:bg-teal-600 hover:shadow-lg focus:bg-teal-600 focus:shadow-lg focus:outline-none focus:ring-0 active:bg-teal-700 active:shadow-lg transition duration-150 ease-in-out"
+          class="rn-primary mt-4"
           >去逛逛吧！</router-link
         >
       </div>

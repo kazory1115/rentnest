@@ -1,12 +1,12 @@
 <template>
-  <div class="min-h-screen bg-slate-50">
+  <div class="rn-page rn-interactive min-h-screen">
     <div class="container mx-auto px-4 py-8 md:px-6">
       <LoadingSkeleton v-if="isLoading && !attributesReady" variant="listing" label="物件列表載入中" />
       <LoadError v-else-if="!attributesReady || !hasCategories || categoryNotFound" :message="loadError || (categoryNotFound ? '找不到這個物件分類。' : '目前沒有可用的物件分類。')" :retryable="!attributesReady" @retry="retryLoad" />
       <template v-else>
         <header class="mb-8">
           <h1 class="flex items-center text-4xl font-bold tracking-tight text-slate-800">
-            <i class="fas fa-home mr-4 text-teal-400"></i>{{ categoryTitle }}
+            <i class="fas fa-home mr-4 text-[var(--color-primary)]"></i>{{ categoryTitle }}
           </h1>
           <p class="mt-2 text-slate-500">在這裡尋找最適合您的下一個家。</p>
         </header>
@@ -14,7 +14,7 @@
         <main class="mt-8">
           <LoadingSkeleton v-if="isLoading" variant="cards" label="搜尋物件載入中" />
           <LoadError v-else-if="loadError" :message="loadError" :retryable="!validationMessage" @retry="retryLoad" />
-          <div v-else-if="propertyStore.properties.length === 0" class="py-16 text-center text-gray-500">
+          <div v-else-if="propertyStore.properties.length === 0" class="rn-empty py-16 text-center">
             <div class="mb-4 inline-block rounded-full bg-slate-200/60 p-6"><i class="fas fa-search-minus text-5xl text-slate-400"></i></div>
             <h3 class="text-2xl font-semibold text-slate-700">找不到符合的物件</h3>
             <p class="mt-2 text-slate-500">請嘗試放寬您的篩選條件，或稍後再試。</p>

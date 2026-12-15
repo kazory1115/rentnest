@@ -1,80 +1,24 @@
 <template>
-  <nav v-if="lastPage > 1" class="flex justify-center" aria-label="Pagination">
-    <div
-      ref="containerRef"
-      class="relative inline-flex items-center space-x-1 sm:space-x-2 bg-slate-100/80 p-1 rounded-full border border-slate-200/80"
-    >
-      <!-- Sliding Indicator -->
-      <span
-        class="absolute top-1 bottom-1 bg-teal-500 rounded-full shadow-lg shadow-teal-500/30 transition-all duration-300 ease-in-out"
-        :style="indicatorStyle"
-      ></span>
-
-      <!-- Prev Button -->
-      <button
-        @click="goToPage(currentPage - 1)"
-        :disabled="currentPage === 1"
-        data-page="prev"
-        :class="[
-          'relative z-10 flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full font-semibold text-sm transition-colors duration-200',
-          currentPage === 1
-            ? 'text-slate-300 cursor-not-allowed'
-            : 'text-slate-500 hover:text-teal-500',
-        ]"
-      >
-        <i class="fas fa-chevron-left"></i>
+  <nav v-if="lastPage > 1" class="rn-interactive pagination" aria-label="Pagination">
+    <div class="pagination-controls">
+      <button type="button" aria-label="上一頁" data-page="prev" :disabled="currentPage === 1" @click="goToPage(currentPage - 1)">
+        <i class="fas fa-chevron-left" aria-hidden="true"></i>
       </button>
-
-      <!-- Page Numbers -->
       <template v-for="(page, index) in pages" :key="index">
-        <span
-          v-if="page === '...'"
-          class="relative z-10 flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 text-slate-400"
-          >...</span
-        >
-        <button
-          v-else
-          @click="goToPage(page)"
-          :data-page="page"
-          :class="[
-            'relative z-10 flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full font-semibold text-sm transition-colors duration-200',
-            page === currentPage
-              ? 'text-white cursor-default'
-              : 'text-slate-500 hover:text-teal-500',
-          ]"
-        >
+        <span v-if="page === '...'" aria-hidden="true">...</span>
+        <button v-else type="button" :data-page="page" :aria-current="page === currentPage ? 'page' : undefined" @click="goToPage(page)">
           {{ page }}
         </button>
       </template>
-
-      <!-- Next Button -->
-      <button
-        @click="goToPage(currentPage + 1)"
-        :disabled="currentPage === lastPage"
-        data-page="next"
-        :class="[
-          'relative z-10 flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full font-semibold text-sm transition-colors duration-200',
-          currentPage === lastPage
-            ? 'text-slate-300 cursor-not-allowed'
-            : 'text-slate-500 hover:text-teal-500',
-        ]"
-      >
-        <i class="fas fa-chevron-right"></i>
+      <button type="button" aria-label="下一頁" data-page="next" :disabled="currentPage === lastPage" @click="goToPage(currentPage + 1)">
+        <i class="fas fa-chevron-right" aria-hidden="true"></i>
       </button>
     </div>
   </nav>
 </template>
 
 <script setup>
-import {
-  ref,
-  defineProps,
-  defineEmits,
-  computed,
-  watch,
-  onMounted,
-  nextTick,
-} from 'vue';
+import { computed } from 'vue';
 
 const props = defineProps({
   currentPage: { type: Number, required: true },
@@ -84,8 +28,6 @@ const props = defineProps({
 
 const emit = defineEmits(['goToPage']);
 
-const containerRef = ref(null);
-const indicatorStyle = ref({ left: '0px', width: '0px', opacity: 0 });
 
 const goToPage = (page) => {
   if (page >= 1 && page <= props.lastPage && page !== props.currentPage) {
@@ -115,37 +57,14 @@ const pages = computed(() => {
   return pages;
 });
 
-const updateIndicatorPosition = () => {
-  if (!containerRef.value) return;
-  const activeButton = containerRef.value.querySelector(
-    `button[data-page="${props.currentPage}"]`
-  );
-  if (activeButton) {
-    indicatorStyle.value = {
-      left: `${activeButton.offsetLeft}px`,
-      width: `${activeButton.offsetWidth}px`,
-      opacity: 1,
-    };
-  } else {
-    indicatorStyle.value.opacity = 0;
-  }
-};
-
-onMounted(() => {
-  // Use a timeout to ensure the DOM has settled after any initial renders.
-  setTimeout(() => {
-    nextTick(updateIndicatorPosition);
-  }, 100);
-});
-
-watch(
-  () => props.currentPage,
-  () => {
-    nextTick(updateIndicatorPosition);
-  }
-);
 </script>
 
 <style scoped>
-/* All styles are now in the template's class attributes to support Tailwind CDN. */
+.pagination { display: flex; justify-content: center; max-width: 100%; }
+.pagination-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .2rem; padding: .3rem; border-radius: 1rem; border: 1px solid var(--color-border); background: var(--color-surface-muted); }
+.pagination-controls :is(button, span) { display: grid; align-items: center; justify-items: center; min-width: 2.3rem; height: 2.3rem; border-radius: .65rem; color: var(--color-text-muted); font-size: .875rem; font-weight: 650; }
+.pagination-controls button:hover:not(:disabled) { background: var(--color-primary-soft); color: var(--color-primary-hover); }
+.pagination-controls button[aria-current="page"] { color: var(--color-on-primary); background: var(--color-primary); }
+.pagination-controls button[aria-current="page"]:hover { color: var(--color-on-primary); background: var(--color-primary-hover); }
+.pagination-controls button:disabled { color: var(--color-disabled); background: var(--color-disabled-surface); cursor: not-allowed; }
 </style>

@@ -43,7 +43,7 @@
             <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600 text-center">{{ property.view_count || 0 }}</td>
             <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600">{{ formatDate(property.created_at) }}</td>
             <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
-              <router-link :to="`/my-properties/edit/${property.id}`" class="text-teal-600 hover:text-teal-800 transition-colors p-1 rounded-md hover:bg-teal-100">
+              <router-link :to="`/my-properties/edit/${property.id}`" class="rn-link p-2 rounded-md hover:bg-[var(--color-primary-soft)]">
                 <i class="fas fa-edit"></i>
                 <span class="sr-only">編輯</span>
               </router-link>

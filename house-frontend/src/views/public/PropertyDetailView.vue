@@ -3,14 +3,14 @@
   <LoadError v-else-if="loadError" :message="loadError" class="mx-auto my-8 max-w-7xl" @retry="loadProperty(route.params.id)" />
 
   <!-- Main content -->
-  <div v-else class="bg-slate-50 min-h-screen antialiased">
+  <div v-else class="rn-page rn-interactive min-h-screen antialiased">
     <div class="container mx-auto py-4 sm:py-6 lg:py-8">
       <div v-if="property" class="max-w-7xl mx-auto">
         <!-- Back Button & Actions -->
         <div class="px-4 sm:px-0 mb-4 flex justify-between items-center">
           <button
             @click="$router.back()"
-            class="flex items-center text-sm font-medium text-slate-600 hover:text-teal-500 transition-colors"
+            class="flex items-center text-sm font-medium text-slate-600 hover:text-[var(--color-primary)] transition-colors"
           >
             <i class="fas fa-arrow-left mr-2"></i>
             返回列表
@@ -70,7 +70,7 @@
                 <div class="mb-6">
                   <!-- For Rent -->
                   <div v-if="isForRent">
-                    <p class="text-3xl font-bold text-teal-500">
+                    <p class="text-3xl font-bold text-[var(--color-primary)]">
                       ${{ formatPrice(property.price) }}
                       <span class="text-lg font-medium text-slate-500">
                         / 月</span
@@ -83,7 +83,7 @@
                     v-else-if="isForSale"
                     class="flex flex-wrap items-baseline gap-x-3"
                   >
-                    <p class="text-3xl font-bold text-teal-500">
+                    <p class="text-3xl font-bold text-[var(--color-primary)]">
                       ${{ thousandFormatPrice(property.price) }}
                       <span class="text-lg font-medium text-slate-500">
                         萬</span
@@ -102,7 +102,7 @@
                   <div v-else-if="isForTransfer" class="grid grid-cols-2 gap-x-8">
                     <div>
                       <p class="text-sm font-medium text-slate-500">頂讓金</p>
-                      <p class="text-2xl font-bold text-teal-500">
+                      <p class="text-2xl font-bold text-[var(--color-primary)]">
                         ${{ thousandFormatPrice(property.price) }}
                         <span class="text-base font-medium text-slate-600"
                           >萬</span
@@ -384,7 +384,7 @@
                     <a
                       :href="`tel:${property.user.phone_number}`"
                       v-if="property.user.phone_number"
-                      class="w-full text-center px-4 py-2.5 text-white rounded-lg font-semibold transition-colors duration-200 flex items-center justify-center space-x-2 shadow-sm hover:shadow-md bg-teal-400 hover:bg-teal-500 text-sm"
+                      class="w-full text-center px-4 py-2.5 text-white rounded-lg font-semibold transition-colors duration-200 flex items-center justify-center space-x-2 shadow-sm hover:shadow-md bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-sm"
                     >
                       <i class="fas fa-phone"></i>
                       <span>電話聯絡</span>
@@ -393,7 +393,7 @@
                       :href="`https://line.me/ti/p/${property.user.line_id}`"
                       target="_blank"
                       v-if="property.user.line_id"
-                      class="w-full text-center px-4 py-2.5 text-white rounded-lg font-semibold transition-colors duration-200 flex items-center justify-center space-x-2 shadow-sm hover:shadow-md bg-green-500 hover:bg-green-600 text-sm"
+                      class="w-full text-center px-4 py-2.5 text-white rounded-lg font-semibold transition-colors duration-200 flex items-center justify-center space-x-2 shadow-sm hover:shadow-md bg-[var(--color-success)] hover:bg-[var(--color-success)] text-sm"
                     >
                       <i class="fab fa-line"></i>
                       <span>Line 好友</span>
@@ -510,7 +510,7 @@
                     <a
                       :href="`tel:${property.user.phone_number}`"
                       v-if="property.user && property.user.phone_number"
-                      class="w-full text-center px-6 py-3 text-white rounded-lg font-semibold transition-colors duration-200 flex items-center justify-center space-x-2 shadow-sm hover:shadow-md bg-teal-400 hover:bg-teal-500"
+                      class="w-full text-center px-6 py-3 text-white rounded-lg font-semibold transition-colors duration-200 flex items-center justify-center space-x-2 shadow-sm hover:shadow-md bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)]"
                     >
                       <i class="fas fa-phone"></i>
                       <span>聯絡房東 (電話)</span>
@@ -519,7 +519,7 @@
                       :href="`https://line.me/ti/p/${property.user.line_id}`"
                       target="_blank"
                       v-if="property.user && property.user.line_id"
-                      class="w-full text-center px-6 py-3 text-white rounded-lg font-semibold transition-colors duration-200 flex items-center justify-center space-x-2 shadow-sm hover:shadow-md bg-green-500 hover:bg-green-600"
+                      class="w-full text-center px-6 py-3 text-white rounded-lg font-semibold transition-colors duration-200 flex items-center justify-center space-x-2 shadow-sm hover:shadow-md bg-[var(--color-success)] hover:bg-[var(--color-success)]"
                     >
                       <i class="fab fa-line"></i>
                       <span>加入 Line 好友</span>

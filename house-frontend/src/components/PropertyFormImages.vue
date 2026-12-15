@@ -1,7 +1,7 @@
 <template>
-  <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200/80">
+  <div class="rn-surface rn-interactive rounded-xl p-4 shadow-sm sm:p-6">
     <h3 class="text-xl font-semibold text-gray-900 mb-6 flex items-center">
-      <i class="fas fa-images mr-3 text-teal-500"></i>
+      <i class="fas fa-images mr-3 text-[var(--color-primary)]"></i>
       房屋照片
       <span class="text-sm text-gray-500 ml-2">(第一張將作為封面)</span>
     </h3>
@@ -17,7 +17,7 @@
           navigation
           :pagination="{ clickable: true }"
           loop
-        @swiper="setSwiper"
+          @swiper="setSwiper"
         >
           <swiper-slide
             v-for="(image, index) in images"
@@ -41,10 +41,7 @@
         </swiper>
       </div>
       <div class="mt-4 text-center">
-        <label
-          for="images"
-          class="cursor-pointer inline-block px-6 py-3 bg-teal-500 text-white rounded-lg hover:bg-teal-600 transition-colors shadow-sm hover:shadow-md"
-        >
+        <label for="images" class="rn-secondary rn-file-trigger cursor-pointer">
           <i class="fas fa-upload mr-2"></i>
           {{ images.length > 0 ? '新增更多圖片' : '選擇圖片' }}
         </label>
@@ -54,7 +51,7 @@
           @change="selectImages"
           multiple
           accept=".jpg,.jpeg,.png,.gif,.bmp,.webp,.heic,.heif,.tif,.tiff"
-          class="hidden"
+          class="sr-only"
         />
         <p class="text-xs text-gray-500 mt-2">
           最多可上傳 5 張圖片，每張不可超過 5MB。
@@ -85,13 +82,25 @@ function selectImages({ target }) {
   target.value = '';
 }
 
-watch(() => props.images.length, (length, previousLength) => {
-  if (!swiperInstance || !length) return;
-  swiperInstance.update();
-  swiperInstance.slideTo(length > previousLength ? length - 1 : Math.min(swiperInstance.realIndex, length - 1));
-}, { flush: 'post' });
+watch(
+  () => props.images.length,
+  (length, previousLength) => {
+    if (!swiperInstance || !length) return;
+    swiperInstance.update();
+    swiperInstance.slideTo(
+      length > previousLength
+        ? length - 1
+        : Math.min(swiperInstance.realIndex, length - 1)
+    );
+  },
+  { flush: 'post' }
+);
 </script>
 <style scoped>
+.rn-file-trigger:has(+ input:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
 /* Swiper button overrides */
 :deep(.swiper-button-next),
 :deep(.swiper-button-prev) {

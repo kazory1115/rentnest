@@ -1,5 +1,5 @@
 <template>
-  <div class="bg-slate-50 min-h-screen">
+  <div class="rn-page rn-interactive min-h-screen">
     <div class="container mx-auto p-4 sm:p-6 lg:p-8">
       <div class="max-w-7xl mx-auto">
         <LoadingSkeleton v-if="isLoading" variant="profile" label="個人資料載入中" />
@@ -28,7 +28,7 @@
               <div v-if="!isEditing" class="flex-shrink-0">
                 <button
                   @click="startEdit"
-                  class="text-sm font-medium text-teal-600 hover:text-teal-800 transition-colors"
+                  class="rn-link text-sm font-medium"
                 >
                   <i class="fas fa-pencil-alt mr-1"></i>編輯
                 </button>
@@ -85,7 +85,7 @@
                   type="text"
                   id="name"
                   v-model="editableUser.name"
-                  class="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
+                  class="rn-input mt-1 sm:text-sm"
                 />
               </div>
               <!-- Email (disabled) -->
@@ -114,7 +114,7 @@
                   type="tel"
                   id="phone_number"
                   v-model="editableUser.phone_number"
-                  class="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
+                  class="rn-input mt-1 sm:text-sm"
                 />
               </div>
               <!-- Line ID -->
@@ -128,7 +128,7 @@
                   type="text"
                   id="line_id"
                   v-model="editableUser.line_id"
-                  class="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
+                  class="rn-input mt-1 sm:text-sm"
                 />
               </div>
               <!-- Introduction -->
@@ -142,7 +142,7 @@
                   id="introduction"
                   v-model="editableUser.introduction"
                   rows="4"
-                  class="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
+                  class="rn-input mt-1 sm:text-sm"
                 ></textarea>
               </div>
               <!-- Password -->
@@ -161,7 +161,7 @@
                   type="password"
                   id="password"
                   v-model="editableUser.password"
-                  class="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
+                  class="rn-input mt-1 sm:text-sm"
                 />
               </div>
               <div class="sm:col-span-1">
@@ -174,7 +174,7 @@
                   type="password"
                   id="password_confirmation"
                   v-model="editableUser.password_confirmation"
-                  class="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500 sm:text-sm"
+                  class="rn-input mt-1 sm:text-sm"
                 />
               </div>
             </div>
@@ -189,7 +189,7 @@
               </button>
               <button
                 type="submit"
-                class="px-4 py-2 text-sm font-medium text-white bg-teal-600 border border-transparent rounded-md shadow-sm hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500"
+                class="rn-primary"
               >
                 儲存變更
               </button>

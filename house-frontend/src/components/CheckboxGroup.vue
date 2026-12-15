@@ -11,13 +11,13 @@
           :value="item.id"
           :checked="modelValue.includes(item.id)"
           @change="handleChange"
-          class="hidden"
+          class="sr-only"
         />
         <div
           class="px-3 py-2 text-center bg-white border rounded-lg text-sm font-medium transition-all duration-200 h-full flex items-center justify-center"
           :class="
             modelValue.includes(item.id)
-              ? 'bg-teal-100 text-teal-800 border-teal-300 ring-2 ring-teal-200'
+              ? 'rn-selected'
               : 'text-gray-700 hover:bg-gray-100 border-gray-300'
           "
         >
@@ -70,5 +70,5 @@ const handleChange = (event) => {
 </script>
 
 <style scoped>
-/* Styles are handled by Tailwind CSS classes in the template */
+input:focus-visible + div { outline: 2px solid var(--color-focus); outline-offset: 3px; }
 </style>
