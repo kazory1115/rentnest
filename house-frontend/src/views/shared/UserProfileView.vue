@@ -1,7 +1,7 @@
 <template>
   <div class="rn-page rn-interactive min-h-screen">
-    <div class="container mx-auto p-4 sm:p-6 lg:p-8">
-      <div class="max-w-7xl mx-auto">
+    <div class="py-4 sm:py-6 lg:py-8">
+      <div class="rn-container">
         <LoadingSkeleton v-if="isLoading" variant="profile" label="個人資料載入中" />
         <LoadError v-else-if="loadError" :message="loadError" @retry="loadProfile" />
         <!-- Profile Card -->

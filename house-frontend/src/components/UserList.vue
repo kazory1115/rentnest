@@ -9,7 +9,7 @@
     </div>
 
     <!-- Desktop Table -->
-    <div v-else class="hidden md:block">
+    <div v-else class="hidden md:block overflow-x-auto">
       <table class="min-w-full divide-y divide-slate-200">
         <thead class="bg-slate-50">
           <tr>

@@ -1,8 +1,7 @@
 <template>
   <div class="bg-slate-50 min-h-screen">
-    <div class="container mx-auto p-4 sm:p-6 lg:p-8">
-      <!-- Use a larger max-width to reduce side margins -->
-      <div class="max-w-7xl mx-auto">
+    <div class="py-4 sm:py-6 lg:py-8">
+      <div class="rn-container">
         <!-- Header (left-aligned, consistent with other pages) -->
         <div class="mb-6 md:mb-8">
           <h1 class="text-2xl sm:text-3xl font-bold text-slate-800">

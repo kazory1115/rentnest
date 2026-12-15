@@ -1,6 +1,6 @@
 <template>
   <div class="rn-page rn-interactive min-h-screen">
-    <div class="container mx-auto px-4 py-8 md:px-6">
+    <div class="rn-container py-8">
       <LoadingSkeleton v-if="isLoading && !attributesReady" variant="listing" label="物件列表載入中" />
       <LoadError v-else-if="!attributesReady || !hasCategories || categoryNotFound" :message="loadError || (categoryNotFound ? '找不到這個物件分類。' : '目前沒有可用的物件分類。')" :retryable="!attributesReady" @retry="retryLoad" />
       <template v-else>

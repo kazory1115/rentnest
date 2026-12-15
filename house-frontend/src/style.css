@@ -27,6 +27,19 @@
   --color-skeleton-highlight: #f6f3f8;
 }
 
+/* Reserve the scrollbar gutter when moving between short and long pages. */
+html { overflow-y: scroll; }
+
+.rn-container {
+  --page-gutter: 1rem;
+  width: min(72rem, 100% - 2 * var(--page-gutter));
+  margin-inline: auto;
+}
+
+@media (min-width: 640px) {
+  .rn-container { --page-gutter: 1.5rem; }
+}
+
 .rn-page { background: var(--color-page); color: var(--color-text); }
 .rn-surface { background: var(--color-surface); border: 1px solid var(--color-border); }
 .rn-empty { color: var(--color-text-muted); background: var(--color-surface-muted); border: 1px solid var(--color-border); border-radius: 1rem; }

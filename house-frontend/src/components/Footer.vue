@@ -1,6 +1,6 @@
 <template>
   <footer class="bg-[#241735] py-8 text-white">
-    <div class="mx-auto max-w-[75rem] space-y-5 px-4 sm:px-6">
+    <div class="rn-container space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-5">
         <router-link to="/" class="inline-flex items-center" aria-label="RentNest 首頁"><BrandLogo inverse :size="38" /></router-link>
         <nav class="flex flex-wrap gap-5 text-sm font-semibold" aria-label="頁尾導覽">

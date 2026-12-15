@@ -1,6 +1,6 @@
 <template>
   <header class="border-b border-[#eae1ee] bg-white text-[#352243]">
-    <div class="mx-auto flex min-h-16 max-w-[75rem] items-center justify-between gap-6 px-4 sm:px-6">
+    <div class="rn-container flex min-h-16 items-center justify-between gap-6">
       <router-link to="/" class="text-2xl font-bold flex items-center" aria-label="RentNest｜租屋探索與刊登平台 首頁">
         <BrandLogo :size="42" />
       </router-link>

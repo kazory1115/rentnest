@@ -1,13 +1,13 @@
 <template>
   <div class="home-page rn-page rn-interactive">
     <section class="search-section" aria-labelledby="home-heading">
-      <div class="home-width">
+      <div class="rn-container">
         <h1 id="home-heading">找房，從這裡開始</h1>
         <PropertyFilter home @search="search" />
       </div>
     </section>
 
-    <div class="home-width property-sections">
+    <div class="rn-container property-sections">
       <LoadingSkeleton v-if="isLoading" variant="home" label="首頁物件載入中" />
       <div v-else class="property-content">
         <LoadError v-if="loadError" :message="loadError" @retry="loadHome" />
@@ -133,7 +133,6 @@ onMounted(loadHome);
 
 <style scoped>
 .home-page { min-height: 65vh; }
-.home-width { width: min(100% - 3rem, 72rem); margin-inline: auto; }
 .search-section { padding: 3rem 0 2.55rem; border-bottom: 1px solid var(--color-border); background: linear-gradient(115deg, #f8f1fb, #fbf7f2); }
 .search-section h1 { margin: 0 0 1.15rem; font-size: clamp(1.85rem, 4vw, 3.25rem); font-weight: 800; letter-spacing: -.045em; line-height: 1.16; }
 .property-sections { padding-block: 2rem 3rem; }
@@ -145,7 +144,6 @@ onMounted(loadHome);
 .home-empty { padding: 1.5rem; text-align: center; }
 
 @media (max-width: 639px) {
-  .home-width { width: calc(100% - 2rem); }
   .search-section { padding: 1.45rem 0 1.3rem; }
   .search-section h1 { margin-bottom: .8rem; }
   .property-sections { padding-block: 1.25rem 2rem; }

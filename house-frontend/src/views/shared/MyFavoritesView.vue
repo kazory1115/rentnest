@@ -1,6 +1,6 @@
 <template>
   <div class="rn-page rn-interactive min-h-screen">
-    <div class="container mx-auto px-4 md:px-6 py-8">
+    <div class="rn-container py-8">
       <!-- Header -->
       <div class="mb-8">
         <h1

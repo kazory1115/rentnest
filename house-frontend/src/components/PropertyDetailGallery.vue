@@ -1,5 +1,5 @@
 <template>
-  <div class="rn-interactive max-w-7xl mx-auto mb-8 px-4 sm:px-0">
+  <div class="rn-interactive mb-8">
     <ImageGallery v-if="galleryImages.length" :images="galleryImages" />
     <div
       v-else

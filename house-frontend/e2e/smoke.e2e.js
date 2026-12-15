@@ -112,3 +112,42 @@ if (process.env.RENTNEST_E2E_FAIL_PROBE === '1') {
     });
   });
 }
+
+test('page content aligns with navigation and footer at each breakpoint', async ({
+  page,
+}) => {
+  for (const path of ['/', '/category', '/login', '/register']) {
+    await test.step('check horizontal margins on ' + path, async () => {
+      await page.goto(path);
+      await page.locator('main h1').first().waitFor();
+      for (const width of [390, 640, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        const layout = await page.locator('body').evaluate((root, viewport) => {
+          const bounds = (el) => {
+            const { left, right } = el.getBoundingClientRect();
+            return [left, right];
+          };
+          const body = bounds(root);
+          const gutter = Math.max(
+            viewport < 640 ? 16 : 24,
+            (body[1] - body[0] - 1152) / 2
+          );
+          return {
+            expected: [body[0] + gutter, body[1] - gutter],
+            header: bounds(root.querySelector('header > div')),
+            footer: bounds(root.querySelector('#app > div > footer > div')),
+            content: Array.from(
+              root.querySelectorAll('main .rn-container'),
+              bounds
+            ),
+          };
+        }, width);
+        expect(layout.header).toEqual(layout.expected);
+        expect(layout.footer).toEqual(layout.expected);
+        expect(layout.content.length).toBeGreaterThan(0);
+        for (const edges of layout.content)
+          expect(edges).toEqual(layout.expected);
+      }
+    });
+  }
+});

@@ -1,13 +1,13 @@
 <template>
-  <LoadingSkeleton v-if="isLoading" variant="detail" label="物件詳情載入中" class="mx-auto max-w-7xl px-4 py-8" />
-  <LoadError v-else-if="loadError" :message="loadError" class="mx-auto my-8 max-w-7xl" @retry="loadProperty(route.params.id)" />
+  <LoadingSkeleton v-if="isLoading" variant="detail" label="物件詳情載入中" class="rn-container py-8" />
+  <LoadError v-else-if="loadError" :message="loadError" class="rn-container my-8" @retry="loadProperty(route.params.id)" />
 
   <!-- Main content -->
   <div v-else class="rn-page rn-interactive min-h-screen antialiased">
-    <div class="container mx-auto py-4 sm:py-6 lg:py-8">
-      <div v-if="property" class="max-w-7xl mx-auto">
+    <div class="rn-container py-4 sm:py-6 lg:py-8">
+      <div v-if="property">
         <!-- Back Button & Actions -->
-        <div class="px-4 sm:px-0 mb-4 flex justify-between items-center">
+        <div class="mb-4 flex justify-between items-center">
           <button
             @click="$router.back()"
             class="flex items-center text-sm font-medium text-slate-600 hover:text-[var(--color-primary)] transition-colors"
@@ -40,7 +40,7 @@
         </div>
 
         <!-- Header Info -->
-        <header class="px-4 sm:px-0 pt-2 pb-6">
+        <header class="pt-2 pb-6">
           <h1
             class="text-3xl md:text-4xl font-extrabold text-slate-800 tracking-tight"
           >
@@ -51,7 +51,7 @@
         <PropertyDetailGallery :images="property.images" />
 
         <!-- Main Content Grid -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 px-4 sm:px-0">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <!-- Left Column -->
           <div class="lg:col-span-2 space-y-8">
             <!-- Main Info Block -->

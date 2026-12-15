@@ -1,8 +1,8 @@
 <template>
-  <div class="rn-page rn-interactive p-4 sm:p-6 lg:p-8 min-h-screen">
-    <LoadingSkeleton v-if="isLoading" variant="table" :count="5" label="物件管理載入中" class="mx-auto max-w-7xl" />
-    <LoadError v-else-if="loadError" :message="loadError" @retry="fetchAllProperties(pagination.currentPage)" />
-    <div v-else class="max-w-7xl mx-auto">
+  <div class="rn-page rn-interactive py-4 sm:py-6 lg:py-8 min-h-screen">
+    <LoadingSkeleton v-if="isLoading" variant="table" :count="5" label="物件管理載入中" class="rn-container" />
+    <LoadError class="rn-container" v-else-if="loadError" :message="loadError" @retry="fetchAllProperties(pagination.currentPage)" />
+    <div v-else class="rn-container">
       <!-- Header -->
       <div
         class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6"

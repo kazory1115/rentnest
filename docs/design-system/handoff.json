@@ -2,10 +2,10 @@
   "schema_version": 2,
   "ticket": "RN-DESIGN-SYSTEM",
   "domain": "design-system",
-  "contract_version": "1.0",
-  "planning_round": 1,
+  "contract_version": "1.1",
+  "planning_round": 2,
   "phase": "completed",
-  "updated_at": "2026-12-15",
+  "updated_at": "2026-12-16",
   "docs_root": "docs/design-system",
   "authoritative_docs": {
     "index": "README.md",
@@ -17,17 +17,19 @@
   },
   "must_read_before_replan": "decision_log.md §2",
   "active_rules": [
-    "R-001"
+    "R-001",
+    "R-002"
   ],
   "pending_questions": [],
   "next_task": null,
   "progress": {
     "TASK-001": "done",
-    "TASK-002": "done"
+    "TASK-002": "done",
+    "TASK-003": "done"
   },
   "open_gaps": [],
   "verification": {
-    "latest": "隔離 npm test -- --no-cache 146 項與 npm run build 通過。Chromium 在 390×844 與 1440×900 測試固定房源、延遲及 422 回應，無橫向溢出。Enter 開啟篩選、Escape 回到觸發鍵，分頁焦點為 2px 實線，登入及管理表單有錯誤文字。停用外部資源時曾發生圖片連結遮擋操作，已將定位限制在卡片內。",
+    "latest": "2026-12-16，Chromium 在 localhost:5173 使用模擬資料，14 個頁面各測 390、639、640、768、1024、1280、1440、1920px。112 組頁首、正文與頁尾外緣一致，無整頁水平溢出。npm test -- --no-cache 通過 149 項，隔離 npm run build、npm run lint:e2e、npm run format:check 和 npm run test:e2e 4 項通過。",
     "baseline": "git rev-parse --short HEAD = 2b74c42，F-001 已核對"
   },
   "git_policy": "Do not git add, commit, stage, unstage, reset, or change the existing index during documentation work."
