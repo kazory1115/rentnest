@@ -1,4 +1,4 @@
-# 找房篩選與搜尋結果｜共用邊界 1.0
+# 找房篩選與搜尋結果｜共用邊界 1.1
 
 ## 1. 目的
 快速切換分類或返回上一頁時，需要知道畫面對應哪一次查詢。
@@ -10,7 +10,7 @@
 parseSearch(query, catalog) 與 serializeSearch(filters, page) 供首頁和列表共用。路由負責歷史，store 執行請求，PropertyFilter 維護草稿。
 
 ## 4. 輸入與輸出
-依 [契約](contract.md) §3 與 R-001。
+依 [契約](contract.md) §3 與 R-001、R-002。PropertyFilter 管理草稿與送出，PropertySearchBar 顯示摘要，searchBudget 共用輸入與金額換算。
 
 ## 5. 最小接入
 以序號保護 store 寫入，集中 slug 對照及 URL 正規化，串接卡片、表單與篩選器。

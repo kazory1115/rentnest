@@ -26,6 +26,20 @@ function mountHome() {
   });
 }
 
+async function selectTaipei(home) {
+  const trigger = home.get('button[aria-expanded]');
+  await trigger.trigger('click');
+  await home
+    .findAll('.city-option')
+    .find((b) => b.text() === '臺北市')
+    .trigger('click');
+  await home
+    .findAll('label')
+    .find((l) => l.text() === '整個縣市')
+    .get('input')
+    .setValue(true);
+  await trigger.trigger('click');
+}
 const maxPrice = (home) => home.get('[aria-label="最高預算"]');
 const minPrice = (home) => home.get('[aria-label="最低預算"]');
 
@@ -51,7 +65,7 @@ it.each([
     await flushPromises();
     await home.get(`[value="${slug}"]`).setValue();
     expect(home.get('form').text()).toContain(unit);
-    await home.get('#home-city').setValue('臺北市');
+    await selectTaipei(home);
     await maxPrice(home).setValue(price);
     await home.get('form').trigger('submit');
     expect(push).toHaveBeenCalledWith({
@@ -65,7 +79,7 @@ it('restores the submitted conditions when returning to the same home history en
   const home = mountHome();
   await flushPromises();
   await home.get('[value="buy"]').setValue();
-  await home.get('#home-city').setValue('臺北市');
+  await selectTaipei(home);
   await maxPrice(home).setValue('1250');
   await home.get('form').trigger('submit');
   expect(window.history.state.position).toBe(1);
@@ -73,15 +87,15 @@ it('restores the submitted conditions when returning to the same home history en
 
   const returned = mountHome();
   expect(returned.get('[value="buy"]').element.checked).toBe(true);
-  expect(returned.get('#home-city').element.value).toBe('臺北市');
+  expect(returned.get('button[aria-expanded]').text()).toBe('臺北市');
   expect(maxPrice(returned).element.value).toBe('1250');
   expect(returned.get('[aria-label="移除預算"]').text()).toContain('萬元');
   await returned.get('[value="rent"]').setValue();
   expect(maxPrice(returned).element.value).toBe('');
-  expect(returned.get('#home-city').element.value).toBe('臺北市');
+  expect(returned.get('button[aria-expanded]').text()).toBe('臺北市');
   expect(returned.get('form').text()).toContain('元／月');
   await returned.get('[aria-label="移除地區 臺北市"]').trigger('click');
-  expect(returned.get('#home-city').element.value).toBe('');
+  expect(returned.get('button[aria-expanded]').text()).toBe('選擇地區');
   await flushPromises();
 });
 
@@ -139,4 +153,34 @@ it('uses compact cards for popular and recent properties', async () => {
       params: { view: 'card', category_id: category.id, limit: 6 },
     });
   }
+});
+
+it('carries detailed search from home to the results and back without dropping district or price', async () => {
+  const home = mountHome();
+  await flushPromises();
+  await home.get('button[aria-expanded]').trigger('click');
+  await home.get('input[value="臺北市/大安區"]').setValue(true);
+  await maxPrice(home).setValue('25000');
+  await home.get('[aria-haspopup="dialog"]').trigger('click');
+  await home.get('[placeholder="標題、地址、描述..."]').setValue('公園');
+  await home.get('[placeholder="最小"]').setValue('12');
+  await home.get('[role="dialog"] .rn-primary').trigger('click');
+  expect(push).toHaveBeenCalledWith({
+    name: 'Rentals',
+    query: {
+      district_keys: ['臺北市/大安區'],
+      keyword: '公園',
+      max_price: 25000,
+      area_range: '12-',
+    },
+  });
+  home.unmount();
+  const restored = mountHome();
+  await flushPromises();
+  expect(restored.get('[aria-label="移除關鍵字：公園"]').exists()).toBe(true);
+  await restored.get('form').trigger('submit');
+  expect(push.mock.calls.at(-1)).toEqual(push.mock.calls.at(-2));
+  await restored.get('.clear').trigger('click');
+  await restored.get('form').trigger('submit');
+  expect(push.mock.lastCall).toEqual([{ name: 'Rentals', query: {} }]);
 });

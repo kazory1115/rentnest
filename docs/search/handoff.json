@@ -2,8 +2,8 @@
   "schema_version": 2,
   "ticket": "RN-SEARCH",
   "domain": "search",
-  "contract_version": "1.0",
-  "planning_round": 1,
+  "contract_version": "1.1",
+  "planning_round": 2,
   "phase": "completed",
   "updated_at": "2026-12-15",
   "docs_root": "docs/search",
@@ -17,17 +17,19 @@
   },
   "must_read_before_replan": "decision_log.md §2",
   "active_rules": [
-    "R-001"
+    "R-001",
+    "R-002"
   ],
   "pending_questions": [],
   "next_task": null,
   "progress": {
     "TASK-001": "done",
-    "TASK-002": "done"
+    "TASK-002": "done",
+    "TASK-003": "done"
   },
   "open_gaps": [],
   "verification": {
-    "latest": "隔離 npm test -- --no-cache 116 項及 npm run build 通過。含真實路由、無效分類不查詢、單次還原、返回、同郵遞區號分區與非固定 ID 的卡片、詳情和表單。",
+    "latest": "npm test -- --no-cache 通過 149 項，隔離 npm run build、變更檔 ESLint、npm run test:e2e 三角色通過。Chromium 390×844、1440×900 驗證首頁、進階搜尋、取消、切換交易與返回。localhost:5173 實測臺北市大安區、月租上限 25000、冷氣，列表 API 回傳 200，重開仍勾選冷氣。",
     "baseline": "git rev-parse --short HEAD = 2b74c42，F-001 已核對"
   },
   "git_policy": "Do not git add, commit, stage, unstage, reset, or change the existing index during documentation work."

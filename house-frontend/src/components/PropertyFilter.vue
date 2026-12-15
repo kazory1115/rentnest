@@ -1,27 +1,68 @@
 <template>
-  <div
-    class="rn-interactive rn-surface mb-6 rounded-2xl p-4 shadow-sm"
-  >
-    <div class="flex justify-between items-center">
-      <button
-        type="button"
-        ref="filterButton"
-        aria-haspopup="dialog"
-        @click="openModal"
-        class="rn-primary relative gap-2"
-      >
-        <i class="fas fa-sliders-h"></i>
-        <span>篩選</span>
-        <span
-          v-if="activeFilterCount > 0"
-          :aria-label="`已套用 ${activeFilterCount} 個篩選條件`"
-          class="absolute -top-2 -right-2 bg-[var(--color-primary-hover)] text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-white"
+  <div :class="['rn-interactive', { 'mb-6': !home }]">
+    <PropertySearchBar
+      :inert="isModalOpen"
+      v-model:range="mainFilters.price_range"
+      :home="home"
+      :editing="isModalOpen"
+      :category="slug"
+      :count="activeFilterCount"
+      :location-label="locationLabel"
+      @category="changeCategory"
+      @clear-location="clearLocation"
+      @clear="clearDraft"
+      @search="submitSearch"
+    >
+      <template #conditions>
+        <button
+          v-for="chip in advancedConditions"
+          :key="chip.key"
+          type="button"
+          class="condition"
+          :aria-label="'移除' + chip.label"
+          @click="removeCondition(chip)"
         >
-          {{ activeFilterCount }}
-        </span>
-      </button>
-      <div class="text-sm text-gray-500">
-        <span v-if="isLoading" role="status" aria-label="搜尋結果載入中"><SkeletonBlock class="h-4 w-32" /><span class="sr-only">搜尋結果載入中</span></span>
+          {{ chip.label }} <span aria-hidden="true">×</span>
+        </button>
+      </template>
+      <template #region>
+        <PropertyFilterLocationFields
+          v-if="!isModalOpen"
+          v-model:open="quickOpen"
+          v-model:active-city="quickCity"
+          :model-value="mainFilters.districts"
+          :cities="citiesFor(mainFilters)"
+          @update:model-value="updateDistricts($event, mainFilters)"
+          @update:cities="updateCities($event, mainFilters)"
+        />
+        <span v-else>{{ locationLabel || '選擇地區' }}</span>
+      </template>
+      <template #advanced>
+        <button
+          type="button"
+          ref="filterButton"
+          aria-haspopup="dialog"
+          @click="openModal"
+          class="advanced-button"
+        >
+          <i class="fas fa-sliders-h" aria-hidden="true"></i>進階篩選
+          <span
+            v-if="activeFilterCount > 0"
+            :aria-label="'已套用 ' + activeFilterCount + ' 個篩選條件'"
+            class="filter-count"
+            >{{ activeFilterCount }}</span
+          >
+        </button>
+      </template>
+    </PropertySearchBar>
+    <div v-if="!home">
+      <div class="mt-3 text-sm text-gray-500" aria-live="polite">
+        <span v-if="hasEdits">條件已變更，按「搜尋房源」更新結果。</span>
+        <span v-else-if="isLoading" role="status" aria-label="搜尋結果載入中"
+          ><SkeletonBlock class="h-4 w-32" /><span class="sr-only"
+            >搜尋結果載入中</span
+          ></span
+        >
         <span v-else-if="totalProperties > 0"
           >找到 {{ totalProperties }} 間符合的房屋</span
         >
@@ -29,7 +70,11 @@
       </div>
     </div>
 
-    <LoadError v-if="attributeStore.error" :message="attributeStore.error" @retry="attributeStore.ensureAttributes()" />
+    <LoadError
+      v-if="attributeStore.error && !home"
+      :message="attributeStore.error"
+      @retry="attributeStore.ensureAttributes()"
+    />
 
     <!-- Filter Modal -->
     <transition name="modal-fade">
@@ -50,7 +95,10 @@
           <div
             class="p-5 border-b border-gray-200 flex justify-between items-center flex-shrink-0"
           >
-            <h2 id="property-filter-title" class="text-xl font-bold text-gray-800 flex items-center">
+            <h2
+              id="property-filter-title"
+              class="text-xl font-bold text-gray-800 flex items-center"
+            >
               <i class="fas fa-filter text-gray-400 mr-3"></i>詳細篩選條件
             </h2>
             <button
@@ -65,7 +113,7 @@
           </div>
 
           <div
-            class="p-4 sm:p-6 flex-grow overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6"
+            class="p-4 sm:p-6 flex-grow overflow-y-auto overscroll-contain grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6"
             @click="locationSelectOpen = false"
           >
             <!-- Left Column -->
@@ -98,24 +146,6 @@
                 </h3>
                 <div class="space-y-4">
                   <div class="grid grid-cols-1 gap-4">
-                    <!-- <div class="relative">
-                      <select
-                        v-model.number="localFilters.category_id"
-                        class="w-full px-4 py-2.5 bg-white border-[var(--color-control-border)] rounded-lg shadow-sm focus:ring-2 focus:ring-[var(--color-focus)] focus:border-[var(--color-focus)] appearance-none"
-                      >
-                        <option :value="null">所有分類</option>
-                        <option
-                          v-for="cat in filterOptions.property_categories"
-                          :key="cat.id"
-                          :value="cat.id"
-                        >
-                          {{ cat.name }}
-                        </option>
-                      </select>
-                      <i
-                        class="fas fa-chevron-down absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 pointer-events-none"
-                      ></i>
-                    </div> -->
                     <div class="relative">
                       <select
                         v-model.number="localFilters.type_id"
@@ -182,7 +212,7 @@
                 v-model:price-range="localFilters.price_range"
                 v-model:min-area="localFilters.area_range[0]"
                 v-model:max-area="localFilters.area_range[1]"
-                :category-slug="categorySlug"
+                :category-slug="slug"
               />
               <section>
                 <h3 class="text-base font-semibold text-gray-700 mb-3">
@@ -191,7 +221,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label class="text-sm font-medium text-gray-600"
-                      >屋齡 (年份)</label
+                      >建築完成年份</label
                     >
                     <div class="flex items-center space-x-2 mt-1">
                       <input
@@ -229,7 +259,7 @@
                       />
                     </div>
                   </div>
-                  <span v-if="categorySlug === 'rent'">
+                  <span v-if="slug === 'rent'">
                     <div>
                       <label class="text-sm font-medium text-gray-600"
                         >出租方式</label
@@ -265,7 +295,7 @@
 
             <!-- Right Column -->
             <div class="space-y-6">
-              <section v-if="categorySlug === 'rent'">
+              <section v-if="slug === 'rent'">
                 <h3 class="text-base font-semibold text-gray-700 mb-3">
                   租客要求 & 其他條件
                 </h3>
@@ -284,7 +314,7 @@
                           type="checkbox"
                           :value="option.id"
                           v-model="localFilters.identity_requirement_ids"
-                          class="hidden"
+                          class="sr-only filter-option"
                         />
                         <div
                           class="px-3 py-1.5 bg-white border rounded-full text-sm font-medium transition-all"
@@ -336,7 +366,7 @@
                       type="checkbox"
                       :value="option.id"
                       v-model="localFilters[group.key]"
-                      class="hidden"
+                      class="sr-only filter-option"
                     />
                     <div
                       class="px-3 py-1.5 bg-white border rounded-full text-sm font-medium transition-all"
@@ -354,6 +384,13 @@
             </div>
           </div>
 
+          <p
+            v-if="dialogError"
+            class="px-4 py-2 text-sm text-red-700"
+            role="alert"
+          >
+            {{ dialogError }}
+          </p>
           <div
             class="p-4 bg-white/80 backdrop-blur-sm border-t border-gray-200 flex justify-between items-center flex-shrink-0"
           >
@@ -364,12 +401,7 @@
               <i class="fas fa-undo mr-1"></i>
               清除條件
             </button>
-            <button
-              @click="applyAndClose"
-              class="rn-primary"
-            >
-              搜尋房屋
-            </button>
+            <button @click="applyAndClose" class="rn-primary">搜尋房屋</button>
           </div>
         </div>
       </div>
@@ -380,6 +412,8 @@
 <script setup>
 // 引入 Vue 相關 API
 import { ref, nextTick, onMounted, computed, watch } from 'vue';
+import PropertySearchBar from './PropertySearchBar.vue';
+import { budgetError } from '../utils/searchBudget';
 import SkeletonBlock from './common/SkeletonBlock.vue';
 import LoadError from './common/LoadError.vue';
 // 引入第三方元件
@@ -389,18 +423,26 @@ import PropertyFilterLocationFields from './PropertyFilterLocationFields.vue';
 import { useAttributeStore } from '../stores/attributes';
 // 台灣地區資料
 import { taiwanLocations } from '../utils/taiwan-locations.js';
-import { districtKeysForSearch, districtSearchKey } from '../utils/propertySearch';
+import {
+  districtKeysForSearch,
+  districtSearchKey,
+} from '../utils/propertySearch';
 
 // 定義事件
-const emit = defineEmits(['applyFilters']);
+const emit = defineEmits(['applyFilters', 'search']);
 // 定義 props
 const props = defineProps({
+  home: Boolean,
   totalProperties: { type: Number, default: 0 },
   isLoading: { type: Boolean, default: false },
   defaultFilters: { type: Object, default: () => ({}) },
 });
 
 // --- 狀態 ---
+const saved = props.home ? window.history.state?.homeSearch : null;
+const slug = ref(saved?.slug || (props.home ? 'rent' : ''));
+const quickOpen = ref(false);
+const quickCity = ref(taiwanLocations[0]?.name || '');
 const filterButton = ref(null);
 const dialog = ref(null);
 const closeButton = ref(null);
@@ -437,6 +479,10 @@ const getInitialFilters = () => ({
 });
 
 const mainFilters = ref(getInitialFilters()); // 主篩選條件
+const appliedDraft = ref('');
+const hasEdits = computed(
+  () => JSON.stringify(mainFilters.value) !== appliedDraft.value
+);
 const localFilters = ref(getInitialFilters()); // 當前編輯中的篩選條件
 
 // --- 計算屬性 ---
@@ -449,11 +495,10 @@ const filterOptions = computed(() => ({
   living_conveniences: attributeStore.living_conveniences,
   transportation_options: attributeStore.transportation_options,
   identity_requirements: attributeStore.identity_requirements,
-  property_categories: attributeStore.propertyCategories,
+
   property_types: attributeStore.propertyTypes,
 }));
 
-// 目前選擇城市的所有區域
 // 標籤群組
 const tagGroups = computed(() =>
   [
@@ -485,68 +530,162 @@ const tagGroups = computed(() =>
   ].filter((g) => g.options && g.options.length > 0)
 );
 
-const categorySlug = computed(() => attributeStore.propertyCategories.find(
-  (category) => Number(category.id) === localFilters.value.category_id,
-)?.slug);
-const selectedCities = computed(() => localFilters.value.districts.length || localFilters.value.districtNames.length
-  ? []
-  : localFilters.value.cities);
+const citiesFor = (filters) =>
+  filters.districts.length || filters.districtNames.length
+    ? []
+    : filters.cities;
+const selectedCities = computed(() => citiesFor(localFilters.value));
+const locationLabel = computed(() => {
+  const { districts, cities, districtNames } = mainFilters.value;
+  if (districts.length > 3) return '已選 ' + districts.length + ' 個行政區';
+  return (
+    districts.length ? districts : districtNames.length ? districtNames : cities
+  ).join('、');
+});
+const dialogError = computed(() => {
+  const [min, max] = localFilters.value.area_range;
+  if (
+    min < 0 ||
+    max < 0 ||
+    (min != null && min !== '' && max != null && max !== '' && min > max)
+  )
+    return '請確認坪數範圍，最小坪數不可大於最大坪數。';
+  return budgetError(localFilters.value.price_range);
+});
+function clearLocation() {
+  updateCities([], mainFilters.value);
+}
+function clearDraft() {
+  mainFilters.value = {
+    ...getInitialFilters(),
+    category_id: mainFilters.value.category_id,
+  };
+  quickOpen.value = false;
+}
+function changeCategory(next) {
+  slug.value = next;
+  const category = attributeStore.propertyCategories.find(
+    (item) => item.slug === next
+  );
+  Object.assign(mainFilters.value, {
+    category_id: category?.id ?? null,
+    lease_type: '',
+    move_in_date: '',
+    gender_requirement: '',
+    identity_requirement_ids: [],
+  });
+  quickOpen.value = false;
+}
+const advancedConditions = computed(() => {
+  const filters = mainFilters.value;
+  const options = filterOptions.value;
+  const chips = [];
+  const name = (items, id) =>
+    items.find((item) => Number(item.id) === Number(id))?.name ?? '#' + id;
+  const add = (key, title, format = String) => {
+    const value = filters[key];
+    if (value != null && value !== '')
+      chips.push({ key, label: title + format(value) });
+  };
+  add('keyword', '關鍵字：');
+  add('type_id', '類型：', (id) => name(options.property_types, id));
+  add('bedrooms', '', (n) => n + ' 房以上');
+  add('bathrooms', '', (n) => n + ' 衛以上');
+  const [low, high] = filters.area_range.map((value) =>
+    value === '' ? null : value
+  );
+  if (low != null || high != null) {
+    chips.push({
+      key: 'area_range',
+      label:
+        low == null
+          ? high + ' 坪以下'
+          : high == null
+            ? low + ' 坪以上'
+            : low + '–' + high + ' 坪',
+    });
+  }
+  add('construction_year_min', '建築年份從 ');
+  add('construction_year_max', '建築年份至 ');
+  add('floor_min', '最低樓層 ');
+  add('floor_max', '最高樓層 ');
+  add('lease_type', '', (type) => (type === 'short' ? '短租' : '長租'));
+  add('move_in_date', '可遷入：');
+  add(
+    'gender_requirement',
+    '性別：',
+    (gender) =>
+      ({ any: '皆可', male: '男性', female: '女性' })[gender] ?? gender
+  );
+  for (const key of [
+    'identity_requirement_ids',
+    'features',
+    'amenities',
+    'furniture',
+    'living_conveniences',
+    'transportation_options',
+  ]) {
+    const list =
+      key === 'identity_requirement_ids'
+        ? options.identity_requirements
+        : options[key];
+    for (const id of filters[key])
+      chips.push({
+        key: key + ':' + id,
+        group: key,
+        id,
+        label: name(list, id),
+      });
+  }
+  return chips;
+});
+function removeCondition({ key, group, id }) {
+  const draft = mainFilters.value;
+  if (group) draft[group] = draft[group].filter((value) => value !== id);
+  else draft[key] = getInitialFilters()[key];
+}
 const activeFilterCount = computed(() => {
-  const initial = getInitialFilters();
-  const locationFields = ['cities', 'districts', 'districtNames'];
-  const locationCount = locationFields.some((key) => mainFilters.value[key].length) ? 1 : 0;
-  return Object.entries(mainFilters.value).reduce((count, [key, value]) => {
-    if (key === 'category_id' || locationFields.includes(key)) {
-      return count;
-    }
-
-    const initialValue = initial[key];
-    if (key === 'area_range') {
-      return value[0] !== null || value[1] !== null ? count + 1 : count;
-    }
-    const isChanged = JSON.stringify(value) !== JSON.stringify(initialValue);
-    if (
-      isChanged &&
-      value !== null &&
-      value !== '' &&
-      (!Array.isArray(value) || value.length > 0)
-    ) {
-      return count + 1;
-    }
-    return count;
-  }, locationCount);
+  const [min, max] = mainFilters.value.price_range;
+  return (
+    advancedConditions.value.length +
+    Number(Boolean(locationLabel.value)) +
+    Number(min > 0 || max != null)
+  );
 });
 
 // 切換單一區域選擇
-function updateDistricts(districts) {
-  localFilters.value.districts = districts;
-  localFilters.value.cities = [];
-  localFilters.value.districtNames = [];
+function updateDistricts(districts, draft = localFilters.value) {
+  Object.assign(draft, { districts, cities: [], districtNames: [] });
 }
 
-function updateCities(cities) {
-  localFilters.value.cities = cities;
-  localFilters.value.districts = [];
-  localFilters.value.districtNames = [];
+function updateCities(cities, draft = localFilters.value) {
+  Object.assign(draft, { cities, districts: [], districtNames: [] });
 }
 
 function openModal() {
+  quickOpen.value = false;
   localFilters.value = JSON.parse(JSON.stringify(mainFilters.value));
   const firstSelectedCity = taiwanLocations.find((city) => {
     return city.districts.some((dist) =>
-      localFilters.value.districts.includes(districtSearchKey(city.name, dist.name))
+      localFilters.value.districts.includes(
+        districtSearchKey(city.name, dist.name)
+      )
     );
   });
-  activeCity.value = firstSelectedCity?.name ?? selectedCities.value[0] ?? taiwanLocations[0]?.name ?? '';
+  activeCity.value =
+    firstSelectedCity?.name ??
+    selectedCities.value[0] ??
+    taiwanLocations[0]?.name ??
+    '';
   isModalOpen.value = true;
-  nextTick(() => closeButton.value?.focus());
+  nextTick(() => closeButton.value?.focus({ preventScroll: true }));
 }
 
 // 關閉篩選視窗
 function closeModal() {
   isModalOpen.value = false;
   locationSelectOpen.value = false;
-  nextTick(() => filterButton.value?.focus());
+  nextTick(() => filterButton.value?.focus({ preventScroll: true }));
 }
 
 // 套用篩選並關閉視窗
@@ -556,8 +695,16 @@ function handleDialogKeys(event) {
     closeModal();
   }
   if (event.key !== 'Tab') return;
-  const controls = [...dialog.value.querySelectorAll('button, input, select, textarea, a[href], [tabindex]')]
-    .filter((element) => element.tabIndex >= 0 && !element.disabled && element.getClientRects().length);
+  const controls = [
+    ...dialog.value.querySelectorAll(
+      'button, input, select, textarea, a[href], [tabindex]'
+    ),
+  ].filter(
+    (element) =>
+      element.tabIndex >= 0 &&
+      !element.disabled &&
+      element.getClientRects().length
+  );
   const first = controls[0];
   const last = controls.at(-1);
   if (event.shiftKey && document.activeElement === first) {
@@ -570,19 +717,43 @@ function handleDialogKeys(event) {
 }
 
 function applyAndClose() {
+  if (dialogError.value) return;
   mainFilters.value = JSON.parse(JSON.stringify(localFilters.value));
-  const { districts, districtNames, price_range, area_range, ...filters } = mainFilters.value;
+  quickCity.value = activeCity.value;
+  submitSearch();
+  closeModal();
+}
+
+function submitSearch() {
+  quickOpen.value = false;
+  const { districts, districtNames, price_range, area_range, ...filters } =
+    mainFilters.value;
   const [min, max] = price_range;
-  const [minArea, maxArea] = area_range.map((value) => value === '' ? null : value);
-  emit('applyFilters', {
+  const [minArea, maxArea] = area_range.map((value) =>
+    value === '' ? null : value
+  );
+  const payload = {
     ...filters,
     districts: districtNames,
     district_keys: districts,
     min_price: min || null,
     max_price: max,
-    area_range: minArea === null && maxArea === null ? null : `${minArea ?? ''}-${maxArea ?? ''}`,
-  });
-  closeModal();
+    area_range:
+      minArea === null && maxArea === null
+        ? null
+        : `${minArea ?? ''}-${maxArea ?? ''}`,
+  };
+  if (props.home) {
+    const homeSearch = {
+      slug: slug.value,
+      filters: JSON.parse(JSON.stringify(mainFilters.value)),
+    };
+    window.history.replaceState({ ...window.history.state, homeSearch }, '');
+    emit('search', slug.value, payload);
+  } else {
+    appliedDraft.value = JSON.stringify(mainFilters.value);
+    emit('applyFilters', payload);
+  }
 }
 
 // 清除當前編輯中的篩選條件
@@ -596,7 +767,9 @@ function resetLocalFilters() {
 // 清除所有篩選條件
 function resetAllFilters() {
   mainFilters.value = getInitialFilters();
+  appliedDraft.value = JSON.stringify(mainFilters.value);
   localFilters.value = getInitialFilters();
+  slug.value = props.home ? 'rent' : '';
   activeCity.value = taiwanLocations[0]?.name || '';
   emit('applyFilters', {});
 }
@@ -607,20 +780,39 @@ function resetAllFilters() {
 watch(
   () => JSON.stringify(props.defaultFilters),
   () => {
-    const { min_price, max_price, area_range, district_keys, ...defaults } = props.defaultFilters;
-    const areaBounds = typeof area_range === 'string' ? area_range.split('-') : [];
+    const { min_price, max_price, area_range, district_keys, ...defaults } =
+      props.defaultFilters;
+    const areaBounds =
+      typeof area_range === 'string' ? area_range.split('-') : [];
     mainFilters.value = {
       ...getInitialFilters(),
       ...defaults,
-      category_id: defaults.category_id == null ? null : Number(defaults.category_id),
+      category_id:
+        defaults.category_id == null ? null : Number(defaults.category_id),
       districtNames: defaults.districts ?? [],
       districts: districtKeysForSearch({ ...defaults, district_keys }),
       price_range: [min_price ?? 0, max_price ?? null],
-      area_range: [0, 1].map((index) => areaBounds[index] ? Number(areaBounds[index]) : null),
+      area_range: [0, 1].map((index) =>
+        areaBounds[index] ? Number(areaBounds[index]) : null
+      ),
     };
+    appliedDraft.value = JSON.stringify(mainFilters.value);
+    if (props.home && saved?.filters)
+      mainFilters.value = { ...getInitialFilters(), ...saved.filters };
+    if (!props.home)
+      slug.value =
+        attributeStore.propertyCategories.find(
+          (item) => Number(item.id) === mainFilters.value.category_id
+        )?.slug ?? '';
+    quickCity.value =
+      mainFilters.value.districts[0]?.split('/')[0] ||
+      mainFilters.value.cities[0] ||
+      taiwanLocations[0]?.name ||
+      '';
+    quickOpen.value = false;
     localFilters.value = JSON.parse(JSON.stringify(mainFilters.value));
   },
-  { immediate: true },
+  { immediate: true }
 );
 
 onMounted(() => {
@@ -632,6 +824,37 @@ defineExpose({ resetAllFilters });
 </script>
 
 <style scoped>
+.advanced-button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid var(--color-primary);
+  border-radius: 0.65rem;
+  color: var(--color-primary);
+  font-weight: 700;
+}
+.advanced-button:hover {
+  background: var(--color-primary-soft);
+}
+.filter-count {
+  position: absolute;
+  top: -0.6rem;
+  right: -0.5rem;
+  background: var(--color-primary);
+  color: white;
+  font-size: 0.75rem;
+  border-radius: 1rem;
+  min-width: 1.35rem;
+  line-height: 1.35rem;
+}
+.filter-option:focus-visible + div {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
 .modal-fade-enter-active,
 .modal-fade-leave-active {
   transition: opacity 0.3s ease;
@@ -663,6 +886,10 @@ defineExpose({ resetAllFilters });
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .modal-fade-enter-active, .modal-fade-leave-active, .modal-dialog { transition: none; }
+  .modal-fade-enter-active,
+  .modal-fade-leave-active,
+  .modal-dialog {
+    transition: none;
+  }
 }
 </style>

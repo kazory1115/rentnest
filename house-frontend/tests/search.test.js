@@ -118,7 +118,7 @@ it('restores just the selected district when different districts share a postal 
     props: { defaultFilters: search.filters },
     global: { plugins: [pinia] },
   });
-  await filter.get('button').trigger('click');
+  await filter.get('button[aria-haspopup="dialog"]').trigger('click');
   await button(filter, '新竹市(1)').trigger('click');
   const checkedDistricts = filter
     .findAll('input[type="checkbox"]:checked')
@@ -144,7 +144,7 @@ it('loads one request per URL and restores search, clear, pagination and back na
   ]);
 
   const filter = wrapper.getComponent(PropertyFilter);
-  await filter.get('button').trigger('click');
+  await filter.get('button[aria-haspopup="dialog"]').trigger('click');
   expect(filter.text()).toContain('租金 (NT$)');
   const keyword = filter.get('input[placeholder="標題、地址、描述..."]');
   expect(keyword.element.value).toBe('old');
@@ -179,7 +179,7 @@ it('loads one request per URL and restores search, clear, pagination and back na
   });
   expect(api.get.mock.lastCall[1].params.page).toBe(1);
 
-  await filter.get('button').trigger('click');
+  await filter.get('button[aria-haspopup="dialog"]').trigger('click');
   await button(filter, '清除條件').trigger('click');
   expect(router.currentRoute.value.query.keyword).toBe('new');
   await settleNextNavigation(() => button(filter, '搜尋房屋').trigger('click'));
@@ -248,4 +248,93 @@ it('uses the same rental unit in property details with a non-default category ID
   });
   await flushPromises();
   expect(detail.text()).toContain('/ 月');
+});
+
+it('accepts old location and price links and prefers the current fields', () => {
+  const { filters } = parseSearch(
+    {
+      city: '臺北市',
+      district: '大安區',
+      price_range: '12500,22000',
+      max_price: '24000',
+    },
+    catalog,
+    'rent'
+  );
+  expect(serializeSearch(filters)).toEqual({
+    cities: ['臺北市'],
+    districts: ['大安區'],
+    min_price: 12500,
+    max_price: 24000,
+  });
+});
+
+it('shares the price draft, preserves advanced conditions and clears only rental constraints on sale', async () => {
+  useAttributeStore().$patch({
+    amenities: [
+      { id: 7, name: '冷氣' },
+      { id: 8, name: '冰箱' },
+    ],
+  });
+  const filter = mount(PropertyFilter, {
+    props: {
+      defaultFilters: {
+        category_id: 39,
+        keyword: '公園',
+        cities: ['臺北市'],
+        bedrooms: 2,
+        lease_type: 'long',
+        move_in_date: '2026-12-01',
+        gender_requirement: 'male',
+        identity_requirement_ids: [2],
+        amenities: [7, 8],
+        area_range: '10-30',
+        max_price: 25000,
+      },
+    },
+    global: { plugins: [pinia] },
+  });
+  const open = () => filter.get('[aria-haspopup="dialog"]').trigger('click');
+  const quick = () => filter.get('[aria-label="最高預算"]');
+  await quick().setValue('28000');
+  await open();
+  expect(filter.get('[aria-label="進階最高預算"]').element.value).toBe('28000');
+  await filter.get('[aria-label="進階最高預算"]').setValue('29000');
+  await filter.get('[aria-label="關閉篩選"]').trigger('click');
+  expect(quick().element.value).toBe('28000');
+  await filter.get('[aria-label="移除冷氣"]').trigger('click');
+  await filter.get('[value="buy"]').setValue();
+  expect(quick().element.value).toBe('');
+  await quick().setValue('1250.5');
+  await open();
+  expect(filter.get('[aria-label="進階最高預算"]').element.value).toBe(
+    '1250.5'
+  );
+  expect(filter.text()).not.toContain('出租方式');
+  await filter.get('[aria-label="進階最低預算"]').setValue('1500');
+  await button(filter, '搜尋房屋').trigger('click');
+  expect(filter.get('[role="dialog"] [role="alert"]').text()).toContain(
+    '最低預算'
+  );
+  expect(filter.emitted('applyFilters')).toBeUndefined();
+  await filter.get('[aria-label="進階最低預算"]').setValue('1000');
+  await button(filter, '搜尋房屋').trigger('click');
+  expect(
+    buildSearchLocation(filter.emitted('applyFilters')[0][0], catalog)
+  ).toEqual({
+    name: 'Sales',
+    query: {
+      keyword: '公園',
+      cities: ['臺北市'],
+      bedrooms: 2,
+      amenities: [8],
+      area_range: '10-30',
+      min_price: 10000000,
+      max_price: 12505000,
+    },
+  });
+  await filter.get('form').trigger('submit');
+  expect(filter.emitted('applyFilters')[1][0]).toEqual(
+    filter.emitted('applyFilters')[0][0]
+  );
 });

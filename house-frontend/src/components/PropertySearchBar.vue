@@ -1,41 +1,32 @@
 <template>
   <form
-    class="home-search rn-interactive"
+    class="property-search rn-interactive"
     aria-label="搜尋房源"
     novalidate
     @submit.prevent="submit"
+    ref="form"
   >
     <fieldset class="transactions">
       <legend class="sr-only">交易類型</legend>
       <label
-        v-for="(transaction, slug) in transactions"
+        v-for="(transaction, slug) in choices"
         :key="slug"
         class="transaction"
       >
         <input
           type="radio"
-          name="home-transaction"
+          name="property-transaction"
           :value="slug"
-          :checked="draft.slug === slug"
-          @change="changeTransaction(slug)"
+          :checked="category === slug"
+          @change="changeCategory(slug)"
         />
         <span>{{ transaction.label }}</span>
       </label>
     </fieldset>
 
     <div class="search-fields">
-      <div class="search-field">
-        <label for="home-city">地區</label>
-        <select id="home-city" v-model="draft.city">
-          <option value="">不限縣市</option>
-          <option
-            v-for="city in taiwanLocations"
-            :key="city.name"
-            :value="city.name"
-          >
-            {{ city.name }}
-          </option>
-        </select>
+      <div class="search-field region">
+        <span>地區</span><slot name="region" />
       </div>
 
       <fieldset class="search-field budget">
@@ -48,38 +39,43 @@
         </div>
         <div class="budget-inputs" @input="malformedPrice = false">
           <input
-            v-model="draft.min"
+            v-model="min"
             type="number"
             min="0"
             step="any"
             inputmode="decimal"
-            placeholder="最低"
+            placeholder="下限"
             aria-label="最低預算"
             :aria-invalid="hasPriceError || undefined"
-            :aria-describedby="hasPriceError ? 'home-budget-error' : undefined"
+            :aria-describedby="
+              hasPriceError ? 'property-budget-error' : undefined
+            "
           />
           <span aria-hidden="true">–</span>
           <input
-            v-model="draft.max"
+            v-model="max"
             type="number"
             min="0"
             step="any"
             inputmode="decimal"
-            placeholder="最高"
+            placeholder="上限"
             aria-label="最高預算"
             :aria-invalid="hasPriceError || undefined"
-            :aria-describedby="hasPriceError ? 'home-budget-error' : undefined"
+            :aria-describedby="
+              hasPriceError ? 'property-budget-error' : undefined
+            "
           />
         </div>
       </fieldset>
 
+      <slot name="advanced" />
       <button class="search-submit rn-primary" type="submit">
         <i class="fas fa-search" aria-hidden="true"></i>搜尋房源
       </button>
     </div>
     <p
       v-if="hasPriceError"
-      id="home-budget-error"
+      id="property-budget-error"
       class="price-error"
       role="alert"
     >
@@ -87,18 +83,18 @@
     </p>
 
     <div
-      v-if="draft.city || budgetLabel"
+      v-if="!editing && (locationLabel || budgetLabel || count)"
       class="conditions"
       aria-label="已選條件"
     >
       <button
-        v-if="draft.city"
+        v-if="locationLabel"
         type="button"
         class="condition"
-        :aria-label="`移除地區 ${draft.city}`"
-        @click="draft.city = ''"
+        :aria-label="`移除地區 ${locationLabel}`"
+        @click="emit('clear-location')"
       >
-        {{ draft.city }} <span aria-hidden="true">×</span>
+        {{ locationLabel }} <span aria-hidden="true">×</span>
       </button>
       <button
         v-if="budgetLabel"
@@ -109,107 +105,81 @@
       >
         {{ budgetLabel }} <span aria-hidden="true">×</span>
       </button>
+      <slot name="conditions" />
       <button type="button" class="clear" @click="clearConditions">
-        清除條件
+        全部清除
       </button>
     </div>
   </form>
 </template>
 
 <script setup>
-import { computed, reactive, ref } from 'vue';
-import { taiwanLocations } from '../utils/taiwan-locations';
+import { computed, ref, toRef } from 'vue';
+import {
+  budgetError,
+  budgetUnit,
+  transactions,
+  useBudgetInputs,
+} from '../utils/searchBudget';
 
-const transactions = {
-  rent: { label: '租屋', unit: '元／月', multiplier: 1 },
-  buy: { label: '買屋', unit: '萬元', multiplier: 10000 },
-  transfer: { label: '頂讓', unit: '萬元', multiplier: 10000 },
-};
-const emit = defineEmits(['search']);
-const saved = window.history.state?.homeSearch;
-const draft = reactive({ slug: 'rent', city: '', min: '', max: '', ...saved });
+const props = defineProps({
+  category: String,
+  locationLabel: String,
+  count: Number,
+  editing: Boolean,
+  home: Boolean,
+});
+const emit = defineEmits(['search', 'category', 'clear-location', 'clear']);
+const range = defineModel('range', { type: Array, required: true });
+const [min, max] = useBudgetInputs(range, toRef(props, 'category'));
+const choices = computed(() =>
+  props.home ? transactions : { '': { label: '全部' }, ...transactions }
+);
+const transaction = computed(() => budgetUnit(props.category));
+const form = ref(null);
 const attempted = ref(false);
 const malformedPrice = ref(false);
-const transaction = computed(() => transactions[draft.slug]);
-const format = new Intl.NumberFormat('zh-TW');
-
-const priceError = computed(() => {
-  const { min, max } = draft;
-  if (
-    malformedPrice.value ||
-    [min, max].some(
-      (price) =>
-        price !== '' &&
-        (!Number.isSafeInteger(
-          Math.round(price * transaction.value.multiplier * 100)
-        ) ||
-          price < 0)
-    )
-  )
-    return '請輸入有效的預算金額。';
-  if (min !== '' && max !== '' && min > max)
-    return '最低預算須小於或等於最高預算。';
-  return '';
-});
+const priceError = computed(() =>
+  malformedPrice.value ? '請輸入有效的預算金額。' : budgetError(range.value)
+);
 const hasPriceError = computed(
   () => attempted.value && Boolean(priceError.value)
 );
+const format = new Intl.NumberFormat('zh-TW', { maximumFractionDigits: 6 });
 const budgetLabel = computed(() => {
-  const { min, max } = draft;
   const { unit } = transaction.value;
-  if (min !== '' && max !== '')
-    return `${format.format(min)}–${format.format(max)} ${unit}`;
-  if (min !== '') return `${format.format(min)} ${unit}以上`;
-  if (max !== '') return `${format.format(max)} ${unit}以下`;
-  return '';
+  const low = min.value === '' ? '' : format.format(min.value);
+  const high = max.value === '' ? '' : format.format(max.value);
+  if (low && high) return low + '–' + high + ' ' + unit;
+  if (low) return low + ' ' + unit + '以上';
+  return high ? high + ' ' + unit + '以下' : '';
 });
-
 function clearBudget() {
-  draft.min = '';
-  draft.max = '';
-  attempted.value = false;
-  malformedPrice.value = false;
+  range.value = [0, null];
+  attempted.value = malformedPrice.value = false;
 }
-
-function changeTransaction(slug) {
-  draft.slug = slug;
+function changeCategory(slug) {
   clearBudget();
+  emit('category', slug);
 }
-
 function clearConditions() {
-  draft.city = '';
   clearBudget();
+  emit('clear');
 }
-
-function submit(event) {
+function submit() {
   attempted.value = true;
-  const invalid = event.currentTarget.querySelector('input:invalid');
+  const invalid = form.value.querySelector('.budget-inputs input:invalid');
   malformedPrice.value = Boolean(invalid);
   if (priceError.value) {
-    (
-      invalid ?? event.currentTarget.querySelector('[aria-label="最低預算"]')
-    )?.focus();
+    (invalid ?? form.value.querySelector('[aria-label="最低預算"]'))?.focus();
     return;
   }
-
-  const { slug, city, min, max } = draft;
-  const { multiplier } = transaction.value;
-  window.history.replaceState(
-    { ...window.history.state, homeSearch: { slug, city, min, max } },
-    ''
-  );
-  emit('search', slug, {
-    cities: city ? [city] : [],
-    min_price:
-      min === '' ? undefined : Math.round(min * multiplier * 100) / 100,
-    max_price:
-      max === '' ? undefined : Math.round(max * multiplier * 100) / 100,
-  });
+  emit('search');
 }
 </script>
 
 <style scoped>
-.home-search {
+.property-search {
   padding: 0 1.25rem 1.25rem;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -250,7 +220,7 @@ function submit(event) {
 }
 .search-fields {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto auto;
   gap: 0.75rem;
 }
 .search-field {
@@ -269,7 +239,7 @@ function submit(event) {
   border-color: var(--color-focus);
   box-shadow: 0 0 0 1px var(--color-focus);
 }
-.search-field select,
+.region :deep(button[aria-expanded]),
 .budget-inputs input {
   background: var(--color-surface);
   color: var(--color-text);
@@ -278,8 +248,25 @@ function submit(event) {
   line-height: 1.5;
   min-width: 0;
 }
-.search-field select {
+.region :deep(button[aria-expanded]) {
   width: 100%;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+.region :deep(.location-options) {
+  width: max(100%, 19rem);
+  max-width: calc(100vw - 5rem);
+  left: -0.6rem;
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+.region :deep(button[aria-expanded]:focus-visible),
+.budget-inputs input:focus-visible {
+  outline: none;
+}
+.budget-inputs input:focus-visible {
+  border-bottom: 2px solid var(--color-focus);
 }
 .budget-unit {
   color: var(--color-text-muted);
@@ -327,7 +314,10 @@ function submit(event) {
   margin-top: 0.85rem;
   font-size: 0.8rem;
 }
-.condition {
+.condition,
+:slotted(.condition) {
+  max-width: 100%;
+  overflow-wrap: anywhere;
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
@@ -336,7 +326,8 @@ function submit(event) {
   background: var(--color-primary-soft);
   color: var(--color-primary-hover);
 }
-.condition:hover {
+.condition:hover,
+:slotted(.condition:hover) {
   background: #eadcf4;
 }
 .clear {
@@ -345,8 +336,8 @@ function submit(event) {
   text-underline-offset: 2px;
 }
 
-@media (max-width: 639px) {
-  .home-search {
+@media (max-width: 780px) {
+  .property-search {
     padding: 0 0.75rem 0.75rem;
   }
   .transactions {
@@ -357,7 +348,7 @@ function submit(event) {
     text-align: center;
   }
   .transaction span {
-    padding-inline: 0.45rem;
+    padding-inline: 0.1rem;
   }
   .search-fields {
     grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
@@ -367,7 +358,8 @@ function submit(event) {
     padding-inline: 0.55rem;
   }
   .search-submit {
-    grid-column: 1 / -1;
+    padding-inline: 0.45rem;
+    grid-column: 2;
   }
 }
 </style>

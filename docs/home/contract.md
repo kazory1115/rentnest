@@ -1,6 +1,6 @@
-# 搜尋優先的首頁｜契約 2.0
+# 搜尋優先的首頁｜契約 2.1
 
-2026-12-14 · [規則來源](decision_log.md) §1 · R-003
+2026-12-15 · [規則來源](decision_log.md) §1 · R-003
 
 ## 1. 範圍
 首頁 / 的搜尋草稿送到 /category/rent、/category/buy、/category/transfer 或 /category。查詢格式依 [搜尋契約](../search/contract.md)。
@@ -9,6 +9,8 @@
 資產盤點 → 原型比對 → 整合 → 回歸。切換前以原版本為回復基準。
 
 ## 3. 介面與資料
+R-004　首頁與列表共用搜尋列、地區選擇器、金額換算和進階篩選。兩個入口均保留關鍵字、類型、房衛、坪數、建築年份、樓層、租屋要求、特色、設備、家具、生活機能與交通。租屋使用元／月，買屋與頂讓使用萬元，傳輸統一使用元。舊網址的 city、district、price_range 可還原，新欄位優先。
+
 沿用 GET /api/attributes、/api/properties/popular 與 /api/properties。導覽例 /category/rent?cities=臺北市&max_price=25000，城市值從目錄選取，依搜尋契約測試序列化。
 
 ## 4. 權限與適用範圍

@@ -57,7 +57,7 @@ it('shares a single cold catalog request across startup, home, filter, and listi
   await flushPromises();
   expect(home.text()).toContain('測試分類');
   expect(form.text()).toContain('測試類型');
-  await filter.get('button').trigger('click');
+  await filter.get('button[aria-haspopup="dialog"]').trigger('click');
   expect(filter.text()).toContain('測試家具');
   expect(filter.text()).toContain('測試設備');
   expect(countCatalogRequests()).toBe(1);
@@ -78,7 +78,7 @@ it('retries a failed catalog once and lets the user select the recovered options
   await filter.get('[role="alert"] button').trigger('click');
   await flushPromises();
   expect(filter.find('[role="alert"]').exists()).toBe(false);
-  await filter.get('button').trigger('click');
+  await filter.get('button[aria-haspopup="dialog"]').trigger('click');
   expect(filter.text()).toContain('測試家具');
   const furniture = filter.get('input[type="checkbox"][value="31"]');
   await furniture.setValue(true);

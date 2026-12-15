@@ -93,10 +93,25 @@ function normalizeFilters(input) {
 }
 
 export function parseSearch(query, catalog, routeCategorySlug = '') {
+  // Keep existing shared links usable while emitting one canonical query.
+  const range =
+    typeof query.price_range === 'string'
+      ? query.price_range.split(',')
+      : query.price_range;
+  const compatible = {
+    ...query,
+    cities: query.cities ?? query.city,
+    districts: query.districts ?? query.district,
+    min_price: query.min_price ?? range?.[0],
+    max_price: query.max_price ?? range?.[1],
+  };
   const slug = routeCategorySlug || first(query.category) || '';
   const category = catalog.find((item) => item.slug === slug);
   return {
-    filters: { ...normalizeFilters(query), category_id: category?.id ?? null },
+    filters: {
+      ...normalizeFilters(compatible),
+      category_id: category?.id ?? null,
+    },
     page: positiveInteger(query.page) ?? 1,
     category,
     categoryNotFound: Boolean(slug && !category),

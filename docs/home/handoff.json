@@ -2,8 +2,8 @@
   "schema_version": 2,
   "ticket": "RN-HOME",
   "domain": "home",
-  "contract_version": "2.0",
-  "planning_round": 2,
+  "contract_version": "2.1",
+  "planning_round": 3,
   "phase": "completed",
   "updated_at": "2026-12-15",
   "docs_root": "docs/home",
@@ -17,17 +17,19 @@
   },
   "must_read_before_replan": "decision_log.md §2",
   "active_rules": [
-    "R-003"
+    "R-003",
+    "R-004"
   ],
   "pending_questions": [],
   "next_task": null,
   "progress": {
     "TASK-002": "done",
-    "TASK-003": "done"
+    "TASK-003": "done",
+    "TASK-004": "done"
   },
   "open_gaps": [],
   "verification": {
-    "latest": "隔離 npm test -- --no-cache 126 項與 npm run build 通過。新版 [390×844](mobile.png)／[1440×900](desktop.png) 搜尋按鈕底端 314／320px，首卡 413／473px，img 傳輸均 28030 bytes，LCP 中位數 336／340ms。實測搜尋、返回保留臺北市及點圖進入詳情，舊圖請求與建置殘留皆為零。",
+    "latest": "npm test -- --no-cache 通過 149 項，隔離 npm run build、變更檔 ESLint、npm run test:e2e 三角色通過。Chromium 390×844、1440×900 驗證首頁、進階搜尋、取消、切換交易與返回。localhost:5173 實測臺北市大安區、月租上限 25000、冷氣，列表 API 回傳 200，重開仍勾選冷氣。",
     "baseline": "git rev-parse --short HEAD = 2b74c42，F-001 已核對"
   },
   "git_policy": "Do not git add, commit, stage, unstage, reset, or change the existing index during documentation work."

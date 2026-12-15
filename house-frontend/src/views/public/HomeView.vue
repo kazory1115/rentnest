@@ -3,7 +3,7 @@
     <section class="search-section" aria-labelledby="home-heading">
       <div class="home-width">
         <h1 id="home-heading">找房，從這裡開始</h1>
-        <HomeSearch @search="search" />
+        <PropertyFilter home @search="search" />
       </div>
     </section>
 
@@ -56,7 +56,7 @@ import { useRouter } from 'vue-router';
 import { useAttributeStore } from '../../stores/attributes';
 import { buildSearchLocation } from '../../utils/propertySearch';
 import apiClient from '../../api';
-import HomeSearch from '../../components/HomeSearch.vue';
+import PropertyFilter from '../../components/PropertyFilter.vue';
 import PropertyList from '../../components/PropertyList.vue';
 import LoadingSkeleton from '../../components/common/LoadingSkeleton.vue';
 import LoadError from '../../components/common/LoadError.vue';
@@ -72,7 +72,7 @@ const search = (slug, filters) => {
   const categories = attributeStore.propertyCategories;
   const category = categories.find((item) => item.slug === slug);
   const location = buildSearchLocation({ ...filters, category_id: category?.id }, categories);
-  router.push(category ? location : { path: `/category/${slug}`, query: location.query });
+  router.push(!slug || category ? location : { path: `/category/${slug}`, query: location.query });
 };
 
 // 取得熱門物件

@@ -29,7 +29,9 @@
               <input
                 type="number"
                 v-model="minPriceInput"
-                @change="updatePriceModel"
+                aria-label="進階最低預算"
+                min="0"
+                step="any"
                 placeholder="最低"
                 class="min-w-0 w-full pl-3 pr-10 py-2 bg-white border-[var(--color-control-border)] rounded-lg shadow-sm text-center focus:ring-1 focus:ring-[var(--color-focus)] focus:border-[var(--color-focus)]"
               />
@@ -43,7 +45,9 @@
               <input
                 type="number"
                 v-model="maxPriceInput"
-                @change="updatePriceModel"
+                aria-label="進階最高預算"
+                min="0"
+                step="any"
                 placeholder="最高"
                 class="min-w-0 w-full pl-3 pr-10 py-2 bg-white border-[var(--color-control-border)] rounded-lg shadow-sm text-center focus:ring-1 focus:ring-[var(--color-focus)] focus:border-[var(--color-focus)]"
               />
@@ -87,15 +91,18 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed, ref, toRef } from 'vue';
+import { useBudgetInputs } from '../utils/searchBudget';
 import Slider from '@vueform/slider';
 
 const props = defineProps({ categorySlug: String });
 const priceRange = defineModel('priceRange', { type: Array, required: true });
 const minArea = defineModel('minArea', { type: [Number, String] });
 const maxArea = defineModel('maxArea', { type: [Number, String] });
-const minPriceInput = ref(null);
-const maxPriceInput = ref(null);
+const [minPriceInput, maxPriceInput] = useBudgetInputs(
+  priceRange,
+  toRef(props, 'categorySlug')
+);
 
 // --- 價格區間設定 ---
 
@@ -136,7 +143,6 @@ const priceConfig = computed(() => {
         sliderMax: 50000000,
         sliderStep: 100000,
         unitName: '萬',
-        unitMultiplier: 10000,
         format: (val) => `${Math.round(val / 10000)}萬`,
       };
     case 'transfer':
@@ -147,18 +153,16 @@ const priceConfig = computed(() => {
         sliderMax: 10000000,
         sliderStep: 50000,
         unitName: '萬',
-        unitMultiplier: 10000,
         format: (val) => `${Math.round(val / 10000)}萬`,
       };
     default:
       return {
         presets: rentPricePresets.value,
-        label: '租金 (NT$)',
-        rangeLabel: '租金範圍',
+        label: props.categorySlug === 'rent' ? '租金 (NT$)' : '價格 (NT$)',
+        rangeLabel: props.categorySlug === 'rent' ? '租金範圍' : '價格範圍',
         sliderMax: 100000,
         sliderStep: 1000,
         unitName: '元',
-        unitMultiplier: 1,
         format: (val) => (val >= 100000 ? '10萬+' : `${val}`),
       };
   }
@@ -178,29 +182,6 @@ const sliderPriceRange = computed({
   },
 });
 
-// --- 方法 & 監聽 ---
-
-function updatePriceModel() {
-  const { unitMultiplier } = priceConfig.value;
-  const min = Math.max(0, (Number(minPriceInput.value) || 0) * unitMultiplier);
-  const max =
-    maxPriceInput.value === '' || maxPriceInput.value === null
-      ? null
-      : Math.max(min, (Number(maxPriceInput.value) || 0) * unitMultiplier);
-  priceRange.value = [min, max];
-}
-
-watch(
-  priceRange,
-  ([min, max]) => {
-    const { unitMultiplier } = priceConfig.value;
-    minPriceInput.value = min / unitMultiplier;
-    maxPriceInput.value = max === null ? null : max / unitMultiplier;
-  },
-  { deep: true, immediate: true }
-);
-
-// 已啟用的篩選條件數量
 function setPriceRange([min, max]) {
   priceRange.value = [min, max >= 99999999 ? null : max];
 }

@@ -1,7 +1,8 @@
 <template>
-  <div class="relative">
+  <div ref="root" class="relative" @keydown.esc="dismiss">
     <button
       type="button"
+      ref="trigger"
       :aria-expanded="open"
       @click.stop="open = !open"
       class="w-full px-4 py-2.5 bg-white border border-[var(--color-control-border)] rounded-lg shadow-sm focus:ring-2 focus:ring-[var(--color-focus)] focus:border-[var(--color-focus)] text-left flex justify-between items-center"
@@ -23,7 +24,7 @@
       <div
         v-if="open"
         @click.stop
-        class="absolute z-20 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-xl flex"
+        class="location-options absolute z-20 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-xl flex"
         style="height: 300px"
       >
         <!-- Left Panel: Cities -->
@@ -108,7 +109,7 @@
 </template>
 
 <script setup>
-import { computed } from 'vue';
+import { computed, ref, onMounted, onUnmounted } from 'vue';
 import { taiwanLocations } from '../utils/taiwan-locations';
 import { districtSearchKey } from '../utils/propertySearch';
 
@@ -125,6 +126,26 @@ const districtsOfActiveCity = computed(() => {
       searchKey: districtSearchKey(city.name, district.name),
     })) ?? []
   );
+});
+
+const root = ref(null);
+const trigger = ref(null);
+function dismiss(event) {
+  if (!open.value) return;
+  event.stopPropagation();
+  open.value = false;
+  trigger.value.focus();
+}
+function outside(event) {
+  if (open.value && !root.value?.contains(event.target)) open.value = false;
+}
+onMounted(() => {
+  document.addEventListener('pointerdown', outside);
+  document.addEventListener('focusin', outside);
+});
+onUnmounted(() => {
+  document.removeEventListener('pointerdown', outside);
+  document.removeEventListener('focusin', outside);
 });
 
 // 各城市已選區域數量

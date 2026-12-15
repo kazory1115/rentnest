@@ -100,7 +100,7 @@ it('emits applied filter values and keeps edits out of the payload until apply',
       area_range: '0-20',
     },
   });
-  await wrapper.get('button').trigger('click');
+  await wrapper.get('button[aria-haspopup="dialog"]').trigger('click');
   await wrapper.get('[placeholder="標題、地址、描述..."]').setValue('新條件');
   await wrapper.get('[placeholder="最高"]').setValue('18000');
   await wrapper.get('[placeholder="最大"]').setValue('30');
@@ -143,7 +143,7 @@ it('shows, preserves, changes and clears a city selected on the home page', asyn
     defaultFilters: { cities: ['新北市'] },
   });
   expect(wrapper.get('[aria-label="已套用 1 個篩選條件"]').text()).toBe('1');
-  await wrapper.get('button').trigger('click');
+  await wrapper.get('button[aria-haspopup="dialog"]').trigger('click');
   await button(wrapper, '新北市').trigger('click');
   const wholeCity = () =>
     wrapper
@@ -159,7 +159,7 @@ it('shows, preserves, changes and clears a city selected on the home page', asyn
     district_keys: [],
   });
 
-  await wrapper.get('button').trigger('click');
+  await wrapper.get('button[aria-haspopup="dialog"]').trigger('click');
   await button(wrapper, '新北市').trigger('click');
   await wholeCity().setValue(false);
   await wrapper
@@ -174,7 +174,7 @@ it('shows, preserves, changes and clears a city selected on the home page', asyn
     district_keys: [],
   });
 
-  await wrapper.get('button').trigger('click');
+  await wrapper.get('button[aria-haspopup="dialog"]').trigger('click');
   await button(wrapper, '清除條件').trigger('click');
   await button(wrapper, '搜尋房屋').trigger('click');
   expect(wrapper.emitted('applyFilters').at(-1)[0]).toMatchObject({
