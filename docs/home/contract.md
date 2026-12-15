@@ -9,7 +9,7 @@
 資產盤點 → 原型比對 → 整合 → 回歸。切換前以原版本為回復基準。
 
 ## 3. 介面與資料
-沿用 GET /api/attributes、/api/properties/popular 與 /api/properties。候選導覽例 /category/rent?city=台北市&max_price=25000，城市值從目錄選取，依搜尋契約測試序列化。
+沿用 GET /api/attributes、/api/properties/popular 與 /api/properties。導覽例 /category/rent?cities=臺北市&max_price=25000，城市值從目錄選取，依搜尋契約測試序列化。
 
 ## 4. 權限與適用範圍
 訪客可看房源與搜尋。收藏與刊登仍走原登入、角色檢查。
