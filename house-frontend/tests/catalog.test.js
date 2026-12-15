@@ -8,21 +8,35 @@ import PropertyFilter from '../src/components/PropertyFilter.vue';
 import PropertyForm from '../src/components/PropertyForm.vue';
 
 vi.mock('../src/api', () => ({ default: { get: vi.fn() } }));
-vi.mock('vue-router', () => ({ useRouter: () => ({}), useRoute: () => ({ params: {} }) }));
+vi.mock('vue-router', () => ({
+  useRouter: () => ({}),
+  useRoute: () => ({ params: {} }),
+}));
 
-const countCatalogRequests = () => api.get.mock.calls.filter(([url]) => url === '/attributes').length;
+const countCatalogRequests = () =>
+  api.get.mock.calls.filter(([url]) => url === '/attributes').length;
 
 it('shares a single cold catalog request across startup, home, filter, and listing form', async () => {
   const pinia = createPinia();
   const attributes = useAttributeStore(pinia);
   let resolveCatalog;
-  const catalog = new Promise((resolve) => { resolveCatalog = resolve; });
+  const catalog = new Promise((resolve) => {
+    resolveCatalog = resolve;
+  });
   api.get.mockImplementation((url) => {
     if (url === '/attributes') return catalog;
     if (url === '/properties/popular') return Promise.resolve({ data: [] });
     return Promise.resolve({ data: { data: [] } });
   });
-  const global = { plugins: [pinia], stubs: { PropertyList: true, CheckboxGroup: true, Slider: true, RouterLink: true } };
+  const global = {
+    plugins: [pinia],
+    stubs: {
+      PropertyList: true,
+      CheckboxGroup: true,
+      Slider: true,
+      RouterLink: true,
+    },
+  };
 
   const startup = attributes.fetchAttributes();
   const home = mount(HomeView, { global });
@@ -31,12 +45,14 @@ it('shares a single cold catalog request across startup, home, filter, and listi
   await flushPromises();
   expect(countCatalogRequests()).toBe(1);
 
-  resolveCatalog({ data: {
-    property_categories: [{ id: 1, slug: 'rent', name: '測試分類' }],
-    property_types: [{ id: 2, name: '測試類型' }],
-    furniture: [{ id: 3, name: '測試家具' }],
-    amenities: [{ id: 4, name: '測試設備' }],
-  } });
+  resolveCatalog({
+    data: {
+      property_categories: [{ id: 1, slug: 'rent', name: '測試分類' }],
+      property_types: [{ id: 2, name: '測試類型' }],
+      furniture: [{ id: 3, name: '測試家具' }],
+      amenities: [{ id: 4, name: '測試設備' }],
+    },
+  });
   await startup;
   await flushPromises();
   expect(home.text()).toContain('測試分類');
@@ -56,7 +72,9 @@ it('retries a failed catalog once and lets the user select the recovered options
   expect(filter.get('[role="alert"]').text()).toContain('載入屬性資料失敗');
   expect(countCatalogRequests()).toBe(1);
 
-  api.get.mockResolvedValueOnce({ data: { furniture: [{ id: 31, name: '測試家具' }] } });
+  api.get.mockResolvedValueOnce({
+    data: { furniture: [{ id: 31, name: '測試家具' }] },
+  });
   await filter.get('[role="alert"] button').trigger('click');
   await flushPromises();
   expect(filter.find('[role="alert"]').exists()).toBe(false);

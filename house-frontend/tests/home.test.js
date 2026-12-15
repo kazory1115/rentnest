@@ -18,7 +18,10 @@ function mountHome() {
   return mount(HomeView, {
     global: {
       plugins: [createPinia()],
-      stubs: { RouterLink: { props: ['to'], template: '<a :href="to"><slot /></a>' }, PropertyList: true },
+      stubs: {
+        RouterLink: { props: ['to'], template: '<a :href="to"><slot /></a>' },
+        PropertyList: true,
+      },
     },
   });
 }
@@ -30,7 +33,8 @@ beforeEach(() => {
   window.history.replaceState({ position: 1 }, '');
   api.get.mockReset();
   api.get.mockImplementation((url) => {
-    if (url === '/attributes') return Promise.resolve({ data: { property_categories: categories } });
+    if (url === '/attributes')
+      return Promise.resolve({ data: { property_categories: categories } });
     if (url === '/properties/popular') return Promise.resolve({ data: [] });
     return Promise.resolve({ data: { data: [] } });
   });
@@ -40,16 +44,22 @@ it.each([
   ['rent', 'Rentals', '元／月', '25000', 25000],
   ['buy', 'Sales', '萬元', '1250.5', 12505000],
   ['transfer', 'Transfers', '萬元', '80', 800000],
-])('routes %s search with the displayed budget unit and city', async (slug, name, unit, price, max_price) => {
-  const home = mountHome();
-  await flushPromises();
-  await home.get(`[value="${slug}"]`).setValue();
-  expect(home.get('form').text()).toContain(unit);
-  await home.get('#home-city').setValue('臺北市');
-  await maxPrice(home).setValue(price);
-  await home.get('form').trigger('submit');
-  expect(push).toHaveBeenCalledWith({ name, query: { cities: ['臺北市'], max_price } });
-});
+])(
+  'routes %s search with the displayed budget unit and city',
+  async (slug, name, unit, price, max_price) => {
+    const home = mountHome();
+    await flushPromises();
+    await home.get(`[value="${slug}"]`).setValue();
+    expect(home.get('form').text()).toContain(unit);
+    await home.get('#home-city').setValue('臺北市');
+    await maxPrice(home).setValue(price);
+    await home.get('form').trigger('submit');
+    expect(push).toHaveBeenCalledWith({
+      name,
+      query: { cities: ['臺北市'], max_price },
+    });
+  }
+);
 
 it('restores the submitted conditions when returning to the same home history entry', async () => {
   const home = mountHome();
@@ -82,7 +92,9 @@ it('labels reversed budgets and allows submission after clearing the invalid ran
   await maxPrice(home).setValue('20000');
   await home.get('form').trigger('submit');
   expect(minPrice(home).attributes('aria-invalid')).toBe('true');
-  expect(home.get('form [role="alert"]').text()).toContain('最低預算須小於或等於最高預算');
+  expect(home.get('form [role="alert"]').text()).toContain(
+    '最低預算須小於或等於最高預算'
+  );
   expect(push).not.toHaveBeenCalled();
   await home.get('[aria-label="移除預算"]').trigger('click');
   await home.get('form').trigger('submit');
@@ -94,13 +106,18 @@ it('keeps search available while listings load and when listings and the catalog
   api.get.mockRejectedValue(new Error('Offline'));
   const home = mountHome();
   expect(home.find('[data-skeleton]').exists()).toBe(true);
-  expect(home.get('form button[type="submit"]').attributes('disabled')).toBeUndefined();
+  expect(
+    home.get('form button[type="submit"]').attributes('disabled')
+  ).toBeUndefined();
   await flushPromises();
   expect(home.get('[role="alert"]').text()).toContain('載入');
   await home.get('[value="transfer"]').setValue();
   await maxPrice(home).setValue('60');
   await home.get('form').trigger('submit');
-  expect(push).toHaveBeenCalledWith({ path: '/category/transfer', query: { max_price: 600000 } });
+  expect(push).toHaveBeenCalledWith({
+    path: '/category/transfer',
+    query: { max_price: 600000 },
+  });
 });
 
 it('shows a zero-listings state while retaining category entry links', async () => {
@@ -114,7 +131,9 @@ it('shows a zero-listings state while retaining category entry links', async () 
 it('uses compact cards for popular and recent properties', async () => {
   mountHome();
   await flushPromises();
-  expect(api.get).toHaveBeenCalledWith('/properties/popular', { params: { view: 'card' } });
+  expect(api.get).toHaveBeenCalledWith('/properties/popular', {
+    params: { view: 'card' },
+  });
   for (const category of categories) {
     expect(api.get).toHaveBeenCalledWith('/properties', {
       params: { view: 'card', category_id: category.id, limit: 6 },

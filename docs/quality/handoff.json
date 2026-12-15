@@ -4,8 +4,8 @@
   "domain": "quality",
   "contract_version": "1.0",
   "planning_round": 1,
-  "phase": "planning",
-  "updated_at": "2026-12-14",
+  "phase": "completed",
+  "updated_at": "2026-12-15",
   "docs_root": "docs/quality",
   "authoritative_docs": {
     "index": "README.md",
@@ -19,19 +19,15 @@
   "active_rules": [
     "R-001"
   ],
-  "pending_questions": [
-    "Q-001 Playwright 每次 PR 執行或先排程執行？ 阻擋 R-001、TASK-002"
-  ],
-  "next_task": "TASK-001",
+  "pending_questions": [],
+  "next_task": null,
   "progress": {
-    "TASK-001": "todo",
-    "TASK-002": "blocked"
+    "TASK-001": "done",
+    "TASK-002": "done"
   },
-  "open_gaps": [
-    "TASK-001 盤點 lockfile、PHP 擴充及 Node 版本，分別執行既有測試，記錄 lint 基線"
-  ],
+  "open_gaps": [],
   "verification": {
-    "latest": "pending, TASK-001",
+    "latest": "隔離目錄依鎖檔執行 npm ci、composer install，核對 281 個專案檔案。npm test 通過 146 項，npm run build 成功。PHP 8.5.13、Node 24.12.0，php artisan test --compact 通過 94 項、629 斷言。npm run test:e2e 通過找房者、屋主、管理員 3 項，包含登入返回、收藏重載、403 及登出後 401。",
     "baseline": "git rev-parse --short HEAD = 2b74c42，F-001 已核對"
   },
   "git_policy": "Do not git add, commit, stage, unstage, reset, or change the existing index during documentation work."

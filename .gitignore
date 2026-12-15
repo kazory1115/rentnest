@@ -19,3 +19,5 @@ auth.json
 !/house-backend/storage/app/**/.gitignore
 .verification/
 .backups/
+/house-frontend/e2e-report/
+/house-frontend/test-results/

@@ -23,9 +23,7 @@
   </div>
   <!-- 地區 -->
   <div>
-    <label
-      for="district"
-      class="block text-sm font-medium text-gray-600 mb-1"
+    <label for="district" class="block text-sm font-medium text-gray-600 mb-1"
       >地區</label
     >
     <select
@@ -47,9 +45,7 @@
   </div>
   <!-- 地址 -->
   <div class="md:col-span-2">
-    <label
-      for="address"
-      class="block text-sm font-medium text-gray-600 mb-1"
+    <label for="address" class="block text-sm font-medium text-gray-600 mb-1"
       >詳細地址</label
     >
     <input
@@ -70,5 +66,9 @@ import { taiwanLocations } from '../utils/taiwan-locations';
 const city = defineModel('city', { type: String, required: true });
 const district = defineModel('district', { type: String, required: true });
 const address = defineModel('address', { type: String, required: true });
-const districts = computed(() => taiwanLocations.find((location) => location.name === city.value)?.districts ?? []);
+const districts = computed(
+  () =>
+    taiwanLocations.find((location) => location.name === city.value)
+      ?.districts ?? []
+);
 </script>

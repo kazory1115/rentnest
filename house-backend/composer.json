@@ -13,6 +13,7 @@
     },
     "require-dev": {
         "fakerphp/faker": "^1.24",
+        "larastan/larastan": "^3.10",
         "laravel/pail": "^1.2.2",
         "laravel/pint": "^1.13",
         "laravel/sail": "^1.41",
@@ -55,7 +56,9 @@
         "test": [
             "@php artisan config:clear --ansi",
             "@php artisan test"
-        ]
+        ],
+        "lint:types": "@php vendor/bin/phpstan analyse --memory-limit=512M --no-progress",
+        "lint:types:baseline": "@php vendor/bin/phpstan analyse --memory-limit=512M app tests/Feature tests/Unit --no-progress"
     },
     "extra": {
         "laravel": {

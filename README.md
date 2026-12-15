@@ -183,7 +183,21 @@ npm run build
 
 後端測試使用 SQLite `:memory:`，涵蓋認證與角色權限、物件篩選與分頁、收藏隔離、圖片替換與回滾、Repository 交易及展示資料初始化。
 
-前端使用 Vitest、Vue Test Utils 與 happy-dom，涵蓋登入／收藏／物件狀態、API 權杖、分頁、圖片、建置網址預設值，以及頁面骨架的載入、錯誤與重試切換。測試使用模擬 API，不需啟動 Docker 或連線資料庫；`npm run test:watch` 可在開發時持續執行。瀏覽器端的完整操作流程仍需另外驗收。
+前端使用 Vitest、Vue Test Utils 與 happy-dom，涵蓋登入／收藏／物件狀態、API 權杖、分頁、圖片、建置網址預設值，以及頁面骨架的載入、錯誤與重試切換。測試使用模擬 API，不需啟動 Docker 或連線資料庫；`npm run test:watch` 可在開發時持續執行。登入、搜尋、收藏、登出與角色權限另有 Chromium 測試。
+
+### 瀏覽器回歸
+
+使用 Node 24、PHP 8.5 及 SQLite 擴充。在 house-backend 執行 `composer install`，再到 house-frontend 依序執行以下指令。若 PHP 不在 PATH，可先將 RENTNEST_E2E_PHP 設為執行檔的絕對路徑。
+
+```sh
+npm ci
+npx playwright install chromium
+npm run test:e2e
+```
+
+測試會在本機隨機連接埠啟動 Laravel 和 Vite，使用暫存 SQLite、一次性金鑰和測試帳號。結束時會清除暫存環境。失敗可查 `house-frontend/e2e-report/steps.json` 的測例、步驟及行號。外部資源會被阻擋，版面另以[畫面對照](docs/design-system/status.md)驗收。
+
+[GitHub Actions](.github/workflows/quality.yml) 在 PR、推送 main 或手動觸發時平行跑後端、前端與 Chromium。E2E 程式的 Pint、Larastan、ESLint 和 Prettier 必須通過。舊程式的全量檢查先單列，詳見[基線與驗證紀錄](docs/quality/status.md)。
 
 資料載入統一使用 `components/common/LoadingSkeleton.vue`，提供卡片、列表、表格、詳情、個人資料、表單、選單與地圖版型；動畫會遵循減少動態效果的系統偏好。
 

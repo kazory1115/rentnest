@@ -9,15 +9,26 @@ import { useAuthStore } from '../src/stores/auth';
 const { profileMounted } = vi.hoisted(() => ({ profileMounted: vi.fn() }));
 vi.mock('../src/api', () => ({ default: { get: vi.fn(), post: vi.fn() } }));
 vi.mock('../src/stores/favorite', () => ({
-  useFavoriteStore: () => ({ fetchFavorites: vi.fn(), clearFavorites: vi.fn() }),
+  useFavoriteStore: () => ({
+    fetchFavorites: vi.fn(),
+    clearFavorites: vi.fn(),
+  }),
 }));
-vi.mock('../src/views/public/HomeView.vue', () => ({ default: { template: '<p>Public home</p>' } }));
-vi.mock('../src/views/shared/UserProfileView.vue', () => ({ default: {
-  mounted: profileMounted,
-  template: '<p>Private profile</p>',
-} }));
-vi.mock('../src/views/owner/UserDashboardView.vue', () => ({ default: { template: '<p>Owner dashboard</p>' } }));
-vi.mock('../src/views/admin/PropertyManagementView.vue', () => ({ default: { template: '<p>Admin dashboard</p>' } }));
+vi.mock('../src/views/public/HomeView.vue', () => ({
+  default: { template: '<p>Public home</p>' },
+}));
+vi.mock('../src/views/shared/UserProfileView.vue', () => ({
+  default: {
+    mounted: profileMounted,
+    template: '<p>Private profile</p>',
+  },
+}));
+vi.mock('../src/views/owner/UserDashboardView.vue', () => ({
+  default: { template: '<p>Owner dashboard</p>' },
+}));
+vi.mock('../src/views/admin/PropertyManagementView.vue', () => ({
+  default: { template: '<p>Admin dashboard</p>' },
+}));
 
 let pinia;
 beforeEach(async () => {
@@ -28,13 +39,19 @@ beforeEach(async () => {
 });
 
 function mountApp() {
-  return mount(App, { global: { plugins: [pinia, router], stubs: { Header: true, Footer: true } } });
+  return mount(App, {
+    global: { plugins: [pinia, router], stubs: { Header: true, Footer: true } },
+  });
 }
 
 it('keeps protected content unmounted during a failed restore and retries on the same URL', async () => {
   localStorage.setItem('jwt_token', 'saved-token');
   let rejectRestore;
-  api.get.mockReturnValueOnce(new Promise((_, reject) => { rejectRestore = reject; }));
+  api.get.mockReturnValueOnce(
+    new Promise((_, reject) => {
+      rejectRestore = reject;
+    })
+  );
   const auth = useAuthStore();
   const startup = auth.restoreSession();
   const wrapper = mountApp();
@@ -46,7 +63,9 @@ it('keeps protected content unmounted during a failed restore and retries on the
   rejectRestore({ response: { status: 503 } });
   await Promise.all([navigation, startup]);
   expect(router.currentRoute.value.fullPath).toBe('/profile?tab=contact#info');
-  expect(wrapper.get('[role="alert"]').text()).toContain('目前無法驗證登入狀態');
+  expect(wrapper.get('[role="alert"]').text()).toContain(
+    '目前無法驗證登入狀態'
+  );
   expect(profileMounted).not.toHaveBeenCalled();
 
   api.get.mockResolvedValueOnce({ data: { id: 1, role: 'seeker' } });
@@ -60,7 +79,9 @@ it('keeps protected content unmounted during a failed restore and retries on the
 
 it('redirects to Login when the retry returns 401 and preserves the requested page', async () => {
   localStorage.setItem('jwt_token', 'saved-token');
-  api.get.mockRejectedValueOnce({ code: 'ERR_NETWORK' }).mockRejectedValueOnce({ response: { status: 401 } });
+  api.get
+    .mockRejectedValueOnce({ code: 'ERR_NETWORK' })
+    .mockRejectedValueOnce({ response: { status: 401 } });
   const wrapper = mountApp();
   await router.push('/profile?tab=contact');
   await wrapper.get('[role="alert"] button').trigger('click');
@@ -71,7 +92,9 @@ it('redirects to Login when the retry returns 401 and preserves the requested pa
   expect(localStorage.getItem('jwt_token')).toBeNull();
   expect(profileMounted).not.toHaveBeenCalled();
 
-  api.post.mockResolvedValueOnce({ data: { access_token: 'new-token', user: { id: 1, role: 'seeker' } } });
+  api.post.mockResolvedValueOnce({
+    data: { access_token: 'new-token', user: { id: 1, role: 'seeker' } },
+  });
   await wrapper.get('#email').setValue('user@example.test');
   await wrapper.get('#password').setValue('password');
   await wrapper.get('form').trigger('submit');

@@ -15,10 +15,13 @@ beforeEach(() => {
 function catalogRequest() {
   let resolve;
   let reject;
-  api.get.mockImplementationOnce(() => new Promise((onSuccess, onFailure) => {
-    resolve = onSuccess;
-    reject = onFailure;
-  }));
+  api.get.mockImplementationOnce(
+    () =>
+      new Promise((onSuccess, onFailure) => {
+        resolve = onSuccess;
+        reject = onFailure;
+      })
+  );
   return {
     resolve: (data) => resolve({ data }),
     reject: () => reject(new Error('Offline')),
@@ -43,8 +46,13 @@ it('caches successful empty data for the current Pinia instance', async () => {
 
 it('retries failures and shares the retry across concurrent readers', async () => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
-  api.get.mockRejectedValueOnce({ response: { data: { message: '暫時無法載入' } } });
-  await Promise.all([attributes.ensureAttributes(), attributes.fetchAttributes()]);
+  api.get.mockRejectedValueOnce({
+    response: { data: { message: '暫時無法載入' } },
+  });
+  await Promise.all([
+    attributes.ensureAttributes(),
+    attributes.fetchAttributes(),
+  ]);
   expect(attributes.isLoading).toBe(false);
   expect(attributes.hasLoaded).toBe(false);
   expect(attributes.error).toBe('暫時無法載入');
@@ -52,7 +60,10 @@ it('retries failures and shares the retry across concurrent readers', async () =
 
   const furniture = [{ id: 1, name: '沙發' }];
   api.get.mockResolvedValueOnce({ data: { furniture } });
-  await Promise.all([attributes.ensureAttributes(), attributes.ensureAttributes()]);
+  await Promise.all([
+    attributes.ensureAttributes(),
+    attributes.ensureAttributes(),
+  ]);
   expect(attributes.error).toBeNull();
   expect(attributes.hasLoaded).toBe(true);
   expect(attributes.furniture).toEqual(furniture);
@@ -63,7 +74,11 @@ it('bypasses successful cache on forced refresh and shares the new request', asy
   api.get.mockResolvedValueOnce({ data: {} });
   await attributes.ensureAttributes();
   const fresh = catalogRequest();
-  const requests = [attributes.ensureAttributes({ force: true }), attributes.fetchAttributes(), attributes.ensureAttributes({ force: true })];
+  const requests = [
+    attributes.ensureAttributes({ force: true }),
+    attributes.fetchAttributes(),
+    attributes.ensureAttributes({ force: true }),
+  ];
   expect(attributes.isLoading).toBe(true);
   await Promise.resolve();
   expect(api.get).toHaveBeenCalledTimes(2);
@@ -79,34 +94,42 @@ it('reloads a successful catalog on the first read after invalidation', async ()
   attributes.invalidateAttributes();
   expect(attributes.hasLoaded).toBe(false);
   expect(api.get).toHaveBeenCalledTimes(1);
-  api.get.mockResolvedValueOnce({ data: { property_categories: [{ id: 2, name: '更新的分類' }] } });
+  api.get.mockResolvedValueOnce({
+    data: { property_categories: [{ id: 2, name: '更新的分類' }] },
+  });
   await attributes.ensureAttributes();
   expect(api.get).toHaveBeenCalledTimes(2);
-  expect(attributes.propertyCategories).toEqual([{ id: 2, name: '更新的分類' }]);
+  expect(attributes.propertyCategories).toEqual([
+    { id: 2, name: '更新的分類' },
+  ]);
 });
 
-it.each(['resolves', 'rejects'])('keeps the fresh catalog when an invalidated request later %s', async (outcome) => {
-  const stale = catalogRequest();
-  const beforeUpdate = attributes.ensureAttributes();
-  await Promise.resolve();
+it.each(['resolves', 'rejects'])(
+  'keeps the fresh catalog when an invalidated request later %s',
+  async (outcome) => {
+    const stale = catalogRequest();
+    const beforeUpdate = attributes.ensureAttributes();
+    await Promise.resolve();
 
-  const fresh = catalogRequest();
-  attributes.invalidateAttributes();
-  const afterUpdate = attributes.ensureAttributes({ force: true });
-  await Promise.resolve();
-  expect(api.get).toHaveBeenCalledTimes(2);
-  const features = [{ id: 2, name: '更新的特色' }];
-  fresh.resolve({ features });
-  await Promise.all([beforeUpdate, afterUpdate]);
+    const fresh = catalogRequest();
+    attributes.invalidateAttributes();
+    const afterUpdate = attributes.ensureAttributes({ force: true });
+    await Promise.resolve();
+    expect(api.get).toHaveBeenCalledTimes(2);
+    const features = [{ id: 2, name: '更新的特色' }];
+    fresh.resolve({ features });
+    await Promise.all([beforeUpdate, afterUpdate]);
 
-  if (outcome === 'resolves') stale.resolve({ features: [{ id: 1, name: '過時的特色' }] });
-  else stale.reject();
-  await Promise.resolve();
-  expect(attributes.features).toEqual(features);
-  expect(attributes.hasLoaded).toBe(true);
-  expect(attributes.isLoading).toBe(false);
-  expect(attributes.error).toBeNull();
-});
+    if (outcome === 'resolves')
+      stale.resolve({ features: [{ id: 1, name: '過時的特色' }] });
+    else stale.reject();
+    await Promise.resolve();
+    expect(attributes.features).toEqual(features);
+    expect(attributes.hasLoaded).toBe(true);
+    expect(attributes.isLoading).toBe(false);
+    expect(attributes.error).toBeNull();
+  }
+);
 
 it('keeps the catalog loading while the replacement request is pending', async () => {
   const stale = catalogRequest();

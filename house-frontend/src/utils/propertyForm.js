@@ -44,9 +44,12 @@ export function propertyToDraft(property) {
     feature_ids: property.features?.map((item) => item.id) ?? [],
     furniture_ids: property.furniture?.map((item) => item.id) ?? [],
     amenity_ids: property.amenities?.map((item) => item.id) ?? [],
-    living_convenience_ids: property.living_conveniences?.map((item) => item.id) ?? [],
-    transportation_option_ids: property.transportation_options?.map((item) => item.id) ?? [],
-    identity_requirement_ids: property.identity_requirements?.map((item) => item.id) ?? [],
+    living_convenience_ids:
+      property.living_conveniences?.map((item) => item.id) ?? [],
+    transportation_option_ids:
+      property.transportation_options?.map((item) => item.id) ?? [],
+    identity_requirement_ids:
+      property.identity_requirements?.map((item) => item.id) ?? [],
   };
 }
 

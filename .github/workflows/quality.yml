@@ -1,0 +1,113 @@
+name: Quality checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: house-backend
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ':memory:'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: mbstring, intl, gd, pdo_sqlite, sqlite3
+          coverage: none
+        env:
+          update: true
+      - run: composer install --no-interaction --prefer-dist
+      - name: Pint smoke-test checks
+        run: vendor/bin/pint --test --format=compact tests/E2E
+      - name: Larastan smoke-test checks
+        run: composer lint:types
+      - name: Pint baseline
+        continue-on-error: true
+        run: vendor/bin/pint --test --format=compact app tests/Feature tests/Unit
+      - name: Larastan baseline
+        continue-on-error: true
+        run: composer lint:types:baseline
+      - name: PHPUnit in memory
+        run: php artisan test --compact
+
+  frontend:
+    name: Frontend regression and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: house-frontend
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: house-frontend/package-lock.json
+      - run: npm ci
+      - name: ESLint smoke-test checks
+        run: npm run lint:e2e
+      - name: Prettier smoke-test checks
+        run: npm run format:check
+      - name: ESLint baseline
+        continue-on-error: true
+        run: npm run lint:baseline
+      - name: Prettier baseline
+        continue-on-error: true
+        run: npm run format:baseline
+      - run: npm test
+      - run: npm run build
+
+  browser:
+    name: Chromium smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: mbstring, intl, gd, pdo_sqlite, sqlite3
+          coverage: none
+        env:
+          update: true
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: house-frontend/package-lock.json
+      - run: composer install --no-interaction --prefer-dist
+        working-directory: house-backend
+      - run: npm ci
+        working-directory: house-frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: house-frontend
+      - run: npm run test:e2e
+        working-directory: house-frontend
+      - name: Save credential-free browser step report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: browser-smoke-${{ github.sha }}
+          path: house-frontend/e2e-report/steps.json
+          if-no-files-found: ignore
