@@ -5,8 +5,8 @@ namespace App\Services\Property;
 use App\Models\Property;
 use App\Models\User;
 use App\Repositories\Contracts\PropertyRepository;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class PropertyQueryService
 {

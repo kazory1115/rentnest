@@ -5,9 +5,9 @@ namespace App\Repositories\Eloquent;
 use App\Models\Property;
 use App\Models\User;
 use App\Repositories\Contracts\PropertyRepository;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class EloquentPropertyRepository implements PropertyRepository
 {

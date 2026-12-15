@@ -15,6 +15,8 @@ TASK-001、TASK-002 已完成。
 - 2026-12-15，起始版本 2b74c42。PHP 8.5.13、SQLite :memory:，PROPERTY_CARD_PROFILE=1。12 筆各 4 圖，舊版 12 SQL／30713 bytes。主查詢使用 properties_location_index，created_at 排序需暫存 B-tree。
 - 隔離 PHPUnit --filter=Property 通過 52 項 308 斷言。卡片 4 SQL／4292 bytes，limit=1 仍 4 SQL，驗證分頁、排序、首圖、完整詳情、本人隔離、臺／台別名、422 和 404。隔離 npm test -- --no-cache 131 項與 npm run build 通過。
 
+- Larastan 比對 2b74c42 後，將分頁回傳型別對齊 Laravel 實際提供 through 的 LengthAwarePaginator。全量檢查回到原有 53 項，php artisan test --compact 通過 94 項、629 斷言。
+
 ## 4. 待辦
 本輪無。
 

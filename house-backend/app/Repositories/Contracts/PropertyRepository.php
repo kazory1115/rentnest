@@ -4,8 +4,8 @@ namespace App\Repositories\Contracts;
 
 use App\Models\Property;
 use App\Models\User;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 interface PropertyRepository
 {

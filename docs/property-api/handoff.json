@@ -27,7 +27,7 @@
   },
   "open_gaps": [],
   "verification": {
-    "latest": "隔離 PHPUnit --filter=Property 通過 52 項 308 斷言。卡片 4 SQL／4292 bytes，limit=1 仍 4 SQL，驗證分頁、排序、首圖、完整詳情、本人隔離、臺／台別名、422 和 404。隔離 npm test -- --no-cache 131 項與 npm run build 通過。",
+    "latest": "隔離 PHPUnit --filter=Property 通過 52 項 308 斷言。卡片 4 SQL／4292 bytes，limit=1 仍 4 SQL，驗證分頁、排序、首圖、完整詳情、本人隔離、臺／台別名、422 和 404。隔離 npm test -- --no-cache 131 項與 npm run build 通過。Larastan 比對 2b74c42 後，將分頁回傳型別對齊 Laravel 實際提供 through 的 LengthAwarePaginator。全量檢查回到原有 53 項，php artisan test --compact 通過 94 項、629 斷言。",
     "baseline": "git rev-parse --short HEAD = 2b74c42，F-001 已核對"
   },
   "git_policy": "Do not git add, commit, stage, unstage, reset, or change the existing index during documentation work."
