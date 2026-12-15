@@ -34,12 +34,12 @@ jobs:
           update: true
       - run: composer install --no-interaction --prefer-dist
       - name: Pint smoke-test checks
-        run: vendor/bin/pint --test --format=compact tests/E2E
+        run: vendor/bin/pint --test tests/E2E
       - name: Larastan smoke-test checks
         run: composer lint:types
       - name: Pint baseline
         continue-on-error: true
-        run: vendor/bin/pint --test --format=compact app tests/Feature tests/Unit
+        run: vendor/bin/pint --test app tests/Feature tests/Unit
       - name: Larastan baseline
         continue-on-error: true
         run: composer lint:types:baseline
@@ -78,7 +78,8 @@ jobs:
 
   browser:
     name: Chromium smoke
-    runs-on: ubuntu-latest
+    # Playwright 1.57.0 lacks Chromium dependencies for Ubuntu 26.04.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
