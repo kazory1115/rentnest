@@ -3,6 +3,7 @@
 # Local settings and credentials; only sanitized examples belong in Git.
 .env
 .env.*
+*.env
 !.env.example
 !house-backend/.env.testing
 auth.json

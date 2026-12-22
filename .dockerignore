@@ -4,6 +4,11 @@
 **/dist
 **/.env
 **/.env.*
+**/*.env
+**/*.pem
+**/*.key
+**/*.sql.gz
+**/uploads.tar
 !**/.env.example
 !house-backend/.env.testing
 **/auth.json
