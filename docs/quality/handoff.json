@@ -3,9 +3,9 @@
   "ticket": "RN-QUALITY",
   "domain": "quality",
   "contract_version": "1.0",
-  "planning_round": 1,
+  "planning_round": 4,
   "phase": "completed",
-  "updated_at": "2026-12-15",
+  "updated_at": "2026-12-22",
   "docs_root": "docs/quality",
   "authoritative_docs": {
     "index": "README.md",
@@ -23,11 +23,14 @@
   "next_task": null,
   "progress": {
     "TASK-001": "done",
-    "TASK-002": "done"
+    "TASK-002": "done",
+    "TASK-003": "done",
+    "TASK-004": "done",
+    "TASK-005": "done"
   },
   "open_gaps": [],
   "verification": {
-    "latest": "隔離目錄依鎖檔執行 npm ci、composer install，核對 281 個專案檔案。npm test 通過 146 項，npm run build 成功。PHP 8.5.13、Node 24.12.0，php artisan test --compact 通過 94 項、629 斷言。npm run test:e2e 通過找房者、屋主、管理員 3 項，包含登入返回、收藏重載、403 及登出後 401。",
+    "latest": "Chromium 11 項、Vitest 149 項、ESLint、Prettier 與前端建置通過。正式映像與本機字型驗收詳見 status.md 第 4 輪。",
     "baseline": "git rev-parse --short HEAD = 2b74c42，F-001 已核對"
   },
   "git_policy": "Do not git add, commit, stage, unstage, reset, or change the existing index during documentation work."

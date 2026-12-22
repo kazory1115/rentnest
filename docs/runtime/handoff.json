@@ -3,9 +3,9 @@
   "ticket": "RN-RUNTIME",
   "domain": "runtime",
   "contract_version": "1.0",
-  "planning_round": 1,
+  "planning_round": 2,
   "phase": "completed",
-  "updated_at": "2026-12-14",
+  "updated_at": "2026-12-22",
   "docs_root": "docs/runtime",
   "authoritative_docs": {
     "index": "README.md",
@@ -23,11 +23,14 @@
   "next_task": null,
   "progress": {
     "TASK-001": "done",
-    "TASK-002": "done"
+    "TASK-002": "done",
+    "TASK-003": "done"
   },
-  "open_gaps": [],
+  "open_gaps": [
+    "正式主機 HTTPS、首位管理員、異地備份與監控尚未配置。"
+  ],
   "verification": {
-    "latest": "docker compose --profile scheduler config --quiet、nginx -t、schedule:list 通過。隔離 Nginx 分類及測試圖 200、缺 dist 503。Chromium 直訪 8000 顯示租屋列表，/api/attributes 200。隔離 Vite 15173 熱更新保留頁面狀態，還原並建置後 18000 預覽同文。PHPUnit --filter=PropertyImageCleanup|pending_image_cleanup 通過 3 項 18 斷言，模擬磁碟故障後兩輪只刪除一次。",
+    "latest": "WSL 隔離部署通過建置、MySQL 初始化、Nginx 與 API、排程及跨專案資料庫和圖片還原。PHPUnit 95 項通過。詳見 status.md 與 production.md。",
     "baseline": "git rev-parse --short HEAD = 2b74c42，F-001 已核對"
   },
   "git_policy": "Do not git add, commit, stage, unstage, reset, or change the existing index during documentation work."

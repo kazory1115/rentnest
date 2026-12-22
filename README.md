@@ -183,7 +183,7 @@ npm run build
 
 後端測試使用 SQLite `:memory:`，涵蓋認證與角色權限、物件篩選與分頁、收藏隔離、圖片替換與回滾、Repository 交易及展示資料初始化。
 
-前端使用 Vitest、Vue Test Utils 與 happy-dom，涵蓋登入／收藏／物件狀態、API 權杖、分頁、圖片、建置網址預設值，以及頁面骨架的載入、錯誤與重試切換。測試使用模擬 API，不需啟動 Docker 或連線資料庫；`npm run test:watch` 可在開發時持續執行。登入、搜尋、收藏、登出與角色權限另有 Chromium 測試。
+前端使用 Vitest、Vue Test Utils 與 happy-dom，涵蓋登入／收藏／物件狀態、API 權杖、分頁、圖片、建置網址預設值，以及頁面骨架的載入、錯誤與重試切換。測試使用模擬 API，不需啟動 Docker 或連線資料庫；`npm run test:watch` 可在開發時持續執行。Chromium 另驗證註冊、登入、個人資料、搜尋、收藏、三類物件刊登與圖片上傳、帳號管理、角色權限及登出。
 
 ### 瀏覽器回歸
 
@@ -197,7 +197,7 @@ npm run test:e2e
 
 測試會在本機隨機連接埠啟動 Laravel 和 Vite，使用暫存 SQLite、一次性金鑰和測試帳號。結束時會清除暫存環境。失敗可查 `house-frontend/e2e-report/steps.json` 的測例、步驟及行號。外部資源會被阻擋，版面另以[畫面對照](docs/design-system/status.md)驗收。
 
-[GitHub Actions](.github/workflows/quality.yml) 在 PR、推送 main 或手動觸發時平行跑後端、前端與 Chromium。E2E 程式的 Pint、Larastan、ESLint 和 Prettier 必須通過。舊程式的全量檢查先單列，詳見[基線與驗證紀錄](docs/quality/status.md)。
+[GitHub Actions](.github/workflows/quality.yml) 在 PR、推送 main 或手動觸發時平行跑後端、前端與 Chromium。E2E、應用程式及測試的靜態檢查與格式檢查都必須通過。詳見[驗證紀錄](docs/quality/status.md)。
 
 資料載入統一使用 `components/common/LoadingSkeleton.vue`，提供卡片、列表、表格、詳情、個人資料、表單、選單與地圖版型；動畫會遵循減少動態效果的系統偏好。
 
@@ -205,6 +205,6 @@ npm run test:e2e
 
 ## 授權與素材
 
-專案程式碼採 [MIT License](LICENSE)；第三方套件、CDN、地圖與素材說明見 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。CDN 樣式、圖示與地圖圖磚需要外部網路。
+專案程式碼採 [MIT License](LICENSE)；第三方套件、字型、地圖與素材說明見 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。Tailwind CSS 與 Font Awesome 字型由 Vite 建置並從同站載入，地圖圖磚仍需連線至 OpenStreetMap。
 
-目前提供本機開發與展示設定；正式部署需另外設定 HTTPS、關閉 `APP_DEBUG` 並管理環境金鑰。
+另提供[單機部署、備份與還原指南](docs/runtime/production.md)。正式配置使用獨立映像與資料卷，需由主機提供 HTTPS 反向代理和環境金鑰。
