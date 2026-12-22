@@ -2,13 +2,20 @@
   <div class="rn-page rn-interactive flex min-h-screen items-center py-8">
     <div class="rn-container">
       <div class="rn-surface mx-auto max-w-md rounded-2xl p-6 shadow-sm sm:p-8">
-        <router-link to="/" class="mb-7 flex justify-center" aria-label="RentNest 首頁"><BrandLogo :size="36" /></router-link>
+        <router-link
+          to="/"
+          class="mb-7 flex justify-center"
+          aria-label="RentNest 首頁"
+          ><BrandLogo :size="36"
+        /></router-link>
         <h1 class="text-2xl font-bold mb-6 text-center">
-          <i class="fas fa-sign-in-alt mr-2"></i>會員登入
+          <i class="fas fa-sign-in-alt mr-2" aria-hidden="true"></i>會員登入
         </h1>
         <form @submit.prevent="handleLogin">
           <div class="mb-4">
-            <label for="email" class="block text-gray-700 text-sm font-bold mb-2"
+            <label
+              for="email"
+              class="block text-gray-700 text-sm font-bold mb-2"
               >Email:</label
             >
             <input
@@ -35,20 +42,20 @@
               required
             />
           </div>
-          <p v-if="submitError" class="rn-error-message mb-4 p-3" role="alert"><i class="fas fa-circle-exclamation mr-2" aria-hidden="true"></i>{{ submitError }}</p>
+          <p v-if="submitError" class="rn-error-message mb-4 p-3" role="alert">
+            <i class="fas fa-circle-exclamation mr-2" aria-hidden="true"></i
+            >{{ submitError }}
+          </p>
           <div class="flex flex-wrap items-center justify-between gap-4">
-            <button
-              type="submit"
-              class="rn-primary"
-              :disabled="isSubmitting"
-            >
-              <i class="fas fa-sign-in-alt mr-2" aria-hidden="true"></i>{{ isSubmitting ? '登入中…' : '登入' }}
+            <button type="submit" class="rn-primary" :disabled="isSubmitting">
+              <i class="fas fa-sign-in-alt mr-2" aria-hidden="true"></i
+              >{{ isSubmitting ? '登入中…' : '登入' }}
             </button>
             <router-link
               to="/register"
               class="rn-link inline-block align-baseline text-sm font-bold"
             >
-              <i class="fas fa-user-plus mr-1"></i>註冊新帳號
+              <i class="fas fa-user-plus mr-1" aria-hidden="true"></i>註冊新帳號
             </router-link>
           </div>
         </form>
@@ -78,15 +85,21 @@ const handleLogin = async () => {
   try {
     await authStore.login(email.value, password.value);
     const redirect = route.query.redirect;
-    if (typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//') && router.resolve(redirect).meta.requiresAuth) {
+    if (
+      typeof redirect === 'string' &&
+      redirect.startsWith('/') &&
+      !redirect.startsWith('//') &&
+      router.resolve(redirect).meta.requiresAuth
+    ) {
       await router.replace(redirect);
     } else if (authStore.isAdmin) {
       router.push('/admin'); // 管理員導向管理員儀表板
     } else {
-      router.push('/dashboard'); // 普通使用者導向普通使用者儀表板
+      router.push(authStore.user.role === 'owner' ? '/dashboard' : '/');
     }
   } catch (error) {
-    submitError.value = typeof error === 'string' ? error : error?.message || '登入失敗';
+    submitError.value =
+      typeof error === 'string' ? error : error?.message || '登入失敗';
   } finally {
     isSubmitting.value = false;
   }
