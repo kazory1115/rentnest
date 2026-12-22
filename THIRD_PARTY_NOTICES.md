@@ -10,10 +10,10 @@
 - Leaflet 及隨附 marker 圖示：BSD-2-Clause，Copyright 2010–2023 Volodymyr Agafonkin；Copyright 2010–2011 CloudMade。保留完整 BSD 條款，見上述授權副本及 [Leaflet 原始碼](https://github.com/Leaflet/Leaflet)。
 - Vite 與其他開發工具的授權保留在安裝套件中，請依各套件 LICENSE 使用。
 
-## CDN、字型與地圖
+## 樣式、字型與地圖
 
-- [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss/blob/master/LICENSE)：MIT，前端目前透過 `cdn.tailwindcss.com` 載入。
-- Font Awesome Free 6.5.0，Fonticons, Inc.：CDN 使用 cdnjs；官方 [Free License](https://fontawesome.com/license/free) 區分圖示 CC BY 4.0、字型 SIL OFL 1.1 與程式碼 MIT。未修改其圖示或字型，保留原 CDN 授權註記。
+- [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss/blob/master/LICENSE)：MIT，使用 3.4.17 於建置時產生樣式。
+- Font Awesome Free 6.5.0，Fonticons, Inc.：由 Vite 打包 CSS 與字型。官方 [Free License](https://fontawesome.com/license/free) 區分圖示 CC BY 4.0、字型 SIL OFL 1.1 與程式碼 MIT。未修改其圖示或字型，兩個套件的授權文字隨 [third-party-licenses.txt](house-frontend/public/third-party-licenses.txt) 發布。
 - 地圖資料：© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)。`PropertyMap.vue` 已保留圖磚 attribution。圖磚來自 `tile.openstreetmap.org`，部署時應另確認其使用政策。
 
 ## 品牌識別

@@ -7,6 +7,10 @@ import { useAttributeStore } from './stores/attributes';
 
 import Toast from 'vue-toastification';
 import 'vue-toastification/dist/index.css'; // 引入樣式
+import '@fortawesome/fontawesome-free/css/fontawesome.css';
+import '@fortawesome/fontawesome-free/css/solid.css';
+import '@fortawesome/fontawesome-free/css/regular.css';
+import '@fortawesome/fontawesome-free/css/brands.css';
 
 import './style.css';
 
@@ -17,7 +21,7 @@ app.use(pinia);
 
 // 配置 vue-toastification
 const toastOptions = {
-  position: "top-center", // 預設位置
+  position: 'top-center', // 預設位置
   timeout: 3000, // 預設顯示時間
   closeOnClick: true,
   pauseOnFocusLoss: true,
@@ -26,9 +30,9 @@ const toastOptions = {
   draggablePercent: 0.6,
   showCloseButtonOnHover: false,
   hideProgressBar: false,
-  closeButton: "button",
+  closeButton: 'button',
   icon: true,
-  rtl: false
+  rtl: false,
 };
 
 app.use(Toast, toastOptions);
