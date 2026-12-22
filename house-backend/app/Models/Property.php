@@ -4,6 +4,9 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Property extends Model
 {
@@ -65,64 +68,76 @@ class Property extends Model
     /**
      * 將虛擬屬性附加到模型的 JSON 格式中。
      *
-     * @var array
+     * @var list<string>
      */
     protected $appends = ['is_newly_listed'];
 
-    public function user()
+    /** @return BelongsTo<User, $this> */
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    public function category()
+    /** @return BelongsTo<PropertyCategory, $this> */
+    public function category(): BelongsTo
     {
         return $this->belongsTo(PropertyCategory::class);
     }
 
-    public function type()
+    /** @return BelongsTo<PropertyType, $this> */
+    public function type(): BelongsTo
     {
         return $this->belongsTo(PropertyType::class);
     }
 
-    public function images()
+    /** @return HasMany<PropertyImage, $this> */
+    public function images(): HasMany
     {
         return $this->hasMany(PropertyImage::class);
     }
 
-    public function features()
+    /** @return BelongsToMany<Feature, $this> */
+    public function features(): BelongsToMany
     {
         return $this->belongsToMany(Feature::class, 'property_feature');
     }
 
-    public function furniture()
+    /** @return BelongsToMany<Furniture, $this> */
+    public function furniture(): BelongsToMany
     {
         return $this->belongsToMany(Furniture::class, 'property_furniture');
     }
 
-    public function amenities()
+    /** @return BelongsToMany<Amenity, $this> */
+    public function amenities(): BelongsToMany
     {
         return $this->belongsToMany(Amenity::class, 'property_amenity');
     }
 
-    public function livingConveniences()
+    /** @return BelongsToMany<LivingConvenience, $this> */
+    public function livingConveniences(): BelongsToMany
     {
         return $this->belongsToMany(LivingConvenience::class, 'property_living_convenience');
     }
 
-    public function transportationOptions()
+    /** @return BelongsToMany<TransportationOption, $this> */
+    public function transportationOptions(): BelongsToMany
     {
         return $this->belongsToMany(TransportationOption::class, 'property_transportation');
     }
 
-    public function identityRequirements()
+    /** @return BelongsToMany<IdentityRequirement, $this> */
+    public function identityRequirements(): BelongsToMany
     {
         return $this->belongsToMany(IdentityRequirement::class, 'property_identity_requirement');
     }
 
     /**
      * 收藏此物件的使用者。
+     *
+     * @return BelongsToMany<User, $this>
      */
-    public function favoritedBy()
+    public function favoritedBy(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'user_property_favorites');
     }

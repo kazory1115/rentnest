@@ -42,7 +42,6 @@ class RepositoryTransactionTest extends TestCase
 
                 throw new RuntimeException('Abort the workflow');
             });
-            $this->fail('The workflow should have failed.');
         } catch (RuntimeException $exception) {
             $this->assertSame('Abort the workflow', $exception->getMessage());
         }

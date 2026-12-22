@@ -12,7 +12,10 @@ class EloquentPropertyImageRepository implements PropertyImageRepository
 {
     public function countForPropertyWithLock(Property $property): int
     {
-        return $property->images()->lockForUpdate()->get(['id'])->count();
+        // Lock the individual rows before counting, since aggregate queries cannot use FOR UPDATE on every driver.
+        $lockedIds = $property->images()->lockForUpdate()->pluck('id');
+
+        return $lockedIds->count();
     }
 
     public function lockForProperty(Property $property, array $ids): Collection
@@ -43,7 +46,7 @@ class EloquentPropertyImageRepository implements PropertyImageRepository
         return $user->properties()
             ->with('images:id,property_id,image_path')
             ->get(['id'])
-            ->flatMap(fn(Property $property) => $property->images->pluck('image_path'))
+            ->flatMap(fn (Property $property) => $property->images->pluck('image_path'))
             ->values()
             ->all();
     }

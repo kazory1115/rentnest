@@ -5,14 +5,10 @@ namespace Tests\Unit;
 use App\Models\User;
 use App\Repositories\Contracts\UserRepository;
 use App\Services\Auth\AuthService;
-use Mockery;
-use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase;
 
 class AuthServiceTest extends TestCase
 {
-    use MockeryPHPUnitIntegration;
-
     public function test_registration_can_use_a_repository_without_a_database(): void
     {
         $user = new User;
@@ -23,10 +19,10 @@ class AuthServiceTest extends TestCase
             'password' => 'private-password',
             'role' => 'seeker',
         ];
-        $users = Mockery::mock(UserRepository::class);
-        $users->shouldReceive('create')->once()->with($attributes)->andReturn($user);
-        $users->shouldReceive('issueToken')->once()->with($user, 'auth_token')->andReturn('test-token');
-        $users->shouldReceive('fresh')->once()->with($user)->andReturn($freshUser);
+        $users = $this->createMock(UserRepository::class);
+        $users->expects($this->once())->method('create')->with($attributes)->willReturn($user);
+        $users->expects($this->once())->method('issueToken')->with($user, 'auth_token')->willReturn('test-token');
+        $users->expects($this->once())->method('fresh')->with($user)->willReturn($freshUser);
 
         $result = (new AuthService($users))->register($attributes);
 
@@ -39,11 +35,10 @@ class AuthServiceTest extends TestCase
     {
         $user = new User;
         $updatedUser = new User;
-        $users = Mockery::mock(UserRepository::class);
-        $users->shouldReceive('update')
-            ->once()
+        $users = $this->createMock(UserRepository::class);
+        $users->expects($this->once())->method('update')
             ->with($user, ['name' => 'Updated name'])
-            ->andReturn($updatedUser);
+            ->willReturn($updatedUser);
 
         $result = (new AuthService($users))->updateProfile($user, [
             'name' => 'Updated name',
