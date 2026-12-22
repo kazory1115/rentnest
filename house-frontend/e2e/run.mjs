@@ -49,7 +49,9 @@ async function run() {
     mkdirSync(join(directory, 'bootstrap/cache'), { recursive: true });
 
     const php = process.env.RENTNEST_E2E_PHP || 'php';
+    const frontendPort = await availablePort();
     const phpEnv = {
+      APP_URL: `http://${loopback}:${frontendPort}`,
       PATH: process.env.PATH,
       SystemRoot: process.env.SystemRoot,
       APP_ENV: 'testing',
@@ -118,7 +120,7 @@ async function run() {
       resolve: { alias: { '@': join(frontend, 'src') } },
       server: {
         host: loopback,
-        port: await availablePort(),
+        port: frontendPort,
         strictPort: true,
         proxy: { '/api': apiOrigin, '/storage': apiOrigin },
       },

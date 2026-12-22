@@ -30,6 +30,8 @@ User::factory()->admin()->create([
 ]);
 
 $category = PropertyCategory::factory()->create(['name' => '租賃', 'slug' => 'rent']);
+PropertyCategory::factory()->create(['name' => '買賣', 'slug' => 'buy']);
+PropertyCategory::factory()->create(['name' => '頂讓', 'slug' => 'transfer']);
 $type = PropertyType::factory()->create(['name' => '套房']);
 Property::factory()->for($owner)->create([
     'title' => '青禾煙霧測試套房',

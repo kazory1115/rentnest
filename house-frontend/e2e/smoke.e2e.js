@@ -64,6 +64,19 @@ test('seeker can search, favorite a listing, and sign out', async ({
     await expect(page.getByRole('button', { name: '取消收藏' })).toBeVisible();
   });
 
+  await test.step('remove the favorite from its detail page and verify the empty list', async () => {
+    await page.getByRole('heading', { name: title }).click();
+    await expect(
+      page.getByRole('heading', { level: 1, name: title })
+    ).toBeVisible();
+    await page.getByRole('button', { name: '取消收藏', pressed: true }).click();
+    await expect(
+      page.getByRole('button', { name: '加入收藏', pressed: false })
+    ).toBeVisible();
+    await page.goto('/my-favorites');
+    await expect(page.getByText('您的收藏夾是空的')).toBeVisible();
+  });
+
   await test.step('reject seeker access to admin and revoke the session on logout', async () => {
     const token = await page.evaluate(() => localStorage.getItem('jwt_token'));
     const headers = {
@@ -94,7 +107,7 @@ for (const [role, destination, heading] of [
 ]) {
   test(`${role} can reach their management page`, async ({ page }) => {
     await test.step(`verify the ${role} management page and seeded listing`, async () => {
-      await page.goto(`/login?redirect=${destination}`);
+      await page.goto('/login');
       await login(page, role);
       await expect(page).toHaveURL((url) => url.pathname === destination);
       await expect(page.getByRole('heading', { name: heading })).toBeVisible();
@@ -105,6 +118,183 @@ for (const [role, destination, heading] of [
   });
 }
 
+for (const [role, label, destination] of [
+  ['seeker', '房客', '/'],
+  ['owner', '屋主', '/dashboard'],
+]) {
+  test(`${role} can register and edit their profile without a second login`, async ({
+    page,
+  }) => {
+    await test.step('register and land on the page for the selected role', async () => {
+      await page.goto('/register');
+      await page.getByRole('button', { name: new RegExp(label) }).click();
+      await page.locator('#name').fill('註冊驗收');
+      await page.locator('#email').fill(`new-${role}@example.test`);
+      await page.locator('#password').fill(process.env.RENTNEST_E2E_PASSWORD);
+      await page
+        .locator('#password_confirmation')
+        .fill(process.env.RENTNEST_E2E_PASSWORD);
+      await page.getByRole('button', { name: '註冊', exact: true }).click();
+      await expect(page).toHaveURL((url) => url.pathname === destination);
+    });
+    await test.step('update the profile and verify it survives a reload', async () => {
+      await page.goto('/profile');
+      await page.getByRole('button', { name: '編輯' }).click();
+      await page.locator('#name').fill('更新後的姓名');
+      await page.getByRole('button', { name: '儲存變更' }).click();
+      const heading = page.getByRole('heading', { name: '更新後的姓名' });
+      await expect(heading).toBeVisible();
+      await page.reload();
+      await expect(heading).toBeVisible();
+    });
+  });
+}
+
+for (const [category, fields, updatedPrice, displayPrice] of [
+  ['租賃', { price: '18000' }, '19000', /\$19,000/],
+  [
+    '買賣',
+    { price: '12000000', price_per_ping: '1000000' },
+    '13000000',
+    /\$1,300\s*萬/,
+  ],
+  ['頂讓', { price: '500000', monthly_rent: '22000' }, '600000', /\$60\s*萬/],
+]) {
+  test(`owner can publish, edit and delete a listing (${category})`, async ({
+    page,
+  }) => {
+    test.setTimeout(60000);
+    const listing = '晴川驗收套房';
+    const changed = '晴川驗收套房改名';
+    const row = page.getByRole('row').filter({ hasText: listing });
+    const detail =
+      await test.step('publish a listing and open its public detail page', async () => {
+        await page.goto('/login?redirect=/dashboard');
+        await login(page, 'owner');
+        await page.getByRole('link', { name: '新增物件' }).click();
+        await page.locator('#category').selectOption({ label: category });
+        await page.locator('#type').selectOption({ label: '套房' });
+        await page.locator('#city').selectOption('臺北市');
+        await page.locator('#district').selectOption('大安區');
+        for (const [field, value] of Object.entries({
+          title: listing,
+          address: '測試路八號',
+          size: '12',
+          bedrooms: '1',
+          bathrooms: '1',
+          lat: '25.03',
+          lon: '121.54',
+          ...fields,
+        })) {
+          await page.locator('#' + field).fill(value);
+        }
+        await page.locator('#images').setInputFiles('public/brand/icon-32.png');
+        await page.getByRole('button', { name: '確認新增物件' }).click();
+        await expect(
+          page.getByRole('heading', { level: 1, name: listing })
+        ).toBeVisible();
+        await expect(page.getByAltText('Property Image')).toHaveJSProperty(
+          'naturalWidth',
+          32
+        );
+        return page.url();
+      });
+    await test.step('verify the edited title and price after reloading', async () => {
+      await page.goto('/dashboard');
+      await expect(row.getByAltText('Property Image')).toHaveJSProperty(
+        'naturalWidth',
+        32
+      );
+      await row.getByRole('link', { name: '編輯' }).click();
+      await expect(page.locator('#title')).toHaveValue(listing);
+      await page.locator('#title').fill(changed);
+      await page.locator('#price').fill(updatedPrice);
+      const saved = page.waitForResponse(
+        (r) =>
+          r.request().method() === 'POST' &&
+          /\/api\/properties\/\d+$/.test(r.url())
+      );
+      await page.getByRole('button', { name: '更新物件資料' }).click();
+      expect((await saved).ok()).toBe(true);
+      await page.reload();
+      await expect(page.locator('#title')).toHaveValue(changed);
+      await expect(page.locator('#price')).toHaveValue(updatedPrice);
+      await page.goto(detail);
+      await expect(
+        page.getByRole('heading', { level: 1, name: changed })
+      ).toBeVisible();
+      await expect(page.getByText(displayPrice)).toBeVisible();
+    });
+    await test.step('delete only the new listing and verify the dashboard after reload', async () => {
+      await page.goto('/dashboard');
+      await expect(row).toContainText(changed);
+      page.once('dialog', (dialog) => dialog.accept());
+      await row.getByRole('button', { name: '刪除' }).click();
+      await expect(row).toHaveCount(0);
+      await page.reload();
+      await expect(
+        page.getByRole('row').filter({ hasText: title })
+      ).toBeVisible();
+      await expect(row).toHaveCount(0);
+    });
+  });
+}
+
+test('admin can create, change and delete a user', async ({
+  page,
+  request,
+}) => {
+  test.setTimeout(60000);
+  const email = 'managed@example.test';
+  const row = page.getByRole('row').filter({ hasText: email });
+  await test.step('create a seeker through user management', async () => {
+    await page.goto('/login?redirect=/admin/users');
+    await login(page, 'admin');
+    await page.getByRole('link', { name: '新增用戶' }).click();
+    await page.getByLabel('姓名').fill('驗收帳號');
+    await page.getByLabel('Email').fill(email);
+    await page.getByLabel('密碼').fill(process.env.RENTNEST_E2E_PASSWORD);
+    await page.getByRole('button', { name: '新增用戶' }).click();
+    await expect(row).toContainText('使用者');
+  });
+  await test.step('change role without entering a new password', async () => {
+    await row.getByRole('button', { name: '編輯' }).click();
+    await expect(page.getByLabel('Email')).toHaveValue(email);
+    await page.getByLabel('角色').selectOption('owner');
+    await page.getByRole('button', { name: '更新用戶' }).click();
+    await expect(row).toContainText('刊登者');
+    await page.reload();
+    await expect(row).toContainText('刊登者');
+  });
+  await test.step('verify the original password now grants access to owner listings', async () => {
+    const loginResponse = await request.post(`${apiOrigin}/api/login`, {
+      data: { email, password: process.env.RENTNEST_E2E_PASSWORD },
+    });
+    expect(loginResponse.ok()).toBe(true);
+    const { access_token, user } = await loginResponse.json();
+    expect(user.role).toBe('owner');
+    const listings = await request.get(`${apiOrigin}/api/my-properties`, {
+      headers: {
+        Authorization: `Bearer ${access_token}`,
+        Accept: 'application/json',
+      },
+    });
+    expect(listings.status()).toBe(200);
+  });
+  await test.step('delete the managed account and verify the original users remain', async () => {
+    page.once('dialog', (dialog) => dialog.accept());
+    await row.getByRole('button', { name: '刪除' }).click();
+    await expect(row).toHaveCount(0);
+    await page.reload();
+    for (const role of ['admin', 'owner', 'seeker']) {
+      await expect(
+        page.getByRole('cell', { name: `${role}@example.test`, exact: true })
+      ).toBeVisible();
+    }
+    await expect(row).toHaveCount(0);
+  });
+});
+
 if (process.env.RENTNEST_E2E_FAIL_PROBE === '1') {
   test('failure probe exposes the failing step without credentials', async () => {
     await test.step('intentional verification failure', async () => {
@@ -112,6 +302,40 @@ if (process.env.RENTNEST_E2E_FAIL_PROBE === '1') {
     });
   });
 }
+
+test('navigation and icon fonts work without external assets', async ({
+  page,
+}) => {
+  await test.step('switch between mobile and desktop navigation using compiled CSS', async () => {
+    await page.goto('/login');
+    const menu = page.getByRole('button', { name: '導覽選單' });
+    const nav = page.getByRole('navigation', { name: '主要導覽' });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(menu).toBeVisible();
+    await expect(nav).toBeHidden();
+    await expect(menu.locator('i')).toHaveCSS('font-weight', '900');
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect(nav).toBeVisible();
+    await expect(menu).toBeHidden();
+  });
+  await test.step('load solid, regular and brand webfonts from the app origin', async () => {
+    const loaded = await page.evaluate(async () => {
+      const fonts = [
+        '900 16px "Font Awesome 6 Free"',
+        '400 16px "Font Awesome 6 Free"',
+        '400 16px "Font Awesome 6 Brands"',
+      ];
+      return Promise.all(
+        fonts.map(async (font) =>
+          (await globalThis.document.fonts.load(font)).some(
+            (face) => face.status === 'loaded'
+          )
+        )
+      );
+    });
+    expect(loaded).toEqual([true, true, true]);
+  });
+});
 
 test('page content aligns with navigation and footer at each breakpoint', async ({
   page,
