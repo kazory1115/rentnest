@@ -1,5 +1,9 @@
 <template>
-  <LoadingSkeleton v-if="isLoading || attributeStore.isLoading" variant="form" label="物件表單載入中" />
+  <LoadingSkeleton
+    v-if="isLoading || attributeStore.isLoading"
+    variant="form"
+    label="物件表單載入中"
+  />
   <LoadError v-else-if="loadError" :message="loadError" @retry="loadForm" />
   <form v-else @submit.prevent="handleSubmit" class="rn-interactive space-y-8">
     <!-- Section 1: 基本資訊 -->
@@ -101,7 +105,11 @@
         位置與格局
       </h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <PropertyLocationFields v-model:city="form.city" v-model:district="form.district" v-model:address="form.address" />
+        <PropertyLocationFields
+          v-model:city="form.city"
+          v-model:district="form.district"
+          v-model:address="form.address"
+        />
         <!-- 坪數 -->
         <div>
           <label for="size" class="block text-sm font-medium text-gray-600 mb-1"
@@ -204,6 +212,7 @@
             type="number"
             step="any"
             id="lat"
+            required
             v-model="form.lat"
             class="rn-input sm:text-sm"
             placeholder="例如: 25.033964"
@@ -219,6 +228,7 @@
             type="number"
             step="any"
             id="lon"
+            required
             v-model="form.lon"
             class="rn-input sm:text-sm"
             placeholder="例如: 121.564468"
@@ -235,7 +245,9 @@
       <!-- 租賃 -->
       <div v-if="categorySlug === 'rent'">
         <h3 class="text-xl font-semibold text-gray-900 mb-6 flex items-center">
-          <i class="fas fa-hand-holding-usd mr-3 text-[var(--color-primary)]"></i>
+          <i
+            class="fas fa-hand-holding-usd mr-3 text-[var(--color-primary)]"
+          ></i>
           租賃條件
         </h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -533,7 +545,11 @@ import {
 import { useRoute, useRouter } from 'vue-router';
 import apiClient from '../api';
 import { getProperty } from '../api/property';
-import { createPropertyDraft, propertyFormData, propertyToDraft } from '../utils/propertyForm';
+import {
+  createPropertyDraft,
+  propertyFormData,
+  propertyToDraft,
+} from '../utils/propertyForm';
 import { useImageUrl } from '../composables/useImageUrl';
 import { useAttributeStore } from '../stores/attributes';
 import PropertyLocationFields from './PropertyLocationFields.vue';
@@ -568,9 +584,12 @@ const previewImages = ref([]);
 const imagesToDelete = ref([]);
 
 const form = reactive(createPropertyDraft());
-const categorySlug = computed(() => attributeStore.propertyCategories.find(
-  (category) => Number(category.id) === Number(form.category_id),
-)?.slug);
+const categorySlug = computed(
+  () =>
+    attributeStore.propertyCategories.find(
+      (category) => Number(category.id) === Number(form.category_id)
+    )?.slug
+);
 const isLoading = ref(true);
 const loadError = ref('');
 
@@ -582,7 +601,11 @@ watch(
   () => form.category_id,
   (newCategory, oldCategory) => {
     // 只有當 oldCategory 不是 null (代表不是初始載入)，且新舊值不同時，才執行重置
-    if (!isLoading.value && newCategory !== oldCategory && oldCategory !== null) {
+    if (
+      !isLoading.value &&
+      newCategory !== oldCategory &&
+      oldCategory !== null
+    ) {
       // Reset fields that are specific to a category
       form.price = null;
       form.lease_type = '';
@@ -596,7 +619,7 @@ watch(
       form.reason_for_transfer = '';
     }
   },
-  { flush: 'sync' },
+  { flush: 'sync' }
 );
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB
@@ -637,17 +660,25 @@ const removeImage = (index) => {
   }
 
   previewImages.value.splice(index, 1);
-
 };
 
 const handleSubmit = async () => {
-  const formData = propertyFormData(form, previewImages.value, imagesToDelete.value, isEditMode.value);
+  const formData = propertyFormData(
+    form,
+    previewImages.value,
+    imagesToDelete.value,
+    isEditMode.value
+  );
   try {
     let response;
     if (isEditMode.value) {
-      response = await apiClient.post(`/properties/${propertyId.value}`, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
+      response = await apiClient.post(
+        `/properties/${propertyId.value}`,
+        formData,
+        {
+          headers: { 'Content-Type': 'multipart/form-data' },
+        }
+      );
       emit('show-toast', { message: '物件更新成功！', type: 'success' });
       emit('updated');
     } else {
@@ -707,7 +738,10 @@ async function loadForm() {
 
     propertyId.value = id || null;
     isEditMode.value = Boolean(id);
-    Object.assign(form, property ? propertyToDraft(property) : createPropertyDraft());
+    Object.assign(
+      form,
+      property ? propertyToDraft(property) : createPropertyDraft()
+    );
     releasePreviewUrls();
     previewImages.value = (property?.images ?? []).map((image) => ({
       id: image.id,
@@ -716,17 +750,15 @@ async function loadForm() {
     }));
     imagesToDelete.value = [];
   } catch {
-    if (version === loadVersion) loadError.value = '物件表單載入失敗，請重新載入。';
+    if (version === loadVersion)
+      loadError.value = '物件表單載入失敗，請重新載入。';
   } finally {
     if (version === loadVersion) isLoading.value = false;
   }
 }
 onMounted(loadForm);
 
-watch(
-  () => route.params.id,
-  loadForm
-);
+watch(() => route.params.id, loadForm);
 
 onBeforeUnmount(() => {
   loadVersion++;
@@ -735,5 +767,8 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-input[type="checkbox"]:focus-visible + div { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+input[type='checkbox']:focus-visible + div {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
 </style>

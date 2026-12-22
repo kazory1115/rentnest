@@ -16,7 +16,11 @@
 
         <!-- Property Form Card -->
         <div class="bg-white rounded-2xl shadow-lg p-4 sm:p-6 lg:p-8">
-          <PropertyForm :key="formKey" @updated="handleUpdate" />
+          <PropertyForm
+            :key="formKey"
+            @updated="formKey++"
+            @show-toast="showToast"
+          />
         </div>
       </div>
     </div>
@@ -35,9 +39,8 @@ const formKey = ref(0);
 const router = useRouter();
 const authStore = useAuthStore();
 
-const handleUpdate = () => {
-  formKey.value++;
-  notificationStore.showToastMessage('物件更新成功！', 'success');
+const showToast = ({ message, type }) => {
+  notificationStore.showToastMessage(message, type);
 };
 
 onMounted(() => {

@@ -1,6 +1,16 @@
 <template>
-  <LoadingSkeleton v-if="isLoading" variant="detail" label="物件詳情載入中" class="rn-container py-8" />
-  <LoadError v-else-if="loadError" :message="loadError" class="rn-container my-8" @retry="loadProperty(route.params.id)" />
+  <LoadingSkeleton
+    v-if="isLoading"
+    variant="detail"
+    label="物件詳情載入中"
+    class="rn-container py-8"
+  />
+  <LoadError
+    v-else-if="loadError"
+    :message="loadError"
+    class="rn-container my-8"
+    @retry="loadProperty(route.params.id)"
+  />
 
   <!-- Main content -->
   <div v-else class="rn-page rn-interactive min-h-screen antialiased">
@@ -18,6 +28,8 @@
           <div class="flex items-center space-x-2">
             <button
               v-if="authStore.isLoggedIn"
+              :disabled="favoriteStore.isToggling(property.id)"
+              :aria-pressed="isFavorite"
               @click="toggleFavorite"
               class="px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-full hover:bg-slate-100 transition-colors flex items-center"
             >
@@ -28,7 +40,7 @@
                   'far fa-heart text-slate-800': !isFavorite,
                 }"
               ></i>
-              收藏
+              {{ isFavorite ? '取消收藏' : '加入收藏' }}
             </button>
             <button
               @click="shareUrl"
@@ -99,7 +111,10 @@
                   </div>
 
                   <!-- For Transfer -->
-                  <div v-else-if="isForTransfer" class="grid grid-cols-2 gap-x-8">
+                  <div
+                    v-else-if="isForTransfer"
+                    class="grid grid-cols-2 gap-x-8"
+                  >
                     <div>
                       <p class="text-sm font-medium text-slate-500">頂讓金</p>
                       <p class="text-2xl font-bold text-[var(--color-primary)]">
@@ -297,10 +312,7 @@
                   </div>
                   <div class="space-y-3 text-sm pl-7">
                     <!-- Business Type -->
-                    <div
-                      v-if="property.business_type"
-                      class="flex items-start"
-                    >
+                    <div v-if="property.business_type" class="flex items-start">
                       <p class="w-20 flex-shrink-0 text-slate-500">業務類型</p>
                       <p class="font-medium text-slate-700">
                         {{ property.business_type }}
@@ -312,9 +324,7 @@
                       class="flex items-start"
                     >
                       <p class="w-20 flex-shrink-0 text-slate-500">包含設備</p>
-                      <p
-                        class="font-medium text-slate-700 whitespace-pre-wrap"
-                      >
+                      <p class="font-medium text-slate-700 whitespace-pre-wrap">
                         {{ property.included_equipment }}
                       </p>
                     </div>
@@ -324,9 +334,7 @@
                       class="flex items-start"
                     >
                       <p class="w-20 flex-shrink-0 text-slate-500">頂讓原因</p>
-                      <p
-                        class="font-medium text-slate-700 whitespace-pre-wrap"
-                      >
+                      <p class="font-medium text-slate-700 whitespace-pre-wrap">
                         {{ property.reason_for_transfer }}
                       </p>
                     </div>
@@ -606,7 +614,9 @@ const property = ref(null);
 const isLoading = ref(true);
 const loadError = ref('');
 const recordedCount = ref(null);
-const viewCount = computed(() => Math.max(property.value?.view_count ?? 0, recordedCount.value ?? 0));
+const viewCount = computed(() =>
+  Math.max(property.value?.view_count ?? 0, recordedCount.value ?? 0)
+);
 let activeNavigation = 0;
 let activeRead = 0;
 const authStore = useAuthStore(); // New
@@ -615,7 +625,9 @@ const notificationStore = useNotificationStore(); // Add this line
 
 const isForRent = computed(() => property.value?.category?.slug === 'rent');
 const isForSale = computed(() => property.value?.category?.slug === 'buy');
-const isForTransfer = computed(() => property.value?.category?.slug === 'transfer');
+const isForTransfer = computed(
+  () => property.value?.category?.slug === 'transfer'
+);
 
 async function loadProperty(id) {
   const navigation = activeNavigation;
@@ -624,14 +636,17 @@ async function loadProperty(id) {
   loadError.value = '';
   try {
     const listing = await getProperty(id);
-    if (navigation === activeNavigation && read === activeRead) property.value = listing;
+    if (navigation === activeNavigation && read === activeRead)
+      property.value = listing;
   } catch (error) {
     if (navigation !== activeNavigation || read !== activeRead) return;
     console.error('Error fetching property:', error);
     property.value = null;
-    if (error.response?.status !== 404) loadError.value = '物件詳情載入失敗，請重新載入。';
+    if (error.response?.status !== 404)
+      loadError.value = '物件詳情載入失敗，請重新載入。';
   } finally {
-    if (navigation === activeNavigation && read === activeRead) isLoading.value = false;
+    if (navigation === activeNavigation && read === activeRead)
+      isLoading.value = false;
   }
 }
 
@@ -645,11 +660,15 @@ function visitProperty(id) {
     return;
   }
   void loadProperty(id);
-  void recordView(id).then((count) => {
-    if (navigation === activeNavigation && Number.isFinite(count)) recordedCount.value = count;
-  }).catch((error) => {
-    if (navigation === activeNavigation) console.error('Failed to record view:', error);
-  });
+  void recordView(id)
+    .then((count) => {
+      if (navigation === activeNavigation && Number.isFinite(count))
+        recordedCount.value = count;
+    })
+    .catch((error) => {
+      if (navigation === activeNavigation)
+        console.error('Failed to record view:', error);
+    });
 }
 
 const isFavorite = computed(() => {
@@ -680,7 +699,9 @@ const shareUrl = async () => {
 };
 
 watch(() => route.params.id, visitProperty, { immediate: true });
-onBeforeUnmount(() => { activeNavigation++; });
+onBeforeUnmount(() => {
+  activeNavigation++;
+});
 </script>
 
 <style scoped>
