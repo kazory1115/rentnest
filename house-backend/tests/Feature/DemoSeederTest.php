@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Database\Factories\PropertyTypeFactory;
+use Database\Seeders\CatalogSeeder;
 use Database\Seeders\PropertySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -13,6 +15,21 @@ use Tests\TestCase;
 class DemoSeederTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_catalog_can_be_seeded_twice_without_demo_accounts_or_listings(): void
+    {
+        $this->seed(CatalogSeeder::class);
+        $this->seed(CatalogSeeder::class);
+
+        $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseCount('properties', 0);
+        $this->assertDatabaseCount('property_categories', 3);
+        foreach (['rent', 'buy', 'transfer'] as $slug) {
+            $this->assertDatabaseHas('property_categories', ['slug' => $slug]);
+        }
+        $this->assertDatabaseCount('property_types', count(PropertyTypeFactory::TYPES));
+        $this->assertDatabaseCount('identity_requirements', 5);
+    }
 
     public static function invalidPasswords(): array
     {
