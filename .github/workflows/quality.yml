@@ -37,11 +37,9 @@ jobs:
         run: vendor/bin/pint --test tests/E2E
       - name: Larastan smoke-test checks
         run: composer lint:types
-      - name: Pint baseline
-        continue-on-error: true
+      - name: Pint application and tests
         run: vendor/bin/pint --test app tests/Feature tests/Unit
-      - name: Larastan baseline
-        continue-on-error: true
+      - name: Larastan application and tests
         run: composer lint:types:baseline
       - name: PHPUnit in memory
         run: php artisan test --compact
@@ -67,11 +65,9 @@ jobs:
         run: npm run lint:e2e
       - name: Prettier smoke-test checks
         run: npm run format:check
-      - name: ESLint baseline
-        continue-on-error: true
+      - name: ESLint source and tests
         run: npm run lint:baseline
-      - name: Prettier baseline
-        continue-on-error: true
+      - name: Prettier source and tests
         run: npm run format:baseline
       - run: npm test
       - run: npm run build
