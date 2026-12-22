@@ -32,13 +32,8 @@
         @click.self="closeLightbox"
         class="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4"
       >
-        
-
         <!-- Main Image Container -->
-        <div
-          @click.stop
-          class="relative flex items-center justify-center"
-        >
+        <div @click.stop class="relative flex items-center justify-center">
           <img
             :src="images[selectedIndex].image_path"
             alt="Lightbox Image"
@@ -66,7 +61,7 @@
 </template>
 
 <script setup>
-import { ref, onUnmounted, defineProps, onMounted } from 'vue';
+import { ref, onUnmounted, onMounted } from 'vue';
 import { Swiper, SwiperSlide } from 'swiper/vue';
 import { Navigation, Pagination, A11y } from 'swiper/modules';
 import 'swiper/css';

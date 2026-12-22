@@ -14,7 +14,9 @@
         <section v-if="popularProperties.length > 0">
           <div class="section-heading">
             <h2>熱門房源</h2>
-            <router-link to="/category" class="section-link rn-link">瀏覽全部 <span aria-hidden="true">→</span></router-link>
+            <router-link to="/category" class="section-link rn-link"
+              >瀏覽全部 <span aria-hidden="true">→</span></router-link
+            >
           </div>
           <PropertyList
             :properties="popularProperties"
@@ -39,12 +41,24 @@
           <div v-if="categorizedProperties[category.id]?.length > 0">
             <PropertyList :properties="categorizedProperties[category.id]" />
           </div>
-          <div v-else-if="categorizedProperties[category.id]" class="home-empty rn-empty">
+          <div
+            v-else-if="categorizedProperties[category.id]"
+            class="home-empty rn-empty"
+          >
             目前沒有任何{{ category.name }}物件。
           </div>
         </section>
 
-        <p v-if="!loadError && !popularProperties.length && !attributeStore.propertyCategories.length" class="home-empty rn-empty">目前沒有可顯示的房源。</p>
+        <p
+          v-if="
+            !loadError &&
+            !popularProperties.length &&
+            !attributeStore.propertyCategories.length
+          "
+          class="home-empty rn-empty"
+        >
+          目前沒有可顯示的房源。
+        </p>
       </div>
     </div>
   </div>
@@ -71,14 +85,23 @@ const router = useRouter();
 const search = (slug, filters) => {
   const categories = attributeStore.propertyCategories;
   const category = categories.find((item) => item.slug === slug);
-  const location = buildSearchLocation({ ...filters, category_id: category?.id }, categories);
-  router.push(!slug || category ? location : { path: `/category/${slug}`, query: location.query });
+  const location = buildSearchLocation(
+    { ...filters, category_id: category?.id },
+    categories
+  );
+  router.push(
+    !slug || category
+      ? location
+      : { path: `/category/${slug}`, query: location.query }
+  );
 };
 
 // 取得熱門物件
 const fetchPopularProperties = async () => {
   try {
-    const response = await apiClient.get('/properties/popular', { params: { view: 'card' } });
+    const response = await apiClient.get('/properties/popular', {
+      params: { view: 'card' },
+    });
     popularProperties.value = response.data;
   } catch (error) {
     console.error('Error fetching popular properties:', error);
@@ -123,7 +146,10 @@ const loadHome = async () => {
   isLoading.value = true;
   loadError.value = '';
   try {
-    await Promise.all([fetchPopularProperties(), fetchPropertiesByCategories()]);
+    await Promise.all([
+      fetchPopularProperties(),
+      fetchPropertiesByCategories(),
+    ]);
   } finally {
     isLoading.value = false;
   }
@@ -132,21 +158,66 @@ onMounted(loadHome);
 </script>
 
 <style scoped>
-.home-page { min-height: 65vh; }
-.search-section { padding: 3rem 0 2.55rem; border-bottom: 1px solid var(--color-border); background: linear-gradient(115deg, #f8f1fb, #fbf7f2); }
-.search-section h1 { margin: 0 0 1.15rem; font-size: clamp(1.85rem, 4vw, 3.25rem); font-weight: 800; letter-spacing: -.045em; line-height: 1.16; }
-.property-sections { padding-block: 2rem 3rem; }
-.property-content { display: grid; gap: 2.15rem; }
-.section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; margin-bottom: .9rem; }
-.section-heading h2 { font-size: clamp(1.25rem, 2.6vw, 1.8rem); font-weight: 800; letter-spacing: -.02em; }
-.section-link { font-size: .875rem; font-weight: 700; white-space: nowrap; }
-.section-link:hover { text-decoration: underline; text-underline-offset: .2rem; }
-.home-empty { padding: 1.5rem; text-align: center; }
+.home-page {
+  min-height: 65vh;
+}
+.search-section {
+  padding: 3rem 0 2.55rem;
+  border-bottom: 1px solid var(--color-border);
+  background: linear-gradient(115deg, #f8f1fb, #fbf7f2);
+}
+.search-section h1 {
+  margin: 0 0 1.15rem;
+  font-size: clamp(1.85rem, 4vw, 3.25rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.16;
+}
+.property-sections {
+  padding-block: 2rem 3rem;
+}
+.property-content {
+  display: grid;
+  gap: 2.15rem;
+}
+.section-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+}
+.section-heading h2 {
+  font-size: clamp(1.25rem, 2.6vw, 1.8rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.section-link {
+  font-size: 0.875rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.section-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2rem;
+}
+.home-empty {
+  padding: 1.5rem;
+  text-align: center;
+}
 
 @media (max-width: 639px) {
-  .search-section { padding: 1.45rem 0 1.3rem; }
-  .search-section h1 { margin-bottom: .8rem; }
-  .property-sections { padding-block: 1.25rem 2rem; }
-  .property-content { gap: 1.65rem; }
+  .search-section {
+    padding: 1.45rem 0 1.3rem;
+  }
+  .search-section h1 {
+    margin-bottom: 0.8rem;
+  }
+  .property-sections {
+    padding-block: 1.25rem 2rem;
+  }
+  .property-content {
+    gap: 1.65rem;
+  }
 }
 </style>

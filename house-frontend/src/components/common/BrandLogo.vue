@@ -1,7 +1,15 @@
 <template>
   <picture class="brand-logo">
     <source :srcset="asset.webp" type="image/webp" />
-    <img :src="asset.png" :width="asset.width" :height="asset.height" :alt="decorative ? '' : 'RentNest'" :aria-hidden="decorative || undefined" :style="{ height: `${size}px` }" decoding="async" />
+    <img
+      :src="asset.png"
+      :width="asset.width"
+      :height="asset.height"
+      :alt="decorative ? '' : 'RentNest'"
+      :aria-hidden="decorative || undefined"
+      :style="{ height: `${size}px` }"
+      decoding="async"
+    />
   </picture>
 </template>
 
@@ -16,10 +24,26 @@ const props = defineProps({
   size: { type: Number, default: 42 },
 });
 
-const asset = computed(() => assets[props.compact ? 'symbol' : props.inverse ? 'wordmark-inverse' : 'wordmark']);
+const asset = computed(
+  () =>
+    assets[
+      props.compact ? 'symbol' : props.inverse ? 'wordmark-inverse' : 'wordmark'
+    ]
+);
 </script>
 
 <style scoped>
-.brand-logo { display: inline-flex; align-items: center; vertical-align: middle; max-width: 100%; flex-shrink: 0; }
-.brand-logo img { display: block; width: auto; max-width: 100%; object-fit: contain; }
+.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  max-width: 100%;
+  flex-shrink: 0;
+}
+.brand-logo img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
 </style>

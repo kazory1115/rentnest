@@ -5,13 +5,16 @@ import { useAuthStore } from '../stores/auth';
 // initial public bundle.
 const HomeView = () => import('../views/public/HomeView.vue');
 const PropertyListView = () => import('../views/public/PropertyListView.vue');
-const PropertyDetailView = () => import('../views/public/PropertyDetailView.vue');
+const PropertyDetailView = () =>
+  import('../views/public/PropertyDetailView.vue');
 const LoginView = () => import('../views/auth/LoginView.vue');
 const RegisterView = () => import('../views/auth/RegisterView.vue');
-const PropertyManagementView = () => import('../views/admin/PropertyManagementView.vue');
+const PropertyManagementView = () =>
+  import('../views/admin/PropertyManagementView.vue');
 const UserProfileView = () => import('../views/shared/UserProfileView.vue');
 const PropertyFormView = () => import('../views/owner/PropertyFormView.vue');
-const UserManagementView = () => import('../views/admin/UserManagementView.vue');
+const UserManagementView = () =>
+  import('../views/admin/UserManagementView.vue');
 const UserFormView = () => import('../views/admin/UserFormView.vue');
 const UserDashboardView = () => import('../views/owner/UserDashboardView.vue');
 const MyFavoritesView = () => import('../views/shared/MyFavoritesView.vue');
@@ -152,10 +155,13 @@ export function protectedRouteRedirect(route, auth) {
   if (auth.sessionStatus === 'anonymous') {
     return { name: 'Login', query: { redirect: route.fullPath } };
   }
-  if (auth.isAuthenticated && (
-    (route.meta.requiresAdmin && !auth.isAdmin) ||
-    (route.meta.requiresOwner && auth.user?.role !== 'owner' && !auth.isAdmin)
-  )) {
+  if (
+    auth.isAuthenticated &&
+    ((route.meta.requiresAdmin && !auth.isAdmin) ||
+      (route.meta.requiresOwner &&
+        auth.user?.role !== 'owner' &&
+        !auth.isAdmin))
+  ) {
     return { name: 'Home' };
   }
 }

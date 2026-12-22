@@ -1,7 +1,18 @@
 <template>
   <div class="rn-page rn-interactive py-4 sm:py-6 lg:py-8 min-h-screen">
-    <LoadingSkeleton v-if="isLoading" variant="table" :count="5" label="我的物件載入中" class="rn-container" />
-    <LoadError class="rn-container" v-else-if="loadError" :message="loadError" @retry="fetchMyProperties(pagination.currentPage)" />
+    <LoadingSkeleton
+      v-if="isLoading"
+      variant="table"
+      :count="5"
+      label="我的物件載入中"
+      class="rn-container"
+    />
+    <LoadError
+      class="rn-container"
+      v-else-if="loadError"
+      :message="loadError"
+      @retry="fetchMyProperties(pagination.currentPage)"
+    />
     <div v-else class="rn-container">
       <!-- Header -->
       <div
@@ -105,7 +116,10 @@ const handleDeleteProperty = async (propertyId) => {
 
 onMounted(() => {
   // 在組件掛載時檢查用戶角色，如果不是屋主則導向首頁
-  if (!authStore.user || (authStore.user.role !== 'owner' && !authStore.isAdmin)) {
+  if (
+    !authStore.user ||
+    (authStore.user.role !== 'owner' && !authStore.isAdmin)
+  ) {
     isLoading.value = false;
     router.push('/');
     return;

@@ -19,7 +19,8 @@ export const useFavoriteStore = defineStore('favorite', () => {
 
     const request = { changes: new Map() };
     pendingFetch = request;
-    request.promise = apiClient.get('/my-favorites/ids')
+    request.promise = apiClient
+      .get('/my-favorites/ids')
       .then(({ data }) => {
         if (pendingFetch !== request) return false;
         const ids = new Set(data.ids);
@@ -43,7 +44,8 @@ export const useFavoriteStore = defineStore('favorite', () => {
     return request.promise;
   };
 
-  const ensureFavorites = () => idsLoaded ? Promise.resolve(true) : fetchFavorites();
+  const ensureFavorites = () =>
+    idsLoaded ? Promise.resolve(true) : fetchFavorites();
 
   const toggleFavorite = async (property) => {
     const propertyId = property.id;
@@ -55,7 +57,10 @@ export const useFavoriteStore = defineStore('favorite', () => {
       const ready = await ensureFavorites();
       if (sessionVersion.value !== version) return false;
       if (!ready) {
-        notificationStore.showToastMessage('收藏狀態載入失敗，請稍後再試', 'error');
+        notificationStore.showToastMessage(
+          '收藏狀態載入失敗，請稍後再試',
+          'error'
+        );
         return false;
       }
 

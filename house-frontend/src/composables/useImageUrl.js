@@ -1,7 +1,5 @@
 // house-frontend/src/composables/useImageUrl.js
 
-import { ref } from 'vue';
-
 export function useImageUrl() {
   const storageBaseUrl = import.meta.env.VITE_STORAGE_BASE_URL;
 

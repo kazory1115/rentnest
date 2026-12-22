@@ -32,7 +32,9 @@ export const usePropertyStore = defineStore('property', {
       this.fieldErrors = {};
       try {
         const params = searchApiParams(this.filters, page);
-        const response = await apiClient.get('/properties', { params: { ...params, view: 'card' } });
+        const response = await apiClient.get('/properties', {
+          params: { ...params, view: 'card' },
+        });
         if (version !== this.requestVersion) return;
         this.properties = response.data.data;
         this.pagination.currentPage = response.data.current_page;
@@ -42,7 +44,8 @@ export const usePropertyStore = defineStore('property', {
       } catch (error) {
         if (version !== this.requestVersion) return;
         this.error = error.response?.data?.message || '載入物件失敗';
-        if (error.response?.status === 422) this.fieldErrors = error.response.data?.errors ?? {};
+        if (error.response?.status === 422)
+          this.fieldErrors = error.response.data?.errors ?? {};
         console.error('Error fetching properties:', error);
       } finally {
         if (version === this.requestVersion) this.isLoading = false;

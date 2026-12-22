@@ -2,8 +2,16 @@
   <div class="rn-page rn-interactive min-h-screen">
     <div class="py-4 sm:py-6 lg:py-8">
       <div class="rn-container">
-        <LoadingSkeleton v-if="isLoading" variant="profile" label="個人資料載入中" />
-        <LoadError v-else-if="loadError" :message="loadError" @retry="loadProfile" />
+        <LoadingSkeleton
+          v-if="isLoading"
+          variant="profile"
+          label="個人資料載入中"
+        />
+        <LoadError
+          v-else-if="loadError"
+          :message="loadError"
+          @retry="loadProfile"
+        />
         <!-- Profile Card -->
         <div
           v-else-if="user"
@@ -26,10 +34,7 @@
                 <p class="text-sm text-slate-500">{{ user.email }}</p>
               </div>
               <div v-if="!isEditing" class="flex-shrink-0">
-                <button
-                  @click="startEdit"
-                  class="rn-link text-sm font-medium"
-                >
+                <button @click="startEdit" class="rn-link text-sm font-medium">
                   <i class="fas fa-pencil-alt mr-1"></i>編輯
                 </button>
               </div>
@@ -187,12 +192,7 @@
               >
                 取消
               </button>
-              <button
-                type="submit"
-                class="rn-primary"
-              >
-                儲存變更
-              </button>
+              <button type="submit" class="rn-primary">儲存變更</button>
             </div>
           </form>
         </div>

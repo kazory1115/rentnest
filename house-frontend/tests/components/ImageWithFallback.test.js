@@ -3,7 +3,9 @@ import { mount } from '@vue/test-utils';
 import ImageWithFallback from '../../src/components/common/ImageWithFallback.vue';
 
 it('renders the supplied source and accessible alternative text', () => {
-  const wrapper = mount(ImageWithFallback, { props: { src: '/storage/photo.jpg', alt: '房屋客廳' } });
+  const wrapper = mount(ImageWithFallback, {
+    props: { src: '/storage/photo.jpg', alt: '房屋客廳' },
+  });
   expect(wrapper.attributes('src')).toBe('/storage/photo.jpg');
   expect(wrapper.attributes('alt')).toBe('房屋客廳');
 });

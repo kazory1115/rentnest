@@ -1,7 +1,18 @@
 <template>
   <div class="rn-page rn-interactive py-4 sm:py-6 lg:py-8 min-h-screen">
-    <LoadingSkeleton v-if="isLoading" variant="table" :count="5" label="物件管理載入中" class="rn-container" />
-    <LoadError class="rn-container" v-else-if="loadError" :message="loadError" @retry="fetchAllProperties(pagination.currentPage)" />
+    <LoadingSkeleton
+      v-if="isLoading"
+      variant="table"
+      :count="5"
+      label="物件管理載入中"
+      class="rn-container"
+    />
+    <LoadError
+      class="rn-container"
+      v-else-if="loadError"
+      :message="loadError"
+      @retry="fetchAllProperties(pagination.currentPage)"
+    />
     <div v-else class="rn-container">
       <!-- Header -->
       <div

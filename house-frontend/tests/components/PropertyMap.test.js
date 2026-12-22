@@ -8,12 +8,32 @@ const { handlers, map, leaflet } = vi.hoisted(() => {
   const map = { invalidateSize: vi.fn(), remove: vi.fn() };
   map.setView = vi.fn(() => map);
   const marker = {};
-  for (const method of ['addTo', 'bindPopup', 'openPopup', 'setLatLng', 'setPopupContent']) marker[method] = vi.fn(() => marker);
+  for (const method of [
+    'addTo',
+    'bindPopup',
+    'openPopup',
+    'setLatLng',
+    'setPopupContent',
+  ])
+    marker[method] = vi.fn(() => marker);
   const tiles = {
-    on: vi.fn((event, callback) => { handlers[event] = callback; return tiles; }),
+    on: vi.fn((event, callback) => {
+      handlers[event] = callback;
+      return tiles;
+    }),
     addTo: vi.fn(() => tiles),
   };
-  return { handlers, map, leaflet: { icon: vi.fn(), map: vi.fn(() => map), tileLayer: vi.fn(() => tiles), marker: vi.fn(() => marker), latLng: vi.fn() } };
+  return {
+    handlers,
+    map,
+    leaflet: {
+      icon: vi.fn(),
+      map: vi.fn(() => map),
+      tileLayer: vi.fn(() => tiles),
+      marker: vi.fn(() => marker),
+      latLng: vi.fn(),
+    },
+  };
 });
 vi.mock('leaflet', () => ({ default: leaflet }));
 

@@ -1,11 +1,19 @@
 <template>
   <header class="border-b border-[#eae1ee] bg-white text-[#352243]">
     <div class="rn-container flex min-h-16 items-center justify-between gap-6">
-      <router-link to="/" class="text-2xl font-bold flex items-center" aria-label="RentNest｜租屋探索與刊登平台 首頁">
+      <router-link
+        to="/"
+        class="text-2xl font-bold flex items-center"
+        aria-label="RentNest｜租屋探索與刊登平台 首頁"
+      >
         <BrandLogo :size="42" />
       </router-link>
       <!-- Desktop Navigation -->
-      <nav class="hidden lg:block" v-if="authStore.isAuthReady" aria-label="主要導覽">
+      <nav
+        class="hidden lg:block"
+        v-if="authStore.isAuthReady"
+        aria-label="主要導覽"
+      >
         <ul class="flex items-center gap-5 text-sm font-semibold">
           <li v-for="item in visibleItems" :key="item.label">
             <router-link
@@ -27,9 +35,21 @@
           </li>
         </ul>
       </nav>
-      <LoadingSkeleton v-else variant="navigation" :count="4" label="選單載入中" class="hidden lg:block" />
+      <LoadingSkeleton
+        v-else
+        variant="navigation"
+        :count="4"
+        label="選單載入中"
+        class="hidden lg:block"
+      />
       <div class="flex items-center gap-2 lg:hidden">
-        <router-link to="/my-favorites" class="grid size-10 place-items-center rounded-lg hover:bg-purple-50" aria-label="我的收藏" @click="closeSidebar"><i class="far fa-heart text-xl" aria-hidden="true"></i></router-link>
+        <router-link
+          to="/my-favorites"
+          class="grid size-10 place-items-center rounded-lg hover:bg-purple-50"
+          aria-label="我的收藏"
+          @click="closeSidebar"
+          ><i class="far fa-heart text-xl" aria-hidden="true"></i
+        ></router-link>
         <button
           type="button"
           @click="toggleSidebar"
@@ -37,7 +57,9 @@
           aria-label="導覽選單"
           aria-controls="mobile-navigation"
           :aria-expanded="isSidebarOpen"
-        ><i class="fas fa-bars text-xl" aria-hidden="true"></i></button>
+        >
+          <i class="fas fa-bars text-xl" aria-hidden="true"></i>
+        </button>
       </div>
     </div>
   </header>
@@ -50,8 +72,17 @@
     @keydown.esc="closeSidebar"
   >
     <div class="my-4 flex items-center justify-between px-4">
-      <router-link to="/" aria-label="RentNest 首頁" @click="closeSidebar"><BrandLogo inverse :size="36" /></router-link>
-      <button type="button" class="grid size-9 place-items-center rounded hover:bg-purple-900" aria-label="關閉導覽選單" @click="closeSidebar">×</button>
+      <router-link to="/" aria-label="RentNest 首頁" @click="closeSidebar"
+        ><BrandLogo inverse :size="36"
+      /></router-link>
+      <button
+        type="button"
+        class="grid size-9 place-items-center rounded hover:bg-purple-900"
+        aria-label="關閉導覽選單"
+        @click="closeSidebar"
+      >
+        ×
+      </button>
     </div>
     <nav v-if="authStore.isAuthReady" aria-label="手機導覽">
       <template v-for="item in visibleItems" :key="item.label">
@@ -74,7 +105,13 @@
         </button>
       </template>
     </nav>
-    <LoadingSkeleton v-else variant="navigation" :count="4" label="選單載入中" class="px-4" />
+    <LoadingSkeleton
+      v-else
+      variant="navigation"
+      :count="4"
+      label="選單載入中"
+      class="px-4"
+    />
   </aside>
 
   <!-- Overlay -->
@@ -92,6 +129,8 @@ import { useAuthStore } from '../stores/auth';
 import LoadingSkeleton from './common/LoadingSkeleton.vue';
 import BrandLogo from './common/BrandLogo.vue';
 
+defineOptions({ name: 'AppHeader' });
+
 const authStore = useAuthStore(); // 引入 Pinia 的用戶狀態管理器
 const router = useRouter(); // 引入 Vue Router
 
@@ -105,7 +144,7 @@ const menuItems = [
     label: '個人資料',
     icon: 'fas fa-user-circle',
     to: '/profile',
-    show: (auth, isShow) => auth.isAuthenticated,
+    show: (auth) => auth.isAuthenticated,
   },
   // --- Backend Menu Items (for admin/owner) ---
   {
@@ -164,8 +203,10 @@ const menuItems = [
   {
     label: '刊登物件',
     icon: 'fas fa-plus',
-    to: (auth) => auth.isAdmin ? '/admin/properties/create' : '/my-properties/create',
-    show: (auth) => !auth.isAuthenticated || auth.isAdmin || auth.user?.role === 'owner',
+    to: (auth) =>
+      auth.isAdmin ? '/admin/properties/create' : '/my-properties/create',
+    show: (auth) =>
+      !auth.isAuthenticated || auth.isAdmin || auth.user?.role === 'owner',
   },
   // --- Actions ---
   {
@@ -193,9 +234,13 @@ const menuItems = [
 const visibleItems = computed(() => {
   // 只有在驗證就緒後才計算選單項目
   return authStore.isAuthReady
-    ? menuItems.filter((item) => item.show(authStore, isShowFrontMean.value)).map((item) => (
-      typeof item.to === 'function' ? { ...item, to: item.to(authStore) } : item
-    ))
+    ? menuItems
+        .filter((item) => item.show(authStore, isShowFrontMean.value))
+        .map((item) =>
+          typeof item.to === 'function'
+            ? { ...item, to: item.to(authStore) }
+            : item
+        )
     : [];
 });
 

@@ -1,7 +1,18 @@
 <template>
-  <div class="relative isolate w-full h-80 overflow-hidden rounded-xl bg-slate-200 border">
-    <div ref="mapContainer" class="w-full h-full rounded-xl" :class="{ invisible: loading || error }"></div>
-    <LoadingSkeleton v-if="loading" variant="map" label="地圖載入中" class="absolute inset-0" />
+  <div
+    class="relative isolate w-full h-80 overflow-hidden rounded-xl bg-slate-200 border"
+  >
+    <div
+      ref="mapContainer"
+      class="w-full h-full rounded-xl"
+      :class="{ invisible: loading || error }"
+    ></div>
+    <LoadingSkeleton
+      v-if="loading"
+      variant="map"
+      label="地圖載入中"
+      class="absolute inset-0"
+    />
     <div
       v-if="error"
       class="absolute inset-0 flex items-center justify-center bg-red-50 text-red-600"
@@ -57,9 +68,17 @@ const initMap = async () => {
       attribution:
         '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     })
-      .on('loading', () => { loading.value = true; error.value = null; })
-      .on('load', () => { loading.value = false; })
-      .on('tileerror', () => { loading.value = false; error.value = '地圖圖磚載入失敗，請稍後再試。'; })
+      .on('loading', () => {
+        loading.value = true;
+        error.value = null;
+      })
+      .on('load', () => {
+        loading.value = false;
+      })
+      .on('tileerror', () => {
+        loading.value = false;
+        error.value = '地圖圖磚載入失敗，請稍後再試。';
+      })
       .addTo(mapInstance.value);
 
     markerInstance.value = L.marker([props.lat, props.lon], {

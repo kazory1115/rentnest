@@ -1,6 +1,9 @@
 <template>
   <div class="rn-container py-4">
-    <h1 class="text-3xl font-bold mb-4"><i class="fas fa-user-edit mr-2"></i>{{ $route.params.id ? '編輯用戶' : '新增用戶' }}</h1>
+    <h1 class="text-3xl font-bold mb-4">
+      <i class="fas fa-user-edit mr-2"></i
+      >{{ $route.params.id ? '編輯用戶' : '新增用戶' }}
+    </h1>
     <UserForm />
   </div>
 </template>

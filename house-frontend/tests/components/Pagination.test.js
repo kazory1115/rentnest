@@ -2,7 +2,9 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { mount } from '@vue/test-utils';
 import Pagination from '../../src/components/Pagination.vue';
 
-beforeEach(() => { vi.useFakeTimers(); });
+beforeEach(() => {
+  vi.useFakeTimers();
+});
 
 it('hides pagination when there is only one page', () => {
   const wrapper = mount(Pagination, { props: { currentPage: 1, lastPage: 1 } });
@@ -27,7 +29,9 @@ it('disables next navigation at the last page', async () => {
 });
 
 it('keeps both boundary pages visible and emits the selected page', async () => {
-  const wrapper = mount(Pagination, { props: { currentPage: 10, lastPage: 20 } });
+  const wrapper = mount(Pagination, {
+    props: { currentPage: 10, lastPage: 20 },
+  });
   expect(wrapper.find('[data-page="1"]').exists()).toBe(true);
   expect(wrapper.find('[data-page="20"]').exists()).toBe(true);
   expect(wrapper.text()).toContain('...');

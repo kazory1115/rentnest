@@ -4,8 +4,12 @@ import api from '../../src/api';
 import { useFavoriteStore } from '../../src/stores/favorite';
 
 const { notify } = vi.hoisted(() => ({ notify: vi.fn() }));
-vi.mock('../../src/api', () => ({ default: { get: vi.fn(), post: vi.fn(), delete: vi.fn() } }));
-vi.mock('../../src/stores/notification', () => ({ useNotificationStore: () => ({ showToastMessage: notify }) }));
+vi.mock('../../src/api', () => ({
+  default: { get: vi.fn(), post: vi.fn(), delete: vi.fn() },
+}));
+vi.mock('../../src/stores/notification', () => ({
+  useNotificationStore: () => ({ showToastMessage: notify }),
+}));
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -34,15 +38,18 @@ it('adds and removes a favorite after successful requests', async () => {
   expect(store.isFavorite(3)).toBe(false);
 });
 
-it.each([false, true])('preserves favorite state when a request fails (initial: %s)', async (initial) => {
-  const store = useFavoriteStore();
-  api.get.mockResolvedValue({ data: { ids: initial ? [3] : [] } });
-  api.post.mockRejectedValue(new Error('Offline'));
-  api.delete.mockRejectedValue(new Error('Offline'));
-  expect(await store.toggleFavorite({ id: 3 })).toBe(false);
-  expect(store.isFavorite(3)).toBe(initial);
-  expect(notify).toHaveBeenCalledWith('操作失敗，請稍後再試', 'error');
-});
+it.each([false, true])(
+  'preserves favorite state when a request fails (initial: %s)',
+  async (initial) => {
+    const store = useFavoriteStore();
+    api.get.mockResolvedValue({ data: { ids: initial ? [3] : [] } });
+    api.post.mockRejectedValue(new Error('Offline'));
+    api.delete.mockRejectedValue(new Error('Offline'));
+    expect(await store.toggleFavorite({ id: 3 })).toBe(false);
+    expect(store.isFavorite(3)).toBe(initial);
+    expect(notify).toHaveBeenCalledWith('操作失敗，請稍後再試', 'error');
+  }
+);
 
 it('retries a failed ID read before choosing how to write', async () => {
   const store = useFavoriteStore();
@@ -62,7 +69,12 @@ it('blocks duplicate writes and discards a write that settles after changing acc
   await store.fetchFavorites();
 
   let finishRemoval;
-  api.delete.mockImplementation(() => new Promise((resolve) => { finishRemoval = resolve; }));
+  api.delete.mockImplementation(
+    () =>
+      new Promise((resolve) => {
+        finishRemoval = resolve;
+      })
+  );
   const oldRemoval = store.toggleFavorite({ id: 3 });
   expect(await store.toggleFavorite({ id: 3 })).toBe(false);
   expect(api.delete).toHaveBeenCalledTimes(1);
@@ -81,7 +93,12 @@ it('preserves a successful write when an earlier refresh returns an older snapsh
   await store.fetchFavorites();
 
   let finishRefresh;
-  api.get.mockImplementationOnce(() => new Promise((resolve) => { finishRefresh = resolve; }));
+  api.get.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        finishRefresh = resolve;
+      })
+  );
   const refresh = store.fetchFavorites();
   expect(await store.toggleFavorite({ id: 3 })).toBe(true);
   finishRefresh({ data: { ids: [2] } });

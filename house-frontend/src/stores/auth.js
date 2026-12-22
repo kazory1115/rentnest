@@ -40,8 +40,11 @@ export const useAuthStore = defineStore('auth', {
   getters: {
     isAuthenticated: (state) => state.sessionStatus === 'verified',
     isLoggedIn: (state) => state.sessionStatus === 'verified',
-    isAuthReady: (state) => state.sessionStatus !== 'unverified' && state.sessionStatus !== 'verifying',
-    isAdmin: (state) => state.sessionStatus === 'verified' && state.user?.role === 'admin',
+    isAuthReady: (state) =>
+      state.sessionStatus !== 'unverified' &&
+      state.sessionStatus !== 'verifying',
+    isAdmin: (state) =>
+      state.sessionStatus === 'verified' && state.user?.role === 'admin',
   },
   actions: {
     initializeAuth() {
@@ -55,42 +58,52 @@ export const useAuthStore = defineStore('auth', {
     restoreSession({ retry = false } = {}) {
       const requests = requestsFor(this);
       if (requests.restore) return requests.restore;
-      if (this.sessionStatus !== 'unverified' && !(retry && this.sessionStatus === 'retryable')) {
+      if (
+        this.sessionStatus !== 'unverified' &&
+        !(retry && this.sessionStatus === 'retryable')
+      ) {
         return Promise.resolve(this.sessionStatus);
       }
 
       const revision = requests.revision;
       this.sessionStatus = 'verifying';
-      requests.restore = apiClient.get('/user').then(
-        (response) => {
-          if (requests.revision !== revision) return this.sessionStatus;
-          if (typeof response.data?.role === 'string') {
-            this.user = response.data;
-            this.sessionStatus = 'verified';
-            void useFavoriteStore().fetchFavorites();
-          } else {
-            this.sessionStatus = 'retryable';
-          }
-          return this.sessionStatus;
-        },
-        (error) => {
-          if (requests.revision === revision) {
-            if (error.response?.status === 401) {
-              clearSession(this);
+      requests.restore = apiClient
+        .get('/user')
+        .then(
+          (response) => {
+            if (requests.revision !== revision) return this.sessionStatus;
+            if (typeof response.data?.role === 'string') {
+              this.user = response.data;
+              this.sessionStatus = 'verified';
+              void useFavoriteStore().fetchFavorites();
             } else {
               this.sessionStatus = 'retryable';
             }
+            return this.sessionStatus;
+          },
+          (error) => {
+            if (requests.revision === revision) {
+              if (error.response?.status === 401) {
+                clearSession(this);
+              } else {
+                this.sessionStatus = 'retryable';
+              }
+            }
+            return this.sessionStatus;
           }
-          return this.sessionStatus;
-        },
-      ).finally(() => {
-        if (requests.revision === revision) requests.restore = null;
-      });
+        )
+        .finally(() => {
+          if (requests.revision === revision) requests.restore = null;
+        });
       return requests.restore;
     },
 
     register(name, email, password, password_confirmation, role) {
-      return this.authenticate('/register', { name, email, password, password_confirmation, role }, '註冊失敗');
+      return this.authenticate(
+        '/register',
+        { name, email, password, password_confirmation, role },
+        '註冊失敗'
+      );
     },
 
     login(email, password) {
@@ -126,7 +139,9 @@ export const useAuthStore = defineStore('auth', {
       this.clearAuth();
       if (!token) return;
       try {
-        await apiClient.post('/logout', undefined, { headers: { Authorization: `Bearer ${token}` } });
+        await apiClient.post('/logout', undefined, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
       } catch (error) {
         console.error('登出失敗:', error);
       }

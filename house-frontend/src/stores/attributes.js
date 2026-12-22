@@ -47,7 +47,9 @@ export const useAttributeStore = defineStore('attributes', {
 
       const request = {};
       // An invalidation can redirect existing callers to a newer request.
-      request.promise = new Promise((resolve) => { request.finish = resolve; });
+      request.promise = new Promise((resolve) => {
+        request.finish = resolve;
+      });
       Promise.resolve().then(async () => {
         try {
           if (pendingRequests.get(state) !== request) return;

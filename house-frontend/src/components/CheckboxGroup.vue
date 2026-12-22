@@ -29,8 +29,6 @@
 </template>
 
 <script setup>
-import { defineProps, defineEmits } from 'vue';
-
 const props = defineProps({
   title: {
     type: String,
@@ -70,5 +68,8 @@ const handleChange = (event) => {
 </script>
 
 <style scoped>
-input:focus-visible + div { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+input:focus-visible + div {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
 </style>

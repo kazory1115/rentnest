@@ -1,5 +1,8 @@
 <template>
-  <div aria-hidden="true" class="flex h-48 overflow-hidden rounded-2xl bg-white shadow-sm">
+  <div
+    aria-hidden="true"
+    class="flex h-48 overflow-hidden rounded-2xl bg-white shadow-sm"
+  >
     <SkeletonBlock class="h-full w-2/5 shrink-0 rounded-none" />
     <div class="flex flex-1 flex-col justify-between p-4">
       <div class="space-y-3">

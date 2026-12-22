@@ -13,8 +13,16 @@
         </p>
       </div>
 
-      <LoadingSkeleton v-if="isLoading" variant="cards" label="收藏物件載入中" />
-      <LoadError v-else-if="loadError" :message="loadError" @retry="fetchMyFavorites" />
+      <LoadingSkeleton
+        v-if="isLoading"
+        variant="cards"
+        label="收藏物件載入中"
+      />
+      <LoadError
+        v-else-if="loadError"
+        :message="loadError"
+        @retry="fetchMyFavorites"
+      />
 
       <div
         v-else-if="favoriteProperties.length === 0"
@@ -25,15 +33,14 @@
         </div>
         <h3 class="text-xl font-semibold text-slate-700">您的收藏夾是空的</h3>
         <p class="text-sm text-slate-500 mt-2">還沒有找到喜歡的物件嗎？</p>
-        <router-link
-          to="/"
-          class="rn-primary mt-4"
-          >去逛逛吧！</router-link
-        >
+        <router-link to="/" class="rn-primary mt-4">去逛逛吧！</router-link>
       </div>
 
       <template v-else>
-        <PropertyList :properties="favoriteProperties" @favorite-toggled="refreshCurrentPage" />
+        <PropertyList
+          :properties="favoriteProperties"
+          @favorite-toggled="refreshCurrentPage"
+        />
         <Pagination
           class="mt-6"
           :current-page="currentPage"
@@ -73,9 +80,10 @@ const fetchMyFavorites = async (page = requestedPage) => {
   requestedPage = page;
   const id = ++requestId;
   const session = favoriteStore.sessionVersion;
-  const isCurrent = () => id === requestId
-    && session === favoriteStore.sessionVersion
-    && authStore.isLoggedIn;
+  const isCurrent = () =>
+    id === requestId &&
+    session === favoriteStore.sessionVersion &&
+    authStore.isLoggedIn;
   isLoading.value = true;
   loadError.value = '';
 
@@ -108,16 +116,20 @@ const fetchMyFavorites = async (page = requestedPage) => {
 
 const refreshCurrentPage = () => fetchMyFavorites();
 
-watch([() => favoriteStore.sessionVersion, () => authStore.isLoggedIn], () => {
-  requestId++;
-  favoriteProperties.value = [];
-  currentPage.value = 1;
-  lastPage.value = 1;
-  requestedPage = 1;
-  loadError.value = '';
-  isLoading.value = false;
-  fetchMyFavorites(1);
-}, { immediate: true });
+watch(
+  [() => favoriteStore.sessionVersion, () => authStore.isLoggedIn],
+  () => {
+    requestId++;
+    favoriteProperties.value = [];
+    currentPage.value = 1;
+    lastPage.value = 1;
+    requestedPage = 1;
+    loadError.value = '';
+    isLoading.value = false;
+    fetchMyFavorites(1);
+  },
+  { immediate: true }
+);
 
 onBeforeUnmount(() => {
   requestId++;

@@ -10,7 +10,11 @@
           message="目前無法驗證登入狀態。請確認網路連線後再試。"
           @retry="retrySession"
         />
-        <p v-else-if="auth.sessionStatus === 'verifying'" role="status" class="p-8 text-center">
+        <p
+          v-else-if="auth.sessionStatus === 'verifying'"
+          role="status"
+          class="p-8 text-center"
+        >
           正在驗證登入狀態…
         </p>
       </router-view>
@@ -31,9 +35,11 @@ import LoadError from './components/common/LoadError.vue';
 const route = useRoute();
 const router = useRouter();
 const auth = useAuthStore();
-const canRenderRoute = computed(() => !route.meta.requiresAuth || (
-  auth.isAuthenticated && !protectedRouteRedirect(route, auth)
-));
+const canRenderRoute = computed(
+  () =>
+    !route.meta.requiresAuth ||
+    (auth.isAuthenticated && !protectedRouteRedirect(route, auth))
+);
 
 async function retrySession() {
   const requestedPath = route.fullPath;

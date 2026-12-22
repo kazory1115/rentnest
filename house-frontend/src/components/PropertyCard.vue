@@ -85,11 +85,12 @@
 
       <!-- Price -->
       <div class="mt-3 pt-2 border-t border-gray-100">
-        <router-link :to="`/property/${property.id}`" class="property-price block">
+        <router-link
+          :to="`/property/${property.id}`"
+          class="property-price block"
+        >
           <span v-if="property.category?.slug === 'rent'">
-            <span class="price-amount"
-              >${{ formatPrice(property.price) }}</span
-            >
+            <span class="price-amount">${{ formatPrice(property.price) }}</span>
             <span class="price-unit"> / 月</span>
           </span>
 
@@ -176,19 +177,62 @@ const toggleFavorite = async () => {
 </script>
 
 <style scoped>
-.property-card { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); min-height: 12rem; }
-.property-photo { position: relative; overflow: hidden; }
-.property-favorite { position: absolute; top: .75rem; right: .75rem; width: 2rem; height: 2rem; }
-.property-photo > a { position: absolute; inset: 0; }
-.property-content { padding: clamp(.7rem, 3.25vw, 1rem); }
-.property-card:has(.property-favorite) .property-summary { padding-right: 1.85rem; }
-.property-price { min-width: 0; overflow-wrap: anywhere; line-height: 1.35; }
-.price-amount { color: var(--color-primary); font-size: clamp(1rem, 4.1vw, 1.25rem); font-weight: 750; font-variant-numeric: tabular-nums; }
-.price-unit { color: var(--color-text-muted); font-size: .75rem; white-space: nowrap; }
-.property-card :is(a, button):focus-visible { z-index: 1; outline-offset: -3px; }
-.property-content a:focus-visible { position: relative; }
+.property-card {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  min-height: 12rem;
+}
+.property-photo {
+  position: relative;
+  overflow: hidden;
+}
+.property-favorite {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  width: 2rem;
+  height: 2rem;
+}
+.property-photo > a {
+  position: absolute;
+  inset: 0;
+}
+.property-content {
+  padding: clamp(0.7rem, 3.25vw, 1rem);
+}
+.property-card:has(.property-favorite) .property-summary {
+  padding-right: 1.85rem;
+}
+.property-price {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+.price-amount {
+  color: var(--color-primary);
+  font-size: clamp(1rem, 4.1vw, 1.25rem);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.price-unit {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+.property-card :is(a, button):focus-visible {
+  z-index: 1;
+  outline-offset: -3px;
+}
+.property-content a:focus-visible {
+  position: relative;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .property-photo img { transition: none; transform: none; }
+  .property-photo img {
+    transition: none;
+    transform: none;
+  }
 }
 </style>

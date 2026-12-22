@@ -153,16 +153,14 @@
 </template>
 
 <script setup>
-import { defineProps, defineEmits } from 'vue';
-
-const props = defineProps({
+defineProps({
   users: {
     type: Array,
     required: true,
   },
 });
 
-const emits = defineEmits(['edit-user', 'delete-user']);
+defineEmits(['edit-user', 'delete-user']);
 
 const roleClass = (role) => {
   switch (role) {
